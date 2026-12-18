@@ -36,6 +36,11 @@ function talk(){
  visited|=1<<i;by('bubble').hidden=false;pad.clear();sound.step(.54);
  task();prompt();save()
 }
+// Consume the click before underlying HUD controls receive it.
+document.addEventListener('click',e=>{
+ if(screen!=='play'||by('bubble').hidden)return;
+ e.preventDefault();e.stopPropagation();closeTalk();prompt()
+},true);
 by('prompt').onclick=talk;by('dismiss').onclick=closeTalk;
 by('start').onclick=()=>{
  sound.init();sound.step(.4);playing=true;if(!loaded)player.position.set(-.28,0,4.12);

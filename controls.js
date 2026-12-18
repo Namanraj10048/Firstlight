@@ -23,7 +23,7 @@ window.onblur=release;
 function zoom(value){goal[5]=prefs.distance=clamp(value,...limits.distance)}
 function span(){const [a,b]=ptr.values();return b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}
 canvas.onpointerdown=e=>{
- if(screen!=='play')return;
+ if(screen!=='play'||!by('bubble').hidden)return;
  canvas.focus();canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY])
 };
 canvas.onpointermove=e=>{

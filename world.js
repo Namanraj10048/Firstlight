@@ -51,15 +51,34 @@ function instances(key,list){
  m.thinInstanceSetBuffer('matrix',data,16,true);m.thinInstanceRefreshBoundingInfo()
 }
 let cache='';
+// Intersect a padded camera-to-subject segment with each vertical tree band.
+// Include both endpoints, even when the camera is just inside a crown.
+const hiddenTrees=new Set();
+function inSightline(t,eye,x,z,height,width){
+ const [tx,ty,tz,,scale]=t,dx=x-eye.x,dz=z-eye.z;
+ const u=((tx-eye.x)*dx+(tz-eye.z)*dz)/Math.max(.0001,dx*dx+dz*dz);
+ const margin=hiddenTrees.has(t)?.24:.06;
+ function overlaps(bottom,top,radius){
+  let lo=0,hi=1;
+  const floor=ty+bottom*scale-margin,roof=ty+top*scale+margin;
+  if(eye.y<floor)lo=(floor-eye.y)/Math.max(.0001,height-eye.y);
+  else if(height<floor)hi=(eye.y-floor)/(eye.y-height);
+  if(eye.y>roof)lo=Math.max(lo,(eye.y-roof)/eye.y);
+  if(lo>hi)return false;
+  const f=clamp(u,lo,hi);
+  return Math.hypot(eye.x+dx*f-tx,eye.z+dz*f-tz)<radius*scale+width*hi+margin;
+ }
+ return overlaps(0,1.5,.69)||overlaps(1.49,5.5,2.45)
+}
 function trees(force){
  const near=[],far=[],p=camera.position;
  const cut=[9,12,16][level];
  let key='';
  for(const t of [...planting.OrchardTree,...planting.DistantTree]){
   let d=Math.hypot(t[0]-p.x,t[2]-p.z);
-  const vx=look[0]-p.x,vz=look[2]-p.z;
-  const u=((t[0]-p.x)*vx+(t[2]-p.z)*vz)/Math.max(.01,vx*vx+vz*vz);
-  const occluded=u>-.18&&u<.95&&Math.hypot(p.x+u*vx-t[0],p.z+u*vz-t[2])<1.67*t[4]&&p.y+u*(look[1]-p.y)<4.9*t[4];
+  const focus=playing&&player?player.position:null;
+  const occluded=inSightline(t,p,focus?focus.x:look[0],focus?focus.z:look[2],1.86,.44);
+  if(occluded)hiddenTrees.add(t);else hiddenTrees.delete(t);
   let side=occluded?'X':d<cut?'N':d<32?'F':'X';
   if(side==='N')near.push(t);else if(side==='F')far.push(t);
   key+=side;
