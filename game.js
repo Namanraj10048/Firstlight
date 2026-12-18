@@ -1,0 +1,85 @@
+let player,mode=0,terrain,level=1,lastLOD=[],lastDisplay=0,lastTime=0,savedAt=0,startedAt=0;
+let goal=titleCamera(),look=goal.slice(),visited=0,near=-1;
+const points=[
+ ['Pip',.68,-.34,1.66,'Talk to Pip','You made it! That blue door is yours. Take the stepping stones through the gap in the fence.','Clover thinks she owns the path. She’ll let you by if you give her a little room.'],
+ ['Buttercup',2.662,-1.16,2.05,'Greet Buttercup','Buttercup flicks an ear and leans closer. Her nose is cool against your hand.'],
+ ['Clover',1.207,.905,1.16,'Greet Clover','Clover pauses halfway through a peck, decides you have no crumbs, and carries on.'],
+ ['The cottage',-2,-4.84,1.55,'Read the note','“I fixed the latch and left the key under the pot. Welcome home.”  — Elias'],
+ ['Kitchen garden',0,2.4,1.04,'Inspect the beds','A neat row of turnips. Someone has marked each bed with a tiny painted stone.']
+];
+function distanceTo(i){
+ const p=player.position,[,x,z]=points[i];
+ return i===4?Math.hypot(Math.max(0,1.95-Math.abs(p.x),Math.abs(p.x)-4.22),Math.max(0,Math.abs(p.z-z)-1.46)):Math.hypot(x-p.x,z-p.z)
+}
+function nearest(){
+ let selected=-1,best=1;
+ points.forEach((row,i)=>{
+  const distance=distanceTo(i)/row[3];
+  if(distance<best){best=distance;selected=i}
+ });
+ return selected
+}
+function prompt(){
+ const next=nearest();
+ if(next!==near&&next>=0)by('prompt').innerHTML='<kbd>E</kbd>'+points[next][4];
+ near=next;
+ by('prompt').hidden=near===-1||!by('bubble').hidden;
+ by('hint').hidden=!by('prompt').hidden||!by('bubble').hidden||performance.now()-startedAt>13000
+}
+function closeTalk(){by('bubble').hidden=true;pad.clear();if(playing)canvas.focus()}
+function talk(){
+ if(!by('bubble').hidden){closeTalk();return}
+ const i=nearest();if(i<0)return;
+ const [name,x,z,,,first,again]=points[i];
+ by('speaker').textContent=name;by('line').textContent=progressStory(i)||(again&&(visited&(1<<i))?again:first);
+ if(i===4){player.rotation.y=Math.sign(player.position.x)*1.57;inspectCrop()}else player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);
+ visited|=1<<i;by('bubble').hidden=false;pad.clear();sound.step(.54);
+ task();prompt();save()
+}
+by('prompt').onclick=talk;by('dismiss').onclick=closeTalk;
+by('start').onclick=()=>{
+ sound.init();sound.step(.4);playing=true;if(!loaded)player.position.set(-.28,0,4.12);
+ if(loaded){
+  const [x,z,a]=loaded.position;player.position.set(x,0,z);player.rotation.y=a;visited=loaded.visited;step=Math.max(0,arrival.findIndex(a=>a[0]===loaded.objective))
+ }
+ goal=[player.position.x,1.04,player.position.z,loaded?.yaw??0,loaded?.pitch||.155,prefs.distance];
+ if(loaded)look=goal.slice();
+ startedAt=savedAt=performance.now();openMenu('play');task();prompt();sound.mix();
+ if(blocked)by('save').textContent=blocked;
+ save()
+};
+window.onresize=()=>{quality();if(!playing)goal=titleCamera()};
+function tick(){
+ if(document.hidden)return;
+ const now=performance.now(),dt=clamp((now-lastTime)*.001,0,.062);lastTime=now;
+ syncClock(now);refreshDay();
+ if(screen==='play'&&!suspended){
+  move(dt);goal[0]=player.position.x;goal[2]=player.position.z;
+  prompt();
+  if(now-savedAt>worldRules.savePeriod)save();
+  if(!blocked&&now-savedAt>1550&&by('save').textContent)by('save').textContent=''
+ }
+ scene.animationsEnabled=!playing||screen==='play'&&!suspended;
+ const ease=1-Math.exp(-dt*9);
+ for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
+ poseCamera();trees(false);
+ terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
+ engine._drawCalls.fetchNewFrame();scene.render();
+ if(!by('inspect').hidden&&now-lastDisplay>400){
+  lastDisplay=now;
+  by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
+   engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
+   'M1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
+ }
+}
+(async()=>{
+ quality();poseCamera();
+ await Promise.all([meadow(),batch(['Vale','Cottage','Beds'],attach)]);
+ await batch(['Newcomer','Pip','Buttercup','Clover'],attach);
+ player=lib.Newcomer.root;player.rotation.y=-.13;
+ await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
+ summer();quality();tick();await scene.whenReadyAsync();tick();by('boot').hidden=true;
+ measure.firstView=performance.now();window.done=true;openMenu('welcome');
+ engine.runRenderLoop(tick)
+})().catch(niceError)

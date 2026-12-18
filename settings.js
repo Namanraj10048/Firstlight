@@ -1,0 +1,81 @@
+const sections={
+ view:[['quality','Quality',['Low','Medium','High']],['resolution','Resolution','%'],['light','Lighting','%'],['shadows','Contact shadows',['Off','Soft','Deep']],['full','Fullscreen']],
+ sound:[['music','Music','%'],['ambience','Ambience','%'],['sfx','Effects','%'],['muted','Mute all']],
+ control:[['distance','Distance',' m'],['sensitivity','Sensitivity','%'],['showTime','Show time of day']]
+};
+function configure(tab){
+ for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',String(el.dataset.tab===tab));
+ const container=by('fields');container.replaceChildren();
+ for(const [key,title,items] of sections[tab]){
+  const row=document.createElement('label'),select=Array.isArray(items);
+  const field=document.createElement(select?'select':'input');
+  row.textContent=title;row.appendChild(field);field.id=key;
+  if(select){
+   items.forEach((name,i)=>field.add(new Option(name,i)));field.value=prefs[key]
+  }else if(items){
+   field.type='range';[field.min,field.max]=limits[key];field.step=key==='distance'?.05:1;field.value=prefs[key];
+   const out=document.createElement('output');row.appendChild(out);
+   const update=()=>out.textContent=(+field.value).toFixed(key==='distance'?1:0)+items;
+   update();field.addEventListener('input',update)
+  }else{
+   field.type='checkbox';field.checked=key==='full'?!!document.fullscreenElement:prefs[key];
+   if(key==='full'&&!document.fullscreenEnabled){field.disabled=true;row.prepend('Unavailable · ')}
+  }
+  field.oninput=async()=>{
+   if(key==='full'){
+    try{if(field.checked)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{field.checked=!!document.fullscreenElement;row.prepend('Unavailable · ')}
+    return
+   }
+   prefs[key]=items?+field.value:field.checked;
+   if(key==='quality'){
+    Object.assign(prefs,{resolution:[70,100,120][prefs.quality],light:[95,100,105][prefs.quality],shadows:prefs.quality});
+    configure('view')
+   }
+   if(tab==='view')quality();
+   if(key==='distance'&&playing)goal[5]=prefs.distance;
+   if(tab==='sound'){
+    sound.init();sound.mix();
+    if(key==='sfx')sound.step()
+   }
+   preferences()
+  };
+  container.appendChild(row)
+ }
+ if(tab==='sound')container.insertAdjacentHTML('beforeend','<div class="help">Prelude in C major · J. S. Bach, BWV 846<br>Opening excerpt · Adapted from the 1866 Kroll edition</div>')
+}
+document.onfullscreenchange=()=>{if(by('full'))by('full').checked=!!document.fullscreenElement};
+const pad=new Set(),ptr=new Map();
+let screen='welcome',playing=false;
+function openMenu(name){
+ screen=name;pad.clear();ptr.clear();
+ syncClock();refreshDay();
+ for(const id of ['journal','pause','options','welcome'])by(id).hidden=name!==id;
+ by('layer').hidden=!['journal','pause','options'].includes(name);
+ by('hud').hidden=!playing||!by('layer').hidden;
+ if(name==='options')configure('view');
+ if(name==='play')canvas.focus();
+ if(name==='pause')by('saveText').textContent=blocked||'';
+ if(name==='welcome'){
+  by('startText').textContent=loaded?'Continue':'Begin';
+  by('resumeLine').textContent=blocked||notice||(loaded?'Marigold Farm  ·  '+calendarText():'');
+ }
+ lastTime=performance.now()
+}
+function back(){
+ if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
+ else if(screen==='pause')openMenu('play');
+ else if(screen==='play'){
+  if(!by('bubble').hidden)closeTalk();
+  else openMenu('pause')
+ }
+}
+for(const el of document.querySelectorAll('[data-open]'))el.onclick=()=>{sound.init();openMenu(el.dataset.open)};
+for(const el of document.querySelectorAll('[data-tab]'))el.onclick=()=>configure(el.dataset.tab);
+by('back').onclick=by('accept').onclick=by('resume').onclick=back;
+by('mute').onclick=()=>{prefs.muted=!prefs.muted;sound.mix();preferences();canvas.focus()};
+by('saveNow').onclick=save;
+by('home').onclick=()=>{
+ save();
+ if(blocked){by('saveText').textContent=blocked+' · Keep playing to retain this session';return}
+ playing=false;walk(0);setPose(player,planting.Newcomer[0]);player.rotation.y=-.13;closeTalk();goal=titleCamera();openMenu('welcome')
+};

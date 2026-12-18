@@ -1,0 +1,122 @@
+/* Firstlight. Shared linear vertex-colour shader, compatible with Babylon instancing. */
+const B=BABYLON,V=B.Vector3,canvas=document.querySelector('canvas'),by=id=>document.getElementById(id);
+const started=performance.now(),engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,alpha:false,antialias:true},false);
+const scene=new B.Scene(engine);scene.useRightHandedSystem=true;
+scene.clearColor=B.Color4.FromHexString('#a0dcecFF');
+const camera=new B.FreeCamera('Eye',new V(0,1.95,6.15),scene);camera.minZ=.05;camera.maxZ=150;camera.fov=.845;camera.setTarget(new V(0,1.33,0));
+const lib={},files={},stage=[],gl=engine._gl,dbg=gl.getExtension('WEBGL_debug_renderer_info');
+window.measure={engine:B.Engine.Version,webgl:engine.webGLVersion,renderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),stages:stage};
+window.orchard=(key,b64)=>files[key]=b64;
+async function script(key){
+ await new Promise((res,rej)=>{const el=document.createElement('script');el.src='data/'+key+'.js';el.onerror=()=>rej(Error('Missing '+el.src));el.onload=res;document.head.append(el)});
+}
+const vertex=`
+precision highp float;
+attribute vec3 position;
+attribute vec3 normal;
+attribute vec4 color;
+#include<instancesDeclaration>
+uniform mat4 viewProjection;uniform float breeze;uniform float kind;
+varying vec3 p,n,c;
+varying float height;
+void main(){
+#include<instancesVertex>
+ vec4 wp=finalWorld*vec4(position,1.);p=wp.xyz;
+ if(kind==1.&&position.y>1.8){
+ float bl=clamp((position.y-1.8)*.45,0.,1.);
+ p.x+=bl*.035*sin(breeze+p.y*2.+p.z);wp.x=p.x;
+ }
+ n=normalize(mat3(finalWorld)*normal);c=color.rgb;height=position.y;
+ if(kind==1.&&height>1.6&&c.g>c.r*.86){
+ float region=sin(finalWorld[3].x*.79+finalWorld[3].z*.71);
+ if(region>.57)c=vec3(c.g*1.91,c.g*.45,c.g*.48);
+ else if(region<-.54)c=vec3(c.g*1.76,c.g*1.09,c.g*.16);
+ else c*=vec3(1.09,1.25,.84);
+ }
+ gl_Position=viewProjection*wp;
+}`;
+const fragment=`
+precision highp float;
+varying vec3 p,n,c;varying float height;
+uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
+float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+ vec3 dir=normalize(eye-p);vec3 N=normalize(n);
+ if(dot(N,dir)<0.)N=-N;
+ vec3 sun=normalize(vec3(-.72,1.,.453));
+ float key=clamp((dot(N,sun)+.30)/1.30,0.,1.);
+ float sky=N.y*.5+.5;
+ vec3 base=c;
+ if(kind==0.)base*=mix(.84,1.04,smoothstep(.06,.45,p.y));
+ if(kind==1.){
+   vec2 plane=vec2(p.x+p.z*.643,p.y+p.z*.35);
+   float fleck=hash(floor(plane*37.));
+   base*=.966+.061*fleck;
+   if(height>1.6 && base.g>base.r*.2){
+     vec2 uv=plane*vec2(7.8,13.);
+     uv.x+=.46*floor(uv.y);
+     float random=hash(floor(uv));
+     vec2 q=fract(uv)-.5;
+     q.y+=q.x*(random-.5)*1.52;
+     float leaf=1.-smoothstep(.1,.23,dot(q,q));
+     base*=.91+leaf*(random-.25)*.77;
+     base*=mix(vec3(.57,.79,.78),vec3(1.13,1.05,.92),smoothstep(-.55,.66,N.y));
+   }
+   if(height<1.6&&base.r>base.g*1.5){
+     base*=.92+.14*sin(plane.x*49.+sin(p.y*7.));
+   }
+   base*=mix(vec3(.61,.721,.74),vec3(1.13,1.08,.92),smoothstep(1.6,4.4,height));
+ }
+ if(kind==2.){
+   base*=.93+.104*hash(floor((p.xy+p.zy*.75)*55.));
+   if(p.y>1.9&&p.y<2.88)base*=1.-.27*smoothstep(2.15,2.88,p.y);
+   if(p.y<.7)base*=.89;
+   if(base.r>base.g*1.67 && p.y>.55)base*=.928+.108*sin(49.*p.x+3.*sin(p.y*5.1));
+   if(p.y>2.9 && base.r>.32 && base.g<.19)base*=1.14;
+   if(base.b>base.r*1.58&&p.y>1.)base*=.77+.55*smoothstep(.0,1.,fract(p.y*.704));
+ }
+ float edge=pow(max(0.,1.-dot(N,dir)),2.6);
+ vec3 col=base*(vec3(.26,.27,.32)+vec3(.098,.122,.145)*sky+vec3(1.26,1.069,.819)*key+.094*max(-N.y,0.));
+ col+=vec3(1.,.793,.42)*edge*(.019+.38*max(0.,dot(N,normalize(vec3(.49,.87,-.67)))));
+ col+=.036*pow(max(0.,dot(N,normalize(dir+sun))),22.);
+ if(kind==3.){
+   col=mix(col,base,.68);
+   if(c.r>.87)col=mix(vec3(.721,.863,.91),vec3(1.,.98,.893),smoothstep(-1.,.57,N.y));
+ }else col*=mix(.70,1.,smoothstep(0.,.32,p.y));
+ col=pow(col*(1.+.17*col)/(1.+.336*col),vec3(.4545));
+ float fog=1.-exp(-max(0.,length(p-eye)-6.)*.053);
+ if(kind==3.&&c.r>.87)fog=.14;
+ gl_FragColor=vec4(tint*mix(col*light,vec3(.817,.919,.948),fog),1.);
+}`;
+const mats=[0,1,2,3].map((n)=>{
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{attributes:['position','normal','color'],uniforms:['world','viewProjection','eye','kind','breeze','light','tint']});
+ m.backFaceCulling=false;m.transparencyMode=0;m.forceDepthWrite=true;m.setFloat('kind',n);return m;
+});
+scene.onBeforeRenderObservable.add(()=>mats.forEach(m=>{m.setVector3('eye',camera.position);m.setFloat('breeze',performance.now()*.0016)}));
+async function get(key){
+ const start=performance.now();
+ await script(key);
+ const src='data:;base64,'+files[key]; delete files[key];
+ const res=await B.SceneLoader.ImportMeshAsync('', '',src,scene,null,'.glb');
+ let root=res.meshes[0];root.name=key+' root';
+ const meshes=res.meshes.filter(m=>m.getTotalVertices()>0);
+ const style=/Tree|Boxwood|Turnip/.test(key)?1:/Cottage|Fence|Beds/.test(key)?2:key=='Vale'?3:0;
+ for(const m of meshes){m.hasVertexAlpha=false;m.material=mats[style];m.isPickable=false;m.receiveShadows=false}
+ const clips=res.animationGroups;
+ clips.forEach(a=>a.stop());
+ if(clips.length)clips[0].start(true);
+ lib[key]={root,meshes,clips};
+ stage.push({key,ms:Math.round(performance.now()-start),tri:meshes.reduce((s,m)=>s+m.getTotalIndices()/3,0),clips:clips.map(a=>a.name)});
+ return lib[key]
+}
+async function batch(names,after){
+ for(let i=0;i<names.length;i+=3){
+  await Promise.all(names.slice(i,i+3).map(async k=>{await get(k);if(after)after(k)}));
+  await new Promise(r=>requestAnimationFrame(r));
+ }
+}
+function setPose(mesh,[x,y,z,yaw,scale]){
+ mesh.position.set(x,y,z);mesh.rotationQuaternion=null;mesh.rotation.y=yaw;mesh.scaling.setAll(scale)
+}
+function niceError(e){console.error(e);failure(e)}
+window.addEventListener('unhandledrejection',e=>niceError(e.reason));
