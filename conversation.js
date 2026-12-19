@@ -87,9 +87,10 @@ function animateSpeakers(dt){
  const dealing=screen==='counter'&&by('counter').querySelector('#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite');
  if(!chatting&&!dealing&&screen!=='supper')speakerId=-1;
  for(const [id,s] of speakers){
-  const active=(id===speakerId||screen==='raising')&&playing&&!indoors;
+  const host=indoors&&farm.home&&castIds[farm.home-1]===id;
+  const active=playing&&(host&&chatting||!indoors&&(id===speakerId||screen==='raising'));
   const r=s.root,dx=player.position.x-r.position.x,dz=player.position.z-r.position.z;
-  const delta=(active?Math.atan2(dx,dz):s.home)-r.rotation.y;
+  const delta=(active?Math.atan2(dx,dz):host?-.32:s.home)-r.rotation.y;
   const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
   if(screen!=='supper'&&screen!=='raising')r.rotation.y+=turn*(1-Math.exp(-dt*(active?10:4.5)));
   if(!active&&s.blend===0)continue;

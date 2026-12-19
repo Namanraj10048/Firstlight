@@ -43,7 +43,7 @@ function upgradeStory(f){
 }
 function validStory(f){
  return f.inherited<=f.stops&&f.opened<=chapter(f)&&f.stops<=stops.length&&
-  f.stops>=stops.filter(([at])=>at<goalIndex(f)).length&&(!f.stops||stops[f.stops-1][0]<=goalIndex(f)||chapter(f)===2&&f.stops<=8&&f.sales)&&
+  f.stops>=stops.filter(([at])=>at<goalIndex(f)).length&&((f.ownWay&(1<<chapter(f)))&&f.stops===4*chapter(f)||!f.stops||stops[f.stops-1][0]<=goalIndex(f)||chapter(f)===2&&f.stops<=8&&f.sales)&&
   ['','gold','red'].includes(f.ribbon)&&['','home','road'].includes(f.dedication)
 }
 function activeStop(f=farm){
@@ -99,6 +99,7 @@ function refreshKeepsakes(){
 }
 const ribbonName=()=>farm.ribbon==='red'?'poppy red':'marigold gold';
 function stopNotes(){
+ if(farm.ownWay&(1<<chapter()))return ['I made my own way through this chapter.'];
  const start=Math.max(farm.inherited,(chapter()-1)*4);
  return stops.slice(start,farm.stops).map((s,i)=>start+i===3?'My doorstep ribbon is '+ribbonName()+'.':s[4]).reverse()
 }

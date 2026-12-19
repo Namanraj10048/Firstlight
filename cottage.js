@@ -16,6 +16,7 @@ function roomFree(x,z){
  !(x>1.62&&x<3.94&&z>-.27&&z<2.12)
 }
 function roomNear(){
+ if(farm.home&&Math.hypot(player.position.x-.84,player.position.z+1.21)<1.65)return 2;
  let best=1,id=-1;
  furnishings.forEach(([,x,z,r],i)=>{
   const dx=Math.abs(x-player.position.x),dz=Math.abs(z-player.position.z);
@@ -40,7 +41,7 @@ function setRoom(on){
  previousLight='';refreshDay()
 }
 function roomTalk(){
- const i=roomNear();if(i<0)return;
+ const i=roomNear();if(i<0)return;if(farm.home)return i?roomHost():changeHouse(0);
  if(i===0)return crossDoor(false);
  if(i===1)return sleepMenu();
  if(i===4)return journal();
@@ -71,13 +72,13 @@ function tween(duration,fn){
   requestAnimationFrame(frame)
  })
 }
-async function passage(swap,sleeping=false){
+async function passage(swap,sleeping=false,visit=false){
  if(screen==='passage')return;
  release();walk(0);screen='passage';syncClock();
  by('hud').hidden=true;veil.style.pointerEvents='auto';veil.textContent='';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const from=look[5],sx=player.position.x,sz=player.position.z;
- const stride=!sleeping&&!reduced;
+ const stride=!visit&&!sleeping&&!reduced;
  if(stride)walk(1);
  await tween(reduced?100:sleeping?660:520,t=>{
   veil.style.opacity=String(t*t);

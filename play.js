@@ -1,0 +1,217 @@
+// Movement, companion play and field actions. Temporary activities never change a story stage.
+let jumping=0,ride='',pace=0,gameTime=0,outing=null,stick,boat,bike,horse,swimRig,playNote=0;
+const pond=(x,z)=>((x+5.1)/4.5)**2+((z-22.7)/3.65)**2<1;
+function inWater(p=player.position){return !indoors&&pond(p.x,p.z)}
+function hintLife(line){
+ by('news').textContent=line;by('news').hidden=false;playNote=5
+}
+function hop(){
+ if(screen!=='play'||indoors||jumping||!by('bubble').hidden)return;
+ if(inWater()){splash(player.position,'74ddea');return}
+ jumping=.001;sound.step(.42)
+}
+function travelSpeed(dt,run,walking){
+ const fast=ride==='horse'?6.05:ride==='bike'?5.4:run?worldRules.run:worldRules.walk;
+ const speed=indoors?worldRules.walk:inWater()?ride==='boat'?3.2:1.57:fast;
+ pace=walking?Math.min(speed,pace+dt*14):0;
+ return pace
+}
+function fieldPlay(dt){
+ gameTime+=dt;
+ if(playNote>0&&(playNote-=dt)<=0)by('news').hidden=true;
+ const p=player.position,wet=inWater();
+ if(indoors||wet&&ride!=='boat'||!wet&&ride==='boat')ride='';
+ if(jumping)jumping+=dt;
+ if(jumping>=.74||wet||indoors)jumping=0;
+ const jump=jumping?Math.sin(jumping/.74*Math.PI)*.73:0;
+ const swim=wet&&ride!=='boat';
+ player.position.y=jump+(swim?-.81+.05*Math.sin(gameTime*5):ride==='horse'?.65:ride==='bike'?.22:ride==='boat'?.08:0);
+ if(!swimRig){
+  swimRig=['ArmL','ArmR','ThighL','ThighR'].map(name=>{
+   const n=player.getDescendants().find(m=>m.name===name);
+   const pivot=new B.TransformNode('Outing '+name,scene);
+   pivot.parent=n.parent;pivot.setPivotPoint(n.position.clone());n.parent=pivot;return pivot
+  })
+ }
+ swimRig.forEach((n,j)=>{
+  const phase=gameTime*5+(j%2)*Math.PI;
+  n.rotation.x=swim?(j<2?-1.3+Math.sin(phase):.46*Math.cos(phase)):ride?(j<2?-.98:-.95):-.48*jump;
+  n.rotation.z=swim&&j<2?(j?-.81:.81)*Math.cos(phase):0
+ });
+ for(const [id,m] of [['bike',bike],['horse',horse],['boat',boat]]){
+  m.setEnabled(ride===id);
+  if(ride===id){
+   m.position.set(p.x,jump+(id==='horse'&&mode ? .04*Math.abs(Math.sin(gameTime*10)):0),p.z);
+   m.rotation.y=player.rotation.y
+  }
+ }
+ if(swim&&mode&&Math.floor(gameTime*3)!==Math.floor((gameTime-dt)*3))splash(p,'83d5dc');
+ if(outing)outdoorGame(dt);
+ else if(!indoors)for(const [i,d] of companions.entries()){
+  if(!resting(i)&&inWater(d.root.position))d.root.position.y=-.31+.038*Math.sin(gameTime*6+i)
+ }
+}
+function mount(id){
+ ride=ride===id?'':id;hintLife(ride?'Press R to dismount.':'Back on foot.')
+}
+function soundCue(f,h=.105,v=.032,delay=0,shape='sine'){
+ if(!sound.ctx||!sound.sfx)return;
+ const ctx=sound.ctx,t=ctx.currentTime+delay,n=ctx.createOscillator(),g=ctx.createGain();
+ n.type=shape;n.frequency.setValueAtTime(f,t);n.frequency.exponentialRampToValueAtTime(f*.81,t+h);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+h);
+ n.connect(g).connect(sound.sfx);n.start(t);n.stop(t+h+.02)
+}
+function murmur(id,text){
+ const j=castIds.indexOf(id);if(j<0)return;
+ const pitch=[330,158,232,191][j];
+ for(let i=0;i<Math.min(8,Math.ceil(text.length/6));i++){
+  const a=pitch*(.91+(text.charCodeAt(i*3)%9)*.033);
+  soundCue(a,.105,.043,i*.098,'triangle');soundCue(a*2.1,.09,.012,i*.098)
+ }
+}
+const motes=[];
+function splash(p,c='ba723b'){
+ const w=workshop();
+ for(let i=0;i<11;i++)w.ball(Math.sin(i*4)*.27,i*.022,Math.cos(i*4)*.26,.055,.08,.055,c);
+ const mesh=w.finish('Scatter');mesh.position.set(p.x,.08,p.z);motes.push({mesh,t:0})
+}
+function actionDust(k){
+ const a=player.rotation.y,p=player.position;
+ const target=new V(p.x+Math.sin(a)*.8,0,p.z+Math.cos(a)*.8);
+ splash(target,k==='water'?'67d6f4':k==='pickaxe'?'a2a7ad':k==='crop'?'ffce47':'ae6331');
+ soundCue(k==='water'?490:k==='pickaxe'?215:130,.18,.045,.06,'triangle')
+}
+function tickDust(dt){
+ for(let i=motes.length-1;i>=0;i--){
+  const m=motes[i];m.t+=dt*1.6;
+  m.mesh.position.y=.08+Math.sin(Math.PI*m.t)*.45;
+  m.mesh.scaling.setAll(.62+m.t*1.7);
+  if(m.t>=1){m.mesh.dispose();motes.splice(i,1)}
+ }
+}
+function dogGames(i){
+ const d=companions[i],lv=rank(i);
+ farmPanel(d.name+' · Play',i?'Evee follows scents and spots hidden tracks.':'Pompy loves chasing a stick and digging up treasures.',[
+  ['Throw a stick',()=>startGame(i,'fetch'),'fetch'],
+  ['Hide and seek',()=>startGame(i,'hide'),'hideSeek'],
+  ['Race together',()=>startGame(i,'race'),'race'],
+  ['Roll over · Lv. 2',lv>=2?()=>startGame(i,'roll'):null,'roll'],
+  ['Find a treasure · Lv. 3',lv>=3?()=>startGame(i,'hunt'):null,'hunt'],
+  ['Share a bread roll',farm.rolls?()=>{farm.rolls--;earnBond(i,6);say(d.name,'A happy crunch and a very fast tail. +6 friendship.')} :null,'dogTreat']
+ ],petDogs)
+}
+function earnBond(i,n){
+ const k=bondKey(i);farm[k]=Math.min(100,farm[k]+n);markLife(2)
+}
+function startGame(i,kind){
+ if(outing||resting(i))return;
+ const dog=companions[i],q=dog.root.position,p=player.position;
+ let dest=null;
+ for(let j=0;j<18;j++){
+  const a=goal[3]+Math.PI+(j%2?-1:1)*Math.ceil(j/2)*.35;
+  const t=new V(p.x+Math.sin(a)*4.2,0,p.z+Math.cos(a)*4.2);
+  if(clearPath(q,t)&&clearPath(p,t)){dest=t;break}
+ }
+ if(!dest&&['fetch','hunt'].includes(kind))return say(dog.name,'Let’s try the open grass near the pond.');
+ outing={i,kind,from:q.clone(),start:p.clone(),dest,t:0};
+ hintLife(({fetch:'Go get it!',race:'Run 10 metres before the bell!',hide:'Quick! Hide 5 metres away in 6 seconds.',roll:'Roll over!',hunt:'Follow that nose…'})[kind])
+}
+function stopGame(){
+ if(outing){
+  const d=companions[outing.i];d.root.rotation.z=0;d.root.position.y=0;if(outing.kind!=='race')d.path.length=0;
+  d.head.rotation.x=0;stick.setEnabled(false);outing=null
+ }
+}
+function outdoorGame(dt){
+ const o=outing,{i,kind,from,start,dest}=o,d=companions[i],r=d.root,p=player.position;
+ const t=o.t+=dt;
+ if(indoors||resting(i)){stopGame();return}
+ let end=3.3,reward=4,msg='Good game!';
+ if(kind==='race'||kind==='hide'){
+  end=kind==='race'?5:7;
+  const distance=V.Distance(start,p);
+  if(kind==='hide'&&t<5){r.position.copyFrom(from);r.rotation.y=0;for(const [leg] of d.legs)leg.rotation.x=0}
+  if(distance>=(kind==='race'?10:5))o.won=true;
+  if(!o.won){reward=1;msg='Almost! Try another round.'}
+  else msg=kind==='race'?'You won the race!':'Found you!'
+ }else if(kind==='roll'){
+  end=2;r.rotation.z=2*Math.PI*smoothWeight(t/end);r.position.y=.29*Math.sin(t/end*Math.PI)
+ }else{
+  const back=t>1.9,amount=smoothWeight(back?(t-1.9)/1.4:(t-.35)/1.4);
+  V.LerpToRef(back?dest:from,back?from:dest,amount,r.position);
+  r.rotation.y=Math.atan2(dest.x-from.x,dest.z-from.z)+(back?Math.PI:0);
+  if(inWater(r.position))r.position.y=-.32;
+  for(const [leg,sign] of d.legs)leg.rotation.x=.49*sign*Math.sin(t*18);
+  if(kind==='fetch'){
+   stick.setEnabled(true);
+   if(t<1.9){
+    const a=Math.min(1,t/.85);V.LerpToRef(start,dest,a,stick.position);stick.position.y=.15+(1-a)*.8+1.4*Math.sin(Math.PI*a)
+   }else stick.position.set(r.position.x+.57*Math.sin(r.rotation.y),r.position.y+.61,r.position.z+.57*Math.cos(r.rotation.y))
+  }else d.head.rotation.x=.61
+ }
+ if(t>=end){
+  stopGame();earnBond(i,reward);d.joy=3;
+  if(kind==='hunt')msg=digFind(i);
+  hintLife(d.name+' · '+msg+'  +'+reward+' friendship');soundCue(620);save()
+ }
+}
+function buildRides(){
+ const w=workshop();
+ w.box(0,0,0,.58,.06,.065,w.oak);stick=w.finish('Fetch');
+ const h=workshop();
+ h.ball(0,.74,0,.74,.79,1.6,w.oak);
+ h.ball(0,1.06,.64,.47,.83,.46,w.oak);
+ h.ball(0,1.39,.85,.51,.49,.78,w.oak);
+ h.ball(0,1.33,1.12,.43,.31,.39,w.cream);
+ h.ball(0,1,0,.81,.21,.73,w.timber);
+ h.ball(0,.51,-.76,.17,.68,.21,w.dark);
+ for(const s of [-1,1]){
+  h.ball(s*.18,1.59,.73,.12,.25,.12,w.timber);
+  h.ball(s*.225,1.58,.95,.067,.065,.067,w.dark);
+  for(const a of [-1,1])h.disc(s*.21,0,a*.49,.17,.88,.18,w.timber)
+ }
+ horse=h.finish('Chestnut');
+ const b=workshop();
+ for(const s of [-1,1]){
+  for(let j=0;j<22;j++)b.ball(0,.35+.32*Math.sin(j*.286),s*.57+.32*Math.cos(j*.286),.09,.109,.11,w.dark);
+  b.box(0,.32,s*.57,.07,s<0?.55:.91,.07,w.red)
+ }
+ b.box(0,.67,0,.08,.09,1.17,w.red);b.box(0,1.19,.57,.73,.071,.07,w.dark);b.box(0,.82,0,.27,.07,.42,w.timber);bike=b.finish('Bicycle');
+ const g=workshop();
+ g.disc(0,.07,0,1.42,.29,2.52,w.oak);g.disc(0,.36,0,1.27,.03,2.33,w.timber);g.box(0,.4,0,1.39,.1,.52,w.cream);boat=g.finish('Skiff');
+ for(const m of [stick,boat,horse,bike])m.setEnabled(false)
+}
+function peopleFree(x,z){
+ if(!free(x,z))return false;
+ const apart=(a,b,r)=>Math.hypot(x-a,z-b)>=r||Math.hypot(x-a,z-b)>Math.hypot(player.position.x-a,player.position.z-b);
+ return indoors?!farm.home||apart(.84,-1.21,.62):towns.every(({actor:{root}})=>!root.isEnabled()||apart(root.position.x,root.position.z,.69))
+}
+by('lifeButton').onclick=lifeMenu;
+by('choosePath').onclick=()=>{openMenu('play');pathsMenu()};
+function weatherTick(dt){
+ const c=by('weatherFx'),btn=by('lifeButton'),on=playing&&!indoors&&screen==='play'&&!suspended&&by('lens').hidden;
+ btn.hidden=!on||!by('bubble').hidden;c.hidden=!on;
+ if(indoors)by("news").hidden=true;
+ if(!on)return;
+ const w=weather(),day=day69();
+ if(weatherKind!==w||lastHour!==day){
+  btn.textContent=seasons69[w]+' · Life (L)';
+  if(lastHour!==day)hintLife(dayEvent()[0]+' · Visit the green past the turnips');
+  else if(w!==weatherKind)hintLife(seasons69[w]+(rainy(w)?' · Growing crops watered':' · Take a break with Pompy and Evee'));
+  weatherKind=w;lastHour=day
+ }
+ waterPlots();
+ if(!w){c.hidden=true;return}
+ const ctx=c.getContext('2d'),t=gameTime;
+ ctx.clearRect(0,0,900,540);
+ ctx.fillStyle=['','#235b881d','#fff5cf09','#dfedea4a','#213f6040','#ffc56517','#bedfef22'][w];
+ ctx.fillRect(0,0,900,540);
+ if(w===3)return;
+ ctx.strokeStyle=w===2?'#f6c868b0':'#f4fcffc0';ctx.lineWidth=w===6?3:1;
+ ctx.beginPath();
+ for(let j=0;j<(w===4?210:w===2?21:89);j++){
+  const x=(j*173.73+t*(w===2?122:25)+11*Math.cos(t+j)+900)%900,y=(j*47.3+t*(rainy(w)?430:23+j%21))%540;
+  ctx.moveTo(x,y);ctx.lineTo(x+(w===2?6:2),y+(rainy(w)?11:2))
+ }
+ ctx.stroke()
+}

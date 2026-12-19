@@ -41,12 +41,12 @@ function deepField(){
   const amount=Math.min(left,Math.round(r.minutes*(1-.1*farm.shovel)/4));
   return panel(title,r.name,left+' game minutes left. Harvest yields '+r.count+'.',[
    [farm.rootWater?'Already watered':'Water · Save '+amount+' min',farm.rootWater?null:()=>{
-    farm.rootWater=true;farm.rootDue=Math.max(clock.elapsed,farm.rootDue-amount*GAME_MINUTE);
+    actionDust("water");farm.rootWater=true;farm.rootDue=Math.max(clock.elapsed,farm.rootDue-amount*GAME_MINUTE);
     tell(r.name,farm.rootDue<=clock.elapsed?'Ready to harvest.':'Water soaks into the soil. '+(left-amount)+' game minutes left.')
    },'waterRoots']])
  }
  if(farm[k]+r.count>24)return say('Storage full','Sell '+(farm[k]+r.count-24)+' more at Martha’s stall. The crop will wait here.');
- farm[k]+=r.count;farm.rootKind='';farm.rootDue=0;farm.rootWater=false;
+ specialHarvest(farm.rootWater);farm[k]+=r.count;farm.rootKind='';farm.rootDue=0;farm.rootWater=false;
  const dry=farm.stage>=9&&farm[k+'Seed']<24;
  if(dry)farm[k+'Seed']++;
  tell('Harvest · '+r.name,'You store '+r.count+' '+r.name.toLowerCase()+'.'+(dry?' Your drying rack saved one packet for replanting.':''))

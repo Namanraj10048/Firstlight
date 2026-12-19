@@ -28,6 +28,8 @@ async function meadow(){
  float plaza=length((plan-vec2(9.92,4.74))*vec2(.87,1.));
  float path=min(lane-.75,plaza-2.8)+.051*sin(u.x*8.+sin(u.y*19.));
  float bend=length(vec2(max(0.,abs(plan.x-15.)-4.1),plan.y-5.32+.13*sin(2.*u.x)));
+ path=min(path,length(vec2(u.x-1.+.25*sin(u.y),max(0.,abs(u.y-19.)-8.5)))-.91);
+ path=min(path,length(vec2(max(0.,abs(u.x-5.)-12.),u.y-27.42))-.76);
  path=min(path,bend-.87+.04*sin(9.*u.x));
  g=mix(g,texture2D(field,vec2(.5+sin(u.x*2.+u.y*.5)*.008,.53+fract(.21*u.x+.17*u.y)*.085)).rgb*.42+vec3(.49,.398,.245)+.023*sin(u.x*6.+sin(u.y*3.)+sin(u.x*11.))+.024*fract(sin(dot(floor(u*65.),vec2(12.99,78.23)))*4545.),1.-smoothstep(-.25,.35,path));
  ao+=footprint(u,vec2(-5.44,-1.74),1.)+.6*shadow(u,vec2(20.,6.08),vec2(1.9,1.17));

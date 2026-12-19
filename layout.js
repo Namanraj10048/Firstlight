@@ -5,6 +5,7 @@ function expandFarm(){
 
 
  for(const rows of Object.values(planting))for(const row of rows){row[0]*=mapScale;row[2]*=mapScale}
+ for(const k of ['DistantTree','Boxwood'])for(const row of planting[k])if(row[2]>15.4&&row[2]<37&&row[0]<23)row[2]+=24;
  planting.Boxwood=planting.Boxwood.filter(([x,,z])=>Math.abs(x-deepX)>1.76||Math.abs(z-deepZ)>1.28);
  planting.Cottage[0].splice(0,3,-4.14,0,-10.32);
  for(const p of points){p[1]*=mapScale;p[2]*=mapScale}
@@ -36,6 +37,7 @@ restore()
 }
 let bodies,barriers;
 function onFarm(x,z,stage){
+ if(z>15.3&&(x<=11.14||z>16.85))return greenGround(x,z);
  if(x>25.24){
   if(stage<10||x>38.9||Math.abs(z-10.64)>(x<32.85 ? .8 : 1.94))return false;
   return stage>=11||Math.hypot(x-38.2,z-10.64)>.53

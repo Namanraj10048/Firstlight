@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#244f43">
 <title>Firstlight · The Growing World</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=69">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -46,7 +46,20 @@
 <button id="restart" hidden>Start Again</button>
 <div id="resumeLine" role="status"></div>
 </div></section>
-<div id="hud" hidden><button id="farmBook" title="Farm almanac and food (F)"><span id="strengthLabel"></span><progress id="strength" max="100" value="100"></progress></button><button id="dogs" hidden>Dogs · B</button>
+<style>
+#weatherFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#lifeButton,#news,#lens{position:fixed;border-radius:22px;padding:9px 15px;color:#fff8dc;background:#203e38eb;font:600 14px system-ui;pointer-events:auto}
+#lifeButton{left:2%;top:135px;width:auto}
+#news,#lens{left:50%;transform:translateX(-50%);text-align:center;max-width:42%;top:15%;pointer-events:none}
+#lens{pointer-events:auto;top:auto;bottom:5%}
+#lens button{width:auto;color:white}
+#counter{overflow-y:auto;max-height:91vh}#counter p{white-space:pre-line}
+#hud:has(#bubble:not([hidden])) #news{display:none}
+@media(max-width:720px){#news{top:35%;font-size:12px}#lifeButton{top:110px;font-size:12px}}
+</style>
+<canvas id="weatherFx" width="900" height="540" aria-hidden="true" hidden></canvas>
+<div id="lens" hidden><button id="shutter">Save photo</button><button id="leaveLens">Back</button></div>
+<div id="hud" hidden><button id="lifeButton" hidden></button><div id="news" hidden></div><button id="farmBook" title="Farm almanac and food (F)"><span id="strengthLabel"></span><progress id="strength" max="100" value="100"></progress></button><button id="dogs" hidden>Dogs · B</button>
 <div class="left group"><button class="round" aria-label="Pause" title="Pause (Esc)" data-open="pause"><svg><use href="#stop"/></svg></button><button class="round" aria-label="Mute" id="mute" title="Mute (M)"><svg><use href="#audio"/></svg></button><span id="save" role="status"></span></div>
 <div class="right">
 <div class="date"><svg><use id="phase" href="#sun"/></svg><span id="date"></span><span id="time"></span><span class="coin" title="Coins">0</span></div>
@@ -55,7 +68,7 @@
 <button class="primary" id="prompt" hidden></button>
 <div id="bubble" role="dialog" hidden><strong id="speaker"></strong><div id="line"></div><button class="round" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
 </div>
-<div id="layer" hidden><section class="panel" id="counter" hidden></section><section class="panel" id="journal" hidden><small>CHAPTER 1 &nbsp; / &nbsp; FARM JOURNAL</small><h2>A New Beginning</h2><div id="entries"></div><button id="closeBook" class="primary">Back to the farm</button></section>
+<div id="layer" hidden><section class="panel" id="counter" hidden></section><section class="panel" id="journal" hidden><small>CHAPTER 1 &nbsp; / &nbsp; FARM JOURNAL</small><h2>A New Beginning</h2><div id="entries"></div><button id="choosePath">Choose my path</button><button id="closeBook" class="primary">Back to the farm</button></section>
 <section id="pause" class="panel" hidden>
 <div class="kicker" id="pausePlace"></div><h2>Paused</h2><strong id="pauseGoal"></strong>
 <div id="calendar"></div>
@@ -91,18 +104,18 @@ addEventListener('error',e=>{if(!window.done)failure(e)},true)
 <script src="vendor/babylon.js"></script>
 <script src="vendor/babylon.glTF2FileLoader.min.js"></script>
 <script src="data/garden.js"></script>
-<script src="lanes.js?v=41"></script>
-<script src="art.js?v=41"></script>
-<script src="world.js?v=60"></script>
-<script src="audio.js?v=41"></script>
+<script src="lanes.js?v=69"></script>
+<script src="art.js?v=69"></script>
+<script src="world.js?v=69"></script>
+<script src="audio.js?v=69"></script>
 <script src="calendar.js"></script>
 <section id="eventCard" role="dialog" aria-live="polite" hidden>
 <div><h2 id="eventTitle"></h2><p id="eventLine"></p></div><button id="eventNext" class="primary"></button>
 </section>
 <div id="tour" hidden><strong>Willow Bend</strong><button id="skipTour">Skip overview · Esc</button></div>
-<script src="village.js?v=61"></script><script src="gathering.js?v=61"></script><script src="journey.js?v=61"></script><script src="dogs.js?v=63"></script><script src="cinema.js?v=64"></script><script src="crops.js?v=64"></script><script src="homestead.js?v=64"></script><script src="story.js?v=64"></script><script src="cottage.js?v=31"></script><script src="state.js?v=64"></script>
-<script src="daylight.js?v=50"></script>
-<script src="settings.js?v=62"></script>
-<script src="controls.js?v=64"></script>
-<script src="summer.js?v=31"></script><script src="villagers.js"></script><script src="market.js?v=62"></script><script src="conversation.js?v=62"></script><script src="layout.js?v=62"></script><script src="game.js?v=64"></script>
+<script src="village.js?v=69"></script><script src="gathering.js?v=69"></script><script src="journey.js?v=69"></script><script src="dogs.js?v=69"></script><script src="cinema.js?v=69"></script><script src="crops.js?v=69"></script><script src="homestead.js?v=69"></script><script src="life.js?v=69"></script><script src="town.js?v=69"></script><script src="play.js?v=69"></script><script src="story.js?v=69"></script><script src="cottage.js?v=69"></script><script src="state.js?v=69"></script>
+<script src="daylight.js?v=69"></script>
+<script src="settings.js?v=69"></script>
+<script src="controls.js?v=69"></script>
+<script src="summer.js?v=69"></script><script src="villagers.js"></script><script src="market.js?v=69"></script><script src="conversation.js?v=69"></script><script src="layout.js?v=69"></script><script src="game.js?v=69"></script>
 </body></html>

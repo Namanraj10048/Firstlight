@@ -66,7 +66,7 @@ function clearPath(a,b){
 // Only follow traversed ground. On reload, door changes and festival moves,
 // choose a clear start beside the player and discard the previous trail.
 function placeDogs(){
- const p=player.position;
+ const p=new V(player.position.x,0,player.position.z);
  lastPaw=p.clone();dogStage=farm.stage;
  for(const [i,dog] of companions.entries()){
   const q=dog.root.position;dog.path.length=0;
@@ -76,7 +76,7 @@ function placeDogs(){
    if(clearPath(p,q)&&(!i||V.Distance(q,companions[0].root.position)>.7))break
   }
   if(resting(i))q.set(kennels[i][0],0,kennels[i][1]);
-  sitDog(dog,resting(i));dog.side=V.Zero();dog.speed=0;
+  sitDog(dog,resting(i));dog.side=V.Zero();dog.speed=0;dog.stall=0;dog.heading=undefined;
   dog.centre=q.clone();
   dog.root.rotation.y=Math.atan2(p.x-q.x,p.z-q.z);
   dog.root.setEnabled(true);dog.joy=0
@@ -103,56 +103,74 @@ function sitDog(d,on){
 function dogTick(dt){
  if(screen==='petting')return;
  const active=playing&&!indoors&&['play','opening','chapter','journal','counter','pause','options','homecoming'].includes(screen)&&!meetingActive;
- if(!active){
+ if(!active){stopGame();
   if(lastPaw){for(const d of companions)d.root.setEnabled(false);lastPaw=null}
   return
  }
- const p=player.position;
+ const p=new V(player.position.x,0,player.position.z);
  if(!lastPaw||V.Distance(lastPaw,p)>.7||atFestival(farm.stage)!==atFestival(dogStage))placeDogs();
  if(suspended||!['play','opening','chapter'].includes(screen)||!dt)return;
  const travelled=V.Distance(p,lastPaw);
  lastPaw.copyFrom(p);
  for(const [i,d] of companions.entries()){
   const {root,head,tail,legs,path,centre:q}=d;
-  if(travelled>.00001&&!resting(i))path.push(p.clone());
+
+  if(outing?.i===i&&['fetch','hunt','roll'].includes(outing.kind))continue;
   const prev=root.position.clone();prev.y=0;
   if(!resting(i)){
-   // Follow the actual walkable trail at a stable arc-length delay.
-   let length=0;
-   for(let j=0;j<path.length;j++)length+=V.Distance(path[j],j?path[j-1]:q);
-   const gap=i&&!resting(0)?1.78:1.05;
-   let budget=Math.min(dt*5.3,Math.max(0,length-gap));
-   const old=q.clone();
-   while(path.length&&budget>0){
-    const to=path[0],distance=V.Distance(q,to);
-    if(distance>budget){V.LerpToRef(q,to,budget/distance,q);break}
-    q.copyFrom(to);path.shift();budget-=distance
+   // Chase the furthest visible breadcrumb within the trailing distance.
+   // Never require a line of sight to an invisible target beyond a corner.
+   if(travelled>.00001){
+    const last=path.at(-1)||prev;
+    if(V.Distance(last,p)>.05)path.push(p.clone())
    }
-   if(V.Distance(q,old)>.00001){
-    const v=q.subtract(old).normalize(),side=i?-.77:.77;
-    d.side=V.Lerp(d.side,new V(v.z*side,0,-v.x*side),1-Math.exp(-dt*5))
+   const gap=i&&!resting(0)?1.68:1.04;
+   let trail=0,index=path.length-1;
+   while(index>0&&trail+V.Distance(path[index],path[index-1])<gap){
+    trail+=V.Distance(path[index],path[index-1]);index--
    }
-   // Collapse gradually to the path on narrow bends. Never jump to the centre.
-   const target=q.add(d.side);
-   let next=null;
-   for(const fraction of [1,.65,.3,0]){
-    const aim=V.Lerp(q,target,fraction);
-    const amount=Math.min(1-Math.exp(-dt*11),dt*5.7/Math.max(.001,V.Distance(prev,aim)));
-    const candidate=V.Lerp(prev,aim,amount);
-    if(clearPath(prev,candidate)&&clearPath(candidate,q)){next=candidate;break}
+   let target=null;
+   for(let j=index;j>=0;j--){
+    if(!clearPath(prev,path[j]))continue;
+    target=path[j];path.splice(0,j);break
    }
-   if(next)root.position.copyFrom(next)
+   const distance=V.Distance(prev,p);
+   if(target&&path.length>1&&V.Distance(prev,target)<.12&&index>0)path.shift();
+   if(distance<gap+.1&&clearPath(prev,p)){target=null;path.length=0}
+   if(!target&&distance>gap&&clearPath(prev,p))target=p;
+   if(target){
+    const dir=target.subtract(prev);dir.y=0;
+    if(dir.length()>.001){
+     const v=path.length>1?path.at(-1).subtract(path[0]).normalize():dir.normalizeToNew();
+     const side=i?-.61:.61;
+     const flank=new V(target.x+side*v.z,0,target.z-side*v.x);
+     const useSide=clearPath(prev,flank)&&clearPath(flank,p)&&distance<3&&clearPath(prev,p);
+     const aim=useSide?flank:target;
+     const delta=aim.subtract(prev);delta.y=0;
+     const len=delta.length();
+     const speed=Math.min(6.1,Math.max(.45,(distance-gap)*10),len*13);
+     if(len>.001)root.position.copyFrom(prev.add(delta.scale(Math.min(1,dt*speed/len))))
+    }
+   }
+   const behind=distance>gap+.42;
+   d.stall=behind&&V.Distance(prev,root.position)<.005?(d.stall||0)+dt:0;
+   // Last resort after a map change or a cut corner. Rejoin on verified ground.
+   if(d.stall>.52||distance>6.8||path.length>200){
+    const safe=path.slice().reverse().find(v=>V.Distance(v,p)>.68&&V.Distance(v,p)<1.8&&free(v.x,v.z)&&clearPath(v,p));
+    root.position.copyFrom(safe||p);path.length=0;d.stall=0
+   }
   }
   const pos=root.position;
   const dx=pos.x-prev.x,dz=pos.z-prev.z,dist=Math.hypot(dx,dz);
   d.speed+=(dist/dt-d.speed)*(1-Math.exp(-dt*12));
   const moving=d.speed>.12;
+  if(moving&&dist>.0001)d.heading=Math.atan2(dx,dz);
   if(screen!=='opening'){
-   const yaw=moving&&dist>.0001?Math.atan2(dx,dz):resting(i)?0:Math.atan2(p.x-pos.x,p.z-pos.z);
+   const yaw=moving&&d.heading!==undefined?d.heading:resting(i)?0:Math.atan2(p.x-pos.x,p.z-pos.z);
    root.rotation.y+=shortArc(yaw-root.rotation.y)*(1-Math.exp(-dt*(moving?9:4)))
   }
-  d.gait+=dist*5.9;d.time+=dt;d.joy=Math.max(0,d.joy-dt);
-  const stride=Math.min(.62,d.speed*.25),t=d.time;
+  d.gait+=Math.min(.25,dist)*5.1;d.time+=dt;d.joy=Math.max(0,d.joy-dt);
+  const stride=Math.min(.56,d.speed*.21),t=d.time;
   if(!resting(i))for(const [leg,sign] of legs)leg.rotation.x=sign*Math.sin(d.gait)*stride;
   head.rotation.z=(d.joy?.32:.084)*Math.sin(t*2.2);
   head.rotation.x=-.1+.3*stride+.07*Math.sin(t*2.7);
@@ -164,14 +182,14 @@ function dogTick(dt){
 function dogCommand(mask){
  farm.stay=mask;placeDogs();save();petDogs()
 }
-function petDogs(){
+function petDogs(){stopGame();
  if(screen!=='play'||indoors||!by('bubble').hidden)return;
  walk(0);speakerId=-1;
  const choices=[];
  for(const [i,d] of companions.entries()){
   const away=resting(i)&&V.Distance(player.position,d.root.position)>2.3;
   choices.push([away?'At the farm':'Pet '+d.name,away?null:()=>startPet(i),'pet'+i],
-   [resting(i)?'Follow me':'Stay at farm',()=>dogCommand(farm.stay^(1<<i)),'stay'+i])
+   [resting(i)?'Follow me':'Stay at farm',()=>dogCommand(farm.stay^(1<<i)),'stay'+i],['Play with '+d.name,resting(i)?null:()=>dogGames(i),'games'+i])
  }
  choices.push(['Both follow',farm.stay?()=>dogCommand(0):null,'bothFollow'],['Both stay',farm.stay!==3?()=>dogCommand(3):null,'bothStay']);
  panel('MARIGOLD FARM   /   COMPANIONS','Pompy & Evee','Pet your dogs to build friendship. Resting dogs wait near the cottage fence.',choices);
@@ -197,6 +215,7 @@ function preparePetRig(){
  return [wrap('Chest'),wrap('Harvest hat',new V(0,.67,0)),wrap('ArmR'),wrap('ThighL'),wrap('ThighR'),wrap('KneeL'),wrap('KneeR')]
 }
 function startPet(i){
+ if(inWater()||ride||jumping)return say(companions[i].name,'Let’s cuddle on foot on dry ground.');
  const dog=companions[i],p=player.position,q=dog.root.position;
  let yaw=Math.atan2(q.x-p.x,q.z-p.z),dest;
  // Choose a reachable patch with room for the dog and a side view.
@@ -241,7 +260,7 @@ function petFrame(dt){
  if(resting(i)){
   d.root.position.copyFrom(from);d.root.rotation.y=0;sitDog(d,true)
  }
- const key=bondKey(i),old=rank(i),gain=Math.min(5,100-farm[key]);
+ markLife(2);const key=bondKey(i),old=rank(i),gain=Math.min(5,100-farm[key]);
  farm[key]+=gain;
  petScene=null;openMenu('play');
  say(d.name+'  ·  '+(old<rank(i)?'Level up!  ':'')+'Friendship '+rank(i)+'/5'+(gain?'  (+'+gain+')':''),i?'Evee lifts a white paw and leans against you.':'Pompy leans into the scratch behind one floppy ear. That tail has a mind of its own!')

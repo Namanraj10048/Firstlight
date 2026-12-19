@@ -152,10 +152,10 @@ function grainPlot(){
   label='Sow wheat';cost=4;action=()=>{farm.grainTime=dueAfter(300);return 'Wheat ripens in five game hours.'}
  }else if(left){
   label=farm.wateredGrain?'Watered':'Water once · save up to 75 min';
-  if(!farm.wateredGrain)action=()=>{farm.wateredGrain=true;farm.grainTime=Math.max(Math.ceil(clock.elapsed),farm.grainTime-75*GAME_MINUTE);return 'Watered the wheat.'}
+  if(!farm.wateredGrain)action=()=>{actionDust("water");farm.wateredGrain=true;farm.grainTime=Math.max(Math.ceil(clock.elapsed),farm.grainTime-75*GAME_MINUTE);return 'Watered the wheat.'}
  }else{
   label='Harvest '+qty+' wheat';cost=4;
-  action=()=>{farm.wheat+=qty;farm.grainTime=0;farm.wateredGrain=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
+  action=()=>{specialHarvest(farm.wateredGrain);farm.wheat+=qty;farm.grainTime=0;farm.wateredGrain=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
  }
  farmPanel('Grain plot',(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
   [label+(cost?' · '+cost+' stamina':''),action?()=>{
@@ -263,7 +263,7 @@ by('farmBook').onclick=farmBook;
 // Draw the current tool at the hand only during a successful work stroke.
 // A separate parent keeps the authored walk and petting tracks untouched.
 let farmGrip,farmArm,heldTool,workAt;
-function useTool(kind){
+function useTool(kind){actionDust(kind);
  if(!farmArm){
   const arm=player.getDescendants().find(n=>n.name==='ArmR');
   farmArm=new B.TransformNode('Work shoulder',scene);

@@ -2,7 +2,7 @@
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults()});
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
@@ -35,7 +35,7 @@ function validFarm(f,elapsed){
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
- (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)
+ (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&validLife(f)
 }
 function resumeFarm(s){
  if(s?.farm)farm={...s.farm};
@@ -48,7 +48,7 @@ function resumeFarm(s){
 function task(){
  step=goalIndex();
  const c=chapter(),entry=objective();
- by('task').textContent=farm.finished?'Free play  ·  Journal   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
+ by('task').textContent=farm.quiet?'Journal   J':farm.finished?'Free play  ·  Journal   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
  document.querySelector('.coin').textContent=farm.coins;
  by('bag').hidden=!farm.lesson||screen!=='play';
  by('bag').textContent=farm.gift?'Seeds  '+(farm.seeds+farm.carrotSeed+farm.potatoSeed)+'    ·    Produce  '+(farm.turnips+farm.carrot+farm.potato+farm.wheat+farm.milk+farm.eggs+farm.wool)+'    I':'Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
@@ -66,6 +66,7 @@ function journal(){
 }
 by('task').onclick=by('closeBook').onclick=journal;
 function say(name,text){
+ murmur(castIds[villagerNames.indexOf(name)],text);
  by('speaker').textContent=name;by('line').textContent=text;
  by('bubble').hidden=false;pad.clear();walk(0);task();prompt();save()
 }
@@ -113,6 +114,7 @@ function meet(i){
  say(name,seen&&again?again:first)
 }
 function panel(kicker,title,text,choices){
+ if(!indoors&&castIds.includes(speakerId)&&/Martha|Elias|Rowan|Pip/.test(kicker+title+text))murmur(speakerId,text);
  walk(0);openMenu('counter');
  const el=by('counter');el.replaceChildren();
  function add(tag,t){const a=document.createElement(tag);a.textContent=t;el.append(a);return a}
@@ -144,7 +146,7 @@ function field(){
   function tend(paid){
    if(farm.readyAt<=clock.elapsed||(paid?farm.coins<CARE_COST:farm.tended))return;
    if(paid){farm.coins-=CARE_COST;farm.readyAt=clock.elapsed}
-   else{farm.tended=true;farm.readyAt=Math.max(clock.elapsed,farm.readyAt-FREE_CARE)}
+   else{actionDust("water");farm.tended=true;farm.readyAt=Math.max(clock.elapsed,farm.readyAt-FREE_CARE)}
    showCrop();
    say(left()?'Row watered':'Ready to harvest',left()?left()+' game minutes until harvest. The soil is moist enough for this crop.':'White shoulders peek out of the earth. Lift the turnips while the soil is loose.')
   }
@@ -155,7 +157,7 @@ function field(){
  }
  if(farm.turnips>16)return say('Storage full','The row is safe here. Sell '+(farm.turnips-16)+' more turnips to make room for eight.');
  const dried=farm.stage>=9&&farm.seeds<24;
- farm.turnips+=8;if(dried)farm.seeds++;farm.harvests++;farm.readyAt=0;farm.tended=false;showCrop();
+ specialHarvest(farm.tended);farm.turnips+=8;if(dried)farm.seeds++;farm.harvests++;farm.readyAt=0;farm.tended=false;showCrop();
  say('Harvest  ·  +8 turnips'+(dried?'  ·  +1 seed packet':''),'You brush the soil from eight roots and stack them in farm storage. Martha buys fresh turnips at the striped stall.')
 }
 function bag(){
@@ -272,7 +274,7 @@ function contribution(){
 // Project the current objective to the HUD, including an edge marker for offscreen destinations.
 function wayfinding(){
  const marker=by('guide');
- if(farm.finished||screen!=='play'||!by('bubble').hidden){
+ if(farm.quiet||farm.finished||screen!=='play'||!by('bubble').hidden){
   if(!marker.hidden)marker.hidden=true;
   return
  }

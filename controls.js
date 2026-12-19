@@ -10,6 +10,7 @@ function release(){
 }
 window.onkeydown=e=>{
  if(!window.done||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!by('lens').hidden){if(e.code==='Escape')closeLens();return}
  if(e.code==='Escape'&&!e.repeat){back();return}
  if(e.code==='KeyI'&&!e.repeat){bag();return}
  if(e.code==='KeyJ'&&!e.repeat){journal();return}
@@ -22,6 +23,9 @@ window.onkeydown=e=>{
    sprintKey=e.code;lastTap=''
   }else{lastTap=e.code;tapTime=now}
  }else resetStride();
+ if(e.code==='KeyL')return lifeMenu();
+ if(e.code==='KeyR'){ride='';return}
+ if(e.code==='Space'){e.preventDefault();return hop()}
  pad.add(e.code);
  if(e.code==='KeyE')talk();
  if(e.code==='KeyB')petDogs();
@@ -53,14 +57,14 @@ canvas.onwheel=e=>{if(screen==='play'){e.preventDefault();if(by('bubble').hidden
 let stepDistance=0;
 function move(dt){
  const forward=input.forward(),right=input.right();
- if((!forward&&!right)||!by('bubble').hidden){walk(0);return}
- const run=input.run()&&energy>0,speed=run?worldRules.run:worldRules.walk;
+ if((!forward&&!right)||!by('bubble').hidden){pace=0;walk(0);return}
+ const run=input.run()&&energy>0,speed=travelSpeed(dt,run,true);
  const a=(indoors?0:goal[3])+Math.atan2(right,-forward),p=player.position,dx=Math.sin(a)*dt*speed,dz=Math.cos(a)*dt*speed;
  let prev=p.clone();
  const slices=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075));
  for(let i=0;i<slices;i++){
-  if(free(p.x+dx/slices,p.z))p.x+=dx/slices;
-  if(free(p.x,p.z+dz/slices))p.z+=dz/slices
+  if(peopleFree(p.x+dx/slices,p.z))p.x+=dx/slices;
+  if(peopleFree(p.x,p.z+dz/slices))p.z+=dz/slices
  }
  const dy=a-player.rotation.y;
  player.rotation.y+=Math.atan2(Math.sin(dy),Math.cos(dy))*(1-Math.exp(-dt*18));
@@ -126,6 +130,10 @@ function farmCamera(){
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);
  let lift=0;
+ if(playing&&dz>0&&z+dz>30.4&&z<30.4){
+  const k=(30.4-z)/dz;
+  if(homeX.some(u=>Math.abs(x+dx*k-u)<2.82)){camera.position.set(x+dx*k,y+2.1+r*.24,z+dz*k);camera.setTarget(new V(x,y,z));return}
+ }
  if(dz<0&&z+dz< -9.6){
   const t=clamp((-9.6-z)/dz,0,1);
   if(Math.abs(x+dx*t+4.14)<3.1){
