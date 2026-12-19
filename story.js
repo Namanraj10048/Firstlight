@@ -170,7 +170,9 @@ function bag(){
  'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+'%\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty'),[])
 }
 by('bag').onclick=bag;
-function trade(){
+let stopQuantity=null;
+function trade(mode){
+
  const price=farm.deal==='premium'?5:4,cost=farm.deal==='share'?1:2;
  const sellMax=farm.turnips,buyMax=Math.min(24-farm.seeds,Math.floor(farm.coins/cost));
  let qty=1;
@@ -185,20 +187,66 @@ function trade(){
    say('Martha  ·  Seeds purchased',count+' packet'+(count===1?'':'s')+' tucked into your bag. One packet fills the little wooden bed.')
   }
  }
- panel('EAST MARKET   /   '+farm.coins+' COINS','Martha’s stall',
- 'Turnips in demand  ·  '+price+' coins each\nSeed packets  ·  '+cost+' coins each\nStored  '+farm.turnips+' roots   /   '+farm.seeds+' packets',[
-  ['Sell',sellMax?()=>exchange(true):null,'sell'],['Buy',buyMax?()=>exchange(false):null,'buy']]);
- const row=document.createElement('div');row.className='row';row.innerHTML='<button aria-label="Less">−</button><strong></strong><button aria-label="More">+</button>';
- by('sell').before(row);
+ const heading='EAST MARKET   /   '+farm.coins+' COINS';
+ if(!mode){
+  const note=[];
+  if(!sellMax)note.push('Harvest turnips to sell them here.');
+  if(!buyMax)note.push(farm.seeds===24?'Your seed storage is full.':'You need '+cost+' coins for a seed packet.');
+  return panel(heading,'Martha’s stall',['“Would you like to buy or sell?”',...note].join('\n'),[
+   ['Buy seed packets',buyMax?()=>trade('buy'):null,'buy'],
+   ['Sell turnips',sellMax?()=>trade('sell'):null,'sell']])
+ }
+ const selling=mode==='sell',limit=selling?sellMax:buyMax,unit=selling?price:cost;
+ if(!limit)return trade();
+ panel(heading,selling?'Sell turnips':'Buy seed packets',
+  unit+(unit===1?' coin':' coins')+' each   ·   '+(selling?farm.turnips+' in storage':farm.seeds+' / 24 stored'),
+  [['Confirm',()=>exchange(selling),'confirmTrade']]);
+ const row=document.createElement('div'),button=by('confirmTrade');
+ row.className='row quantity';
+ row.innerHTML='<button aria-label="Less">−</button><strong aria-live="polite"></strong><button aria-label="More">+</button>';
+ const help=document.createElement('span');
+ help.className='help';help.textContent='Tap or hold − or + to change the quantity.';
+ button.before(row,help);
+ button.nextElementSibling.onclick=()=>trade();
  const [less,more]=row.querySelectorAll('button');
  function update(){
-  row.querySelector('strong').textContent='Quantity   '+qty;
-  less.disabled=qty<=1;more.disabled=qty>=Math.max(sellMax,buyMax);
-  by('sell').disabled=qty>sellMax;by('buy').disabled=qty>buyMax;
-  by('sell').textContent='Sell '+qty+' turnip'+(qty===1?'':'s')+'   ·   +'+qty*price+' coins';
-  by('buy').textContent='Buy '+qty+' packet'+(qty===1?'':'s')+'   ·   −'+qty*cost+' coins'
+  row.querySelector('strong').textContent=qty+' / '+limit;
+  less.disabled=qty<=1;more.disabled=qty>=limit;
+  const total=qty*unit;
+  button.textContent=(selling?'Sell ':'Buy ')+qty+(selling?' turnip':' packet')+(qty===1?'':'s')+'   ·   '+(selling?'+':'−')+total+(total===1?' coin':' coins')
  }
- less.onclick=()=>{qty--;update()};more.onclick=()=>{qty++;update()};update()
+ function bind(control,delta){
+  function change(){
+   qty=clamp(qty+delta,1,limit);update()
+  }
+  control.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||control.disabled)return;
+   stopQuantity?.();
+   control.setPointerCapture(e.pointerId);
+   let timer;
+   const stop=()=>{
+    clearTimeout(timer);stopQuantity=null;
+    window.removeEventListener('blur',stop);
+    document.removeEventListener('visibilitychange',stop);
+    control.onlostpointercapture=control.onpointercancel=control.onpointerup=null
+   };
+   stopQuantity=stop;
+   control.onlostpointercapture=control.onpointercancel=control.onpointerup=stop;
+   window.addEventListener('blur',stop);
+   document.addEventListener('visibilitychange',stop);
+   function repeat(){
+    if(screen!=='counter'||!control.isConnected||!control.hasPointerCapture(e.pointerId))return stop();
+    change();
+    if(control.disabled)return stop();
+    timer=setTimeout(repeat,95)
+   }
+   change();
+   if(control.disabled)stop();else timer=setTimeout(repeat,380)
+  };
+  // Physical presses already counted on pointerdown. Retain keyboard and assistive clicks.
+  control.onclick=e=>{if(e.detail===0)change()}
+ }
+ bind(less,-1);bind(more,1);update()
 }
 function contribution(){
  function give(type){
