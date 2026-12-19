@@ -102,7 +102,7 @@ function meet(i){
  }
  if(i===6){
   if(!farm.berries)return say(name,'Martha’s my name. See the little red berries across the lane? Elias promised me a basket for the lantern table.')
-  if(!farm.martha){frameScene(player.position.x<10?.33:-.33,.17,4.4);farm.martha=true;return say(name,'These berries smell like summer! I’m Martha. I buy roots and sell seeds here. Pip will be waiting by the animals for the lantern lighting.')}
+  if(!farm.martha){farm.martha=true;return say(name,'These berries smell like summer! I’m Martha. I buy roots and sell seeds here. Pip will be waiting by the animals for the lantern lighting.')}
   if(!farm.lesson)return say(name,arrival[step][2]);
   return trade()
  }

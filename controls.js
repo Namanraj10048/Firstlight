@@ -15,7 +15,7 @@ window.onkeydown=e=>{
  if(e.code.startsWith('Arrow'))e.preventDefault();
  pad.add(e.code);if(e.repeat)return;
  if(e.code==='KeyE')talk();
- if(e.code==='Home'){goal[3]=0;goal[4]=.235;goal[5]=prefs.distance}
+ if(e.code==='Home'&&by('bubble').hidden){goal[3]=0;goal[4]=.235;goal[5]=prefs.distance}
  if(e.code==='KeyP')by('inspect').hidden=!by('inspect').hidden;
  if(e.code==='KeyM')by('mute').click()
 };
@@ -35,7 +35,7 @@ canvas.onpointermove=e=>{
  else{goal[3]-=(e.clientX-p[0])*k;goal[4]=clamp(goal[4]+(e.clientY-p[1])*k,.055,1.12)}
 };
 canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=e=>ptr.delete(e.pointerId);
-canvas.onwheel=e=>{if(screen==='play'){e.preventDefault();zoom(goal[5]*Math.exp(clamp(e.deltaY*.0014,-.25,.25)))}};
+canvas.onwheel=e=>{if(screen==='play'){e.preventDefault();if(by('bubble').hidden)zoom(goal[5]*Math.exp(clamp(e.deltaY*.0014,-.25,.25)))}};
 let stepDistance=0;
 function move(dt){
  const forward=input.forward(),right=input.right();
@@ -58,6 +58,7 @@ function titleCamera(){
 }
 function poseCamera(){
  if(indoors)return roomView();
+ if(speakerShot())return;
  let [x,y,z,a,b,r]=look;
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);

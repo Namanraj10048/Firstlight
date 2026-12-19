@@ -112,3 +112,36 @@ function animateSpeakers(dt){
   if(!s.blend)s.time=0
  }
 }
+
+// Compose a separate shot without changing the exploration orbit or saved zoom.
+function speakerShot(){
+ const s=speakers.get(speakerId);
+ if(!s||indoors||!playing||!(screen==='counter'||screen==='play'&&!by('bubble').hidden))return false;
+ const {x,z}=s.root.position,market=speakerId===6;
+ const dx=player.position.x-x,dz=player.position.z-z;
+ const facing=Math.atan2(dx,dz),distance=Math.hypot(dx,dz);
+ const angle=clamp(.76/distance,.54,.93);
+ // Shoot past the player's shoulder, avoiding other characters on the farm.
+ function clearance(a){
+  let score=2;
+  for(const id of [0,1,2,5]){
+   if(id===speakerId)continue;
+   const u=points[id][1]-x,v=points[id][2]-z;
+   const t=clamp(u*Math.sin(a)+v*Math.cos(a),0,2.45);
+   score=Math.min(score,Math.hypot(u-t*Math.sin(a),v-t*Math.cos(a))-(id===1?1.07:.39))
+  }
+  return score
+ }
+ let a=facing+angle;
+ if(market)a=dx<0?Math.max(-.34,facing+.58):Math.min(.34,facing-.58);
+ else if(clearance(a)<.28&&clearance(facing-angle)>clearance(a))a=facing-angle;
+ const y=speakerId===0?1.08:speakerId===5?1.34:1.29;
+ const narrow=innerWidth<=880&&screen==="counter";
+ const r=(market?2.85:2.32)*Math.max(1,.66*innerHeight/innerWidth);
+ const sn=Math.sin(a),cs=Math.cos(a);
+ camera.position.set(x+r*sn,y+.32,z+r*cs);
+ // Aim slightly right on wide screens to reserve the right third for choices.
+ const shift=screen==='counter'&&innerWidth>880?r*.27:0;
+ camera.setTarget(new V(x+cs*shift,y-(narrow?.15*r:0),z-sn*shift));
+ return true
+}

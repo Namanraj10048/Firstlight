@@ -94,10 +94,16 @@ output{width:50px;text-align:right}
 @media(max-width:950px){#bag{top:85px;left:12px;bottom:auto;font-size:12px;min-height:30px;padding:6px 9px}#task{font-size:12px;max-width:68vw;white-space:normal}#guide{top:142px;font-size:12px}}
 @media(max-width:600px){#bag{top:145px}#guide{top:183px}}
 
-#layer:has(#sell):has(#counter:not([hidden])){justify-content:flex-end;background:linear-gradient(90deg,transparent 38%,#1a2f24a3);backdrop-filter:none;padding:3vw}
-#counter:has(#sell){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
-@media(max-width:880px){#layer:has(#sell):has(#counter:not([hidden])){justify-content:center}}
+#layer:has(:is(#sell,#lightLanterns,#rootGift)):has(#counter:not([hidden])){justify-content:flex-end;background:linear-gradient(90deg,transparent 38%,#1a2f24a3);backdrop-filter:none;padding:3vw}
+#counter:has(:is(#sell,#lightLanterns,#rootGift)){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
+@media(max-width:880px){#layer:has(:is(#sell,#lightLanterns,#rootGift)):has(#counter:not([hidden])){justify-content:center}}
 
 #chapterCard{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#214638ed;color:#ffedbe;border:1px solid #ffde94aa;box-shadow:0 5px 18px #2f19083a;padding:12px 25px;border-radius:30px;font:600 21px Georgia;text-align:center;pointer-events:none;animation:chap 3.6s both}
 @keyframes chap{0%,100%{opacity:0}10%,85%{opacity:1}}
 @media(max-width:1080px){#chapterCard{top:30%;font-size:16px}}
+@media(max-width:880px){
+ #layer:has(#counter:not([hidden]) :is(#sell,#lightLanterns,#rootGift)){align-items:flex-end;background:linear-gradient(transparent 35%,#18382f70)}
+ #counter:has(#sell,#lightLanterns,#rootGift){max-height:50vh;gap:9px;padding:18px}
+}
+#bubble{max-height:46vh;overflow:auto}
+@media(max-width:1080px){body:has(#bubble:not([hidden])) #chapterCard{top:4%}}
