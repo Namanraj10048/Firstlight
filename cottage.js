@@ -87,7 +87,7 @@ async function passage(swap,sleeping=false){
   }
   if(!reduced)goal[5]=from*(1-.29*t)
  });
- swap();refreshDay();completedPassage=true;save();completedPassage=false;
+ swap();refreshDay();showCrop();completedPassage=true;save();completedPassage=false;
  if(sleeping){
   veil.textContent=calendarText()+'  ·  '+by('time').textContent;
   await tween(840,()=>{})
@@ -152,7 +152,7 @@ function sleepMenu(){
 }
 
 // Sweep rounded profiles, including upholstery, turned wood and crockery.
-function makeCottage(){
+function workshop(){
  const pos=[],rgb=[],faces=[],norm=[];
  const timber='733f32',oak='ae6239',edge='dda05a',dark='422635',cream='ffedbc',pine='28635b',blue='38897e',red='be4737',gold='ffbc42',ink='352435';
  function solid(x,y,z,w,h,d,c,p=0,round=false,angle=0){
@@ -193,6 +193,15 @@ function makeCottage(){
   for(let s of [-1,1])for(let t of [-1,1])
    solid(x+s*w,0,z+t*d,.146,h,.146,timber,[[0,.78],[.1,1],[.28,.66],[.72,.82],[.84,1],[1,1]],true)
  }
+ function finish(name){
+  const mesh=new B.Mesh(name,scene),v=new B.VertexData();
+  B.VertexData.ComputeNormals(pos,faces,norm);v.positions=pos;v.colors=rgb;v.indices=faces;v.normals=norm;v.applyToMesh(mesh);
+  mesh.hasVertexAlpha=false;mesh.material=mats[0];return mesh
+ }
+ return {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}
+}
+function makeCottage(){
+ const {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}=workshop();
  // Floor, limewash and timber framing
  box(0,-.24,0,9.3,.21,6.65,timber);
  for(let i=0;i<22;i++){
@@ -293,8 +302,7 @@ function makeCottage(){
  box(0,.004,2.77,1.89,.03,.84,pine);
  for(let i=-1;i<=1;i++)solid(i*.41,.035,2.75,.2,.01,.2,gold,0,false,.785);
 
- const m=new B.Mesh('Marigold interior',scene),v=new B.VertexData();
- B.VertexData.ComputeNormals(pos,faces,norm);v.positions=pos;v.colors=rgb;v.indices=faces;v.normals=norm;v.applyToMesh(m);
+ const m=finish('Marigold interior');
  m.layerMask=0x10000000;m.hasVertexAlpha=false;
  for(const piece of player.getChildMeshes())piece.layerMask=0x1fffffff;
  const mat=new B.ShaderMaterial('Hearth glow',scene,{

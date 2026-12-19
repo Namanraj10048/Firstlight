@@ -47,10 +47,10 @@ document.onfullscreenchange=()=>{if(by('full'))by('full').checked=!!document.ful
 const pad=new Set(),ptr=new Map();
 let screen='welcome',playing=false;
 function openMenu(name){
- screen=name;pad.clear();ptr.clear();
+ screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();ptr.clear();
  syncClock();refreshDay();
- for(const id of ['rest','journal','pause','options','welcome'])by(id).hidden=name!==id;
- by('layer').hidden=!['rest','journal','pause','options'].includes(name);
+ for(const id of ['counter','rest','journal','pause','options','welcome'])by(id).hidden=name!==id;
+ by('layer').hidden=!['counter','rest','journal','pause','options'].includes(name);
  by('hud').hidden=!playing||!by('layer').hidden;
  if(name==='options')configure('view');
  if(name==='play')canvas.focus();
@@ -62,7 +62,7 @@ function openMenu(name){
  lastTime=performance.now()
 }
 function back(){
- if(screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
+ if(screen==='counter'||screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
  else if(screen==='pause')openMenu('play');
  else if(screen==='play'){
   if(!by('bubble').hidden)closeTalk();

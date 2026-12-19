@@ -9,6 +9,7 @@ function release(){
 window.onkeydown=e=>{
  if(!window.done||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code==='Escape'&&!e.repeat){back();return}
+ if(e.code==='KeyI'&&!e.repeat){bag();return}
  if(e.code==='KeyJ'&&!e.repeat){journal();return}
  if(screen!=='play')return;
  if(e.code.startsWith('Arrow'))e.preventDefault();
@@ -71,6 +72,12 @@ function poseCamera(){
   }
  }
  if(playing){
+  if(x>7&&z>4&&dz<0&&z+dz<4.45){
+   const t=clamp((z-4.4)/-dz,0,1);
+   if(x+dx*t>7.25&&x+dx*t<12.75){
+    camera.position.set(x+dx*t,y+2.65+r*.23,z+dz*t);camera.setTarget(new V(x,y,z));return
+   }
+  }
   for(const [cx,cz,radius] of collisions.slice(0,3)){
    const t=clamp(((cx-x)*dx+(cz-z)*dz)/(dx*dx+dz*dz),0,1);
    const proximity=Math.hypot(cx-x-dx*t,cz-z-dz*t);

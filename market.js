@@ -1,0 +1,103 @@
+// Keep the gate clear along the east lane.
+planting.Fence=planting.Fence.filter(([x,y,z])=>x!==5.78||z<3);
+planting.OrchardTree.find(t=>t[0]===7.53)[2]=.1;
+for(const t of planting.DistantTree)if(t[0]>7&&t[2]>7&&t[2]<11)t[2]+=5;
+planting.Elias=[[-2.72,0,-.87,.78,1.06]];
+planting.Martha=[[10,0,2.84,.02,1.24]];
+let lanterns,records,stages=[],lastStage=-1;
+function marketScene(){
+ const {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink}=workshop();
+ for(const x of [8.28,11.72])for(const z of [1.99,3.71]){
+  box(x,0,z,.122,2.54,.122,oak);
+  box(x,.1,z,.2,.32,.2,timber);
+  ball(x,2.45,z,.22,.24,.22,gold)
+ }
+ for(let j=-5;j<=5;j++){
+  const x=10+j*.337,c=j%2?'cc4030':'fff1bd';
+  for(let k=0;k<10;k++)box(x,2.31+.38*Math.sin(k*Math.PI/9),1.71+k*.261,.35,.17,.285,c);
+  box(x,2.14,4.08,.347,.29,.094,c);
+  ball(x,2.03,4.08,.34,.21,.1,c)
+ }
+ box(10,.03,3.65,3.23,.68,.64,timber);
+ for(let i=-7;i<=7;i++)box(10+i*.211,.11,3.976,.201,.53,.05,i%2?blue:pine);
+ box(10,.65,3.68,3.36,.104,.81,edge);
+ for(let s of [-1,1]){
+  for(let i=0;i<3;i++)box(10+s*1.14,.79+i*.076,3.99,.86,.066,.05,oak);
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+   const x=10+s*1.14+(i-1.5)*.19,z=3.45+.184*j;
+   ball(x,.9+.049*Math.sin(i),z,.218,.215,.219,s<0?red:gold);
+   ball(x+.03,1.08+.049*Math.sin(i),z,.11,.055,.067,pine)
+  }
+  box(10+s*2.03,.04,3.4,.65,.49,.71,oak);flowers(10+s*2.03,.53,3.4)
+ }
+ for(const x of [9.65,10.35])pot(x,.75,3.76,x<10?pine:cream);
+ for(let i=0;i<20;i++){
+  const x=6.55+i*.36,y=3.92-.59*Math.sin(Math.PI*i/19);
+  box(x,y,1.1,.38,.035,.035,timber);
+  solid(x,y-.37,1.1,.31,.38,.042,[red,gold,blue,cream][i%4],[[0,.02],[1,1]])
+ }
+ for(let x of [6.53,13.39])box(x,0,1.1,.108,4,.11,timber);
+ // Raised seed bed south of the berries.
+ box(-2.91,.012,6,2.24,.135,1.27,'613b2b');
+ for(let z of [5.34,6.66])box(-2.91,0,z,2.41,.245,.09,oak);
+ for(let x of [-4.07,-1.75])box(x,0,6,.095,.245,1.4,edge);
+ for(let x of [-3.68,-3.17,-2.66,-2.15])for(let z of [5.74,6.26])ball(x,.1,z,.44,.18,.4,'875135');
+ for(let x of [-4.07,-1.75])for(let z of [5.34,6.66])box(x,0,z,.14,.37,.14,timber);
+ box(4.69,0,4.03,.115,1.55,.115,timber);
+ box(4.69,1.07,4.03,1.43,.384,.12,pine);
+ box(-3.94,.21,5.38,.075,.68,.065,oak);box(-3.94,.7,5.38,.98,.31,.08,timber);
+ finish('Market lane and seed bed');
+ function sign(text,x,y,z,w){
+  const tex=new B.DynamicTexture(text,{width:512,height:128},scene,false);tex.hasAlpha=true;
+  tex.drawText(text,null,89,'bold 69px Georgia','#fff1bd','transparent',true);
+  const plane=B.MeshBuilder.CreatePlane(text,{width:w,height:w/4,sideOrientation:B.Mesh.DOUBLESIDE},scene);
+  plane.position.set(x,y,z);plane.rotation.y=0;
+  const mat=new B.StandardMaterial(text,scene);mat.emissiveTexture=tex;mat.opacityTexture=tex;mat.disableLighting=true;mat.backFaceCulling=false;plane.material=mat
+ }
+ sign('Market →',4.69,1.27,4.108,1.39);sign('Turnips',-3.94,.853,5.433,.94);
+ const shop=lib.Cottage.root.clone('Market house');setPose(shop,[10,0,-1.81,.07,1.03]);
+ const lamps=workshop();
+ for(const x of [8.48,11.52]){
+  lamps.disc(x,1.61,4.08,.225,.34,.225,'ffcf61');
+  lamps.disc(x,1.96,4.08,.29,.06,.29,'faaf2a')
+ }
+ const stallLight=lamps.finish('Market lamps');
+ lanterns=[];
+ for(const x of [-1.93,1.93]){
+  const lights=workshop(),pole=workshop();
+  pole.box(x,0,4.19,.096,1.41,.095,oak);pole.ball(x,1.36,4.19,.146,.16,.146,gold);
+  const wood=pole.finish('Lantern post');
+  lights.disc(x,1.39,4.19,.265,.34,.265,'ffcc56');lights.disc(x,1.72,4.19,.31,.064,.31,timber);
+  const light=lights.finish('Welcome light');
+  lanterns.push(light);
+  scene.onBeforeRenderObservable.add(()=>{
+   const e=camera.position,h=player.position,dx=h.x-e.x,dz=h.z-e.z;
+   const u=clamp(((x-e.x)*dx+(4.19-e.z)*dz)/Math.max(.001,dx*dx+dz*dz),0,1);
+   const distance=Math.hypot(e.x+u*dx-x,e.z+u*dz-4.19);
+   const shade=playing&&u<.98&&e.y*(1-u)<1.86?clamp((distance-.16)/.45,.12,1):1;
+   wood.visibility=light.visibility=shade
+  })
+ }
+ const bulbs=workshop();
+ for(let i=0;i<17;i++){
+  const x=6.55+i*.427,y=3.92-.59*Math.sin(Math.PI*i/16);
+  bulbs.ball(7.79+i*.276,2.98+.285*Math.sin(i*.59),3.61,.11,.11,.11,'ffdd57')
+ }
+ records=bulbs.finish('Gathering lights');
+ for(const m of [...lanterns,records,stallLight]){
+  let lamp=new B.StandardMaterial('Amber',scene);lamp.disableLighting=true;lamp.emissiveColor=new B.Color3(1,.75,.21);m.material=lamp
+ }
+ for(let scale of [.32,.67,1]){
+  const root=new B.TransformNode('Turnip row',scene);
+  for(let x of [-3.68,-3.17,-2.66,-2.15])for(let z of [5.74,6.26]){
+   let plant=lib.Turnip.root.clone('Turnip',root);plant.setEnabled(true);setPose(plant,[x,.17,z,x+z,scale*1.14])
+  }
+  root.setEnabled(false);stages.push(root)
+ }
+}
+function showCrop(){
+ const age=farm.readyAt-clock.elapsed;
+ const n=!farm.readyAt?-1:age<=0?2:age<GROW/2?1:0;
+ if(n!==lastStage){stages.forEach((m,i)=>m.setEnabled(i===n));lastStage=n;task()}
+ for(const lamp of lanterns)lamp.setEnabled(farm.welcome);records.setEnabled(!!farm.gift);
+}

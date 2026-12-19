@@ -67,7 +67,7 @@ function summer(){
  }
  for(let i=0;i<2700;i++){
   let x=rand()*14-7,z=rand()*11-4,r=Math.abs(x);
-  if(z>.5&&z<4.2&&r>1.89&&r<4.26||r<.89+rand()*.56||z<.5&&x<0&&x>-3.2||z<.5&&r<3.45)continue;
+  if((z>4.85&&x< -1.35&&x> -4.32)||(z>4.15&&z<5.96&&x>0)||z>.5&&z<4.2&&r>1.89&&r<4.26||r<.89+rand()*.56||z<.5&&x<0&&x>-3.2||z<.5&&r<3.45)continue;
   let H=(.11+.16*rand())*(.86+.25*Math.cos(4*x+z));
   for(let j=0;j<8;j++){
    let a=rand()*tau,u=x+rand()*.19,v=z+rand()*.19,c=[.16+rand()*.12,.43+rand()*.2,.025],d=.05*Math.cos(a),e=.05*Math.sin(a);

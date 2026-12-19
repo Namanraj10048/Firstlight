@@ -5,7 +5,10 @@ const points=[
  ['Buttercup',2.662,-1.16,2.05,'Greet Buttercup','Buttercup flicks an ear and leans closer. Her nose is cool against your hand.'],
  ['Clover',1.207,.905,1.16,'Greet Clover','Clover pauses halfway through a peck, decides you have no crumbs, and carries on.'],
  ['The cottage',-2,-4.84,1.55,'Read the note','“I fixed the latch and left the key under the pot. Welcome home.”  — Elias'],
- ['Kitchen garden',0,2.4,1.04,'Inspect the beds','A neat row of turnips. Someone has marked each bed with a tiny painted stone.']
+ ['Kitchen garden',0,2.4,1.04,'Inspect the beds','A neat row of turnips. Someone has marked each bed with a tiny painted stone.'], 
+ ['Elias',-2.72,-.87,1.5,'Talk to Elias'],
+ ['Martha',10,2.84,2.56,'Meet Martha'],
+ ['Turnip bed',-2.91,6,2.04,'Inspect the soil']
 ];
 function distanceTo(i){
  const p=player.position,[,x,z]=points[i];
@@ -15,28 +18,35 @@ function nearest(){
  let selected=-1,best=1;
  points.forEach((row,i)=>{
   const distance=distanceTo(i)/row[3];
+  if(i===7&&player.position.z<4.6)return;
   if(distance<best){best=distance;selected=i}
  });
  return selected
 }
 function prompt(){
  const next=indoors?roomNear():nearest();
- if(!indoors)points[3][4]=step>=2?'Enter cottage':'Read the note';
+ if(!indoors){
+  points[3][4]=farm.letter?'Enter cottage':'Read the note';
+  points[4][4]=farm.berries||player.position.x>0?'Inspect the beds':'Pick berries';
+  points[6][4]=farm.lesson?'Trade with Martha':'Meet Martha';
+  points[7][4]=!farm.lesson?'Inspect the soil':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
+ }
  if(next>=0&&(next!==near||by('prompt').dataset.label!==(indoors?furnishings:points)[next][4])){const el=by('prompt');el.dataset.label=(indoors?furnishings:points)[next][4];el.innerHTML='<kbd>E</kbd>'+el.dataset.label}
  near=next;
  by('prompt').hidden=near===-1||!by('bubble').hidden;
  by('hint').hidden=!by('prompt').hidden||!by('bubble').hidden||(!indoors&&performance.now()-startedAt>13000)
 }
-function closeTalk(){by('bubble').hidden=true;pad.clear();if(playing)canvas.focus()}
+let storyView=null;
+function frameScene(a,b,r){
+ if(!storyView)storyView=goal.slice(3);
+ goal.splice(3,3,a,b,r)
+}
+function closeTalk(){if(storyView){goal.splice(3,3,...storyView);storyView=null}by('bubble').hidden=true;pad.clear();if(playing)canvas.focus()}
 function talk(){
  if(!by('bubble').hidden){closeTalk();return}
  if(screen!=='play')return;if(indoors)return roomTalk();
- const i=nearest();if(i<0)return;if(i===3&&step>=2)return crossDoor(true);
- const [name,x,z,,,first,again]=points[i];
- by('speaker').textContent=name;by('line').textContent=progressStory(i)||(again&&(visited&(1<<i))?again:first);
- if(i===4){player.rotation.y=Math.sign(player.position.x)*1.57;inspectCrop()}else player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);
- visited|=1<<i;by('bubble').hidden=false;pad.clear();sound.step(.54);
- task();prompt();save()
+ const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
+ meet(i)
 }
 // Consume the click before underlying HUD controls receive it.
 document.addEventListener('click',e=>{
@@ -48,11 +58,11 @@ by('start').onclick=()=>{
  sound.init();sound.step(.4);playing=true;if(!loaded)player.position.set(-.28,0,4.12);
  if(loaded){
   energy=loaded.energy??100;fireBright=loaded.fireBright??true;setRoom(!!loaded.indoors);
-  const [x,z,a]=loaded.position;player.position.set(x,0,z);player.rotation.y=a;visited=loaded.visited;step=Math.max(0,arrival.findIndex(a=>a[0]===loaded.objective))
+  const [x,z,a]=loaded.position;player.position.set(x,0,z);player.rotation.y=a;visited=loaded.visited;resumeFarm(loaded)
  }
  goal=[player.position.x,1.04,player.position.z,loaded?.yaw??0,loaded?.pitch||.155,prefs.distance];
  if(loaded)look=goal.slice();
- near=-1;startedAt=savedAt=performance.now();openMenu('play');task();prompt();sound.mix();
+ showCrop();near=-1;startedAt=savedAt=performance.now();openMenu('play');if(!loaded||loaded.version===2)announce();task();prompt();sound.mix();
  if(blocked)by('save').textContent=blocked;
  save()
 };
@@ -63,21 +73,21 @@ function tick(){
  syncClock(now);refreshDay();
  if(screen==='play'&&!suspended){
   move(dt);goal[0]=player.position.x;goal[2]=player.position.z;
-  prompt();
+  showCrop();prompt();
   if(now-savedAt>worldRules.savePeriod)save();
   if(!blocked&&now-savedAt>1550&&by('save').textContent)by('save').textContent=''
  }
  scene.animationsEnabled=!playing||(screen==='play'||screen==='passage')&&!suspended;
  const ease=1-Math.exp(-dt*9);
  for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
- poseCamera();if(!indoors)trees(false);
+ poseCamera();if(!indoors)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  engine._drawCalls.fetchNewFrame();scene.render();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M1.2 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M2 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -87,7 +97,8 @@ function tick(){
  await batch(['Newcomer','Pip','Buttercup','Clover'],attach);
  player=lib.Newcomer.root;player.rotation.y=-.13;
  await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
- summer();quality();tick();await scene.whenReadyAsync();tick();by('boot').hidden=true;
+ await batch(['Martha','Elias'],attach);
+ summer();marketScene();showCrop();quality();tick();await scene.whenReadyAsync();tick();by('boot').hidden=true;
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)
 })().catch(niceError)

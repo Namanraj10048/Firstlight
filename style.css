@@ -80,3 +80,24 @@ output{width:50px;text-align:right}
 @media(max-height:530px){.panel{gap:10px;padding:20px}#fields{min-height:0;gap:8px}.brand{font-size:15vh}.subtitle{margin-bottom:1em}#start{padding:9px 22px;min-width:155px}}
 
 #task{pointer-events:auto;font-size:15px;white-space:pre}#journal{text-align:left;width:min(390px,90vw)}#journal small{color:#7a6034;letter-spacing:1.4px}#entries p{padding:12px;border-bottom:1px solid #dacda9;margin:4px 0}#entries .current{background:#f4e6bc;border-radius:12px;margin-bottom:20px}#entries small{display:block;letter-spacing:0;font-weight:500;line-height:1.5;margin-top:6px}
+#counter{width:min(414px,94vw);gap:14px}
+#counter small{color:#88602b;letter-spacing:1.8px}
+#counter p{white-space:pre-line;line-height:1.65;margin:0}
+#counter button:disabled{opacity:.52;cursor:default;transform:none}
+#counter .row{justify-content:space-between}
+#counter .row button{font-size:22px;padding:4px 17px}
+#counter #buy{background:#efcb78;color:#403921;box-shadow:0 4px #be9147}
+#bag,#guide{position:absolute;z-index:1}
+#bag{left:2.5%;bottom:4%;font-size:14px;white-space:pre}
+#guide{right:clamp(14px,2.6vw,32px);top:clamp(133px,10.6vw,150px);border-radius:24px;background:#fff8deed;padding:7px 14px;font-size:14px;pointer-events:none;box-shadow:0 3px 12px #18302328}
+#guide:before{content:'➤';display:inline-block;transform:rotate(calc(var(--arrow) - 90deg));margin-right:9px;color:#157056}
+@media(max-width:950px){#bag{top:85px;left:12px;bottom:auto;font-size:12px;min-height:30px;padding:6px 9px}#task{font-size:12px;max-width:68vw;white-space:normal}#guide{top:142px;font-size:12px}}
+@media(max-width:600px){#bag{top:145px}#guide{top:183px}}
+
+#layer:has(#sell):has(#counter:not([hidden])){justify-content:flex-end;background:linear-gradient(90deg,transparent 38%,#1a2f24a3);backdrop-filter:none;padding:3vw}
+#counter:has(#sell){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
+@media(max-width:880px){#layer:has(#sell):has(#counter:not([hidden])){justify-content:center}}
+
+#chapterCard{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#214638ed;color:#ffedbe;border:1px solid #ffde94aa;box-shadow:0 5px 18px #2f19083a;padding:12px 25px;border-radius:30px;font:600 21px Georgia;text-align:center;pointer-events:none;animation:chap 3.6s both}
+@keyframes chap{0%,100%{opacity:0}10%,85%{opacity:1}}
+@media(max-width:1080px){#chapterCard{top:30%;font-size:16px}}

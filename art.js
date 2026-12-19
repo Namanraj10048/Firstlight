@@ -100,7 +100,9 @@ void main(){
  #ifdef TREE_FADE
  opacity=fade;
  #endif
- gl_FragColor=vec4(tint*mix(col*light,vec3(.817,.919,.948),fog),opacity);
+ float glow=exp(-.42*dot(p.xz-vec2(10.,3.65),p.xz-vec2(10.,3.65)));
+ vec3 warmth=vec3(1.,.704,.32)*glow*(1.-tint.r);
+ gl_FragColor=vec4((tint+warmth)*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
 const mats=[0,1,2,3,4].map((n)=>{
  const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],uniforms:['world','viewProjection','eye','kind','breeze','light','tint']});
@@ -111,7 +113,7 @@ const mats=[0,1,2,3,4].map((n)=>{
 scene.onBeforeRenderObservable.add(()=>mats.forEach(m=>{m.setVector3('eye',camera.position);m.setFloat('breeze',performance.now()*.0016)}));
 async function get(key){
  const start=performance.now();
- await script(key);
+ if(!files[key])await script(key);
  const src='data:;base64,'+files[key]; delete files[key];
  const res=await B.SceneLoader.ImportMeshAsync('', '',src,scene,null,'.glb');
  let root=res.meshes[0];root.name=key+' root';
