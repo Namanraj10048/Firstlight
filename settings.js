@@ -56,6 +56,7 @@ function openMenu(name){
  if(name==='play')canvas.focus();
  if(name==='pause')by('saveText').textContent=blocked||'';
  if(name==='welcome'){
+  by('restart').hidden=!loaded||!!blocked;
   by('startText').textContent=loaded?'Continue':'Begin';
   by('resumeLine').textContent=blocked||notice||(loaded?(loaded.indoors?'Cottage  ·  ':'Marigold Farm  ·  ')+calendarText():'');
  }

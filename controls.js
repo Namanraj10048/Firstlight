@@ -43,8 +43,11 @@ function move(dt){
  const run=input.run(),speed=run?worldRules.run:worldRules.walk;
  const a=(indoors?0:goal[3])+Math.atan2(right,-forward),p=player.position,dx=Math.sin(a)*dt*speed,dz=Math.cos(a)*dt*speed;
  let prev=p.clone();
- if(free(p.x+dx,p.z))p.x+=dx;
- if(free(p.x,p.z+dz))p.z+=dz;
+ const slices=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075));
+ for(let i=0;i<slices;i++){
+  if(free(p.x+dx/slices,p.z))p.x+=dx/slices;
+  if(free(p.x,p.z+dz/slices))p.z+=dz/slices
+ }
  const dy=a-player.rotation.y;
  player.rotation.y+=Math.atan2(Math.sin(dy),Math.cos(dy))*(1-Math.exp(-dt*18));
  const distance=V.Distance(prev,p);
@@ -108,9 +111,9 @@ function farmCamera(){
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);
  let lift=0;
- if(dz<0&&z+dz< -4.85){
-  const t=clamp((-4.85-z)/dz,0,1);
-  if(Math.abs(x+dx*t+2.14)<3.1){
+ if(dz<0&&z+dz< -9.6){
+  const t=clamp((-9.6-z)/dz,0,1);
+  if(Math.abs(x+dx*t+4.14)<3.1){
    // Raise the orbit near the cottage instead of looking through the wall.
    const d=Math.max(.28,t);
    camera.position.set(x+dx*d,y+r*Math.sin(b)*d+2.35*(1-t),z+dz*t);
@@ -118,9 +121,9 @@ function farmCamera(){
   }
  }
  if(playing){
-  if(x>7&&z>4&&dz<0&&z+dz<4.45){
-   const t=clamp((z-4.4)/-dz,0,1);
-   if(x+dx*t>7.25&&x+dx*t<12.75){
+  if(x>14&&z>7&&dz<0&&z+dz<7.29){
+   const t=clamp((z-7.24)/-dz,0,1);
+   if(x+dx*t>17.25&&x+dx*t<22.75){
     camera.position.set(x+dx*t,y+2.65+r*.23,z+dz*t);camera.setTarget(new V(x,y,z));return
    }
   }

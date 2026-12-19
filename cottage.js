@@ -82,8 +82,8 @@ async function passage(swap,sleeping=false){
  await tween(reduced?100:sleeping?660:520,t=>{
   veil.style.opacity=String(t*t);
   if(stride){
-   goal[0]=player.position.x=sx+((indoors?0:-2)-sx)*t;
-   goal[2]=player.position.z=sz+((indoors?3.07:-4.78)-sz)*t
+   goal[0]=player.position.x=sx+((indoors?0:-4)-sx)*t;
+   goal[2]=player.position.z=sz+((indoors?3.07:-9.56)-sz)*t
   }
   if(!reduced)goal[5]=from*(1-.29*t)
  });
@@ -110,7 +110,7 @@ function crossDoor(enter){
  player.rotation.y=enter?Math.PI:0;sound.step(.44);
  return passage(()=>{
   setRoom(enter);
-  if(enter)settle(0,1.56,Math.PI);else settle(-2,-3.92,0);
+  if(enter)settle(0,1.56,Math.PI);else settle(-4,-8.48,0);
   sound.step(.35)
  })
 }

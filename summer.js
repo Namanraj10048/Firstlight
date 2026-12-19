@@ -26,7 +26,7 @@ function summer(){
  }
  for(let [x,y,z,a,k] of planting.Turnip){
   if(x>0){
-   const H=(1.15+rand()*.34)*(x<2.5?.74:1);
+   const H=(1.15+rand()*.34)*(x<5?.74:1);
    shape(x,y,z,.024,H,green,[1,.84,.2],6);
    for(let j=0;j<8;j++)leaf(x,y+H*(.1+j*.103),z,a+j*2.94,.29+rand()*.17,.08+j*.032,.065,[.12,.42+rand()*.19,.023],.18);
    for(let d of [-1,1]){
@@ -50,8 +50,9 @@ function summer(){
  }
  for(let s of [-1,1]){
   let corners=[[s*1.92,.72],[s*4.23,.72],[s*4.23,3.96],[s*1.92,3.96]];
+  corners=corners.map(([x,z])=>[x*mapScale,z*mapScale]);
   corners.forEach(([x,z],i)=>{
-   let [X,Z]=corners[(i+1)%4],N=i%2?3:2;
+   let [X,Z]=corners[(i+1)%4],N=i%2?6:4;
    for(let k=0;k<N;k++){
     post(x+(X-x)*k/N,z+(Z-z)*k/N);
     for(let j=0;j<=16;j++){
@@ -65,9 +66,10 @@ function summer(){
    }
   })
  }
- for(let i=0;i<2700;i++){
+ for(let i=0;i<5400;i++){
   let x=rand()*14-7,z=rand()*11-4,r=Math.abs(x);
   if((z>4.85&&x< -1.35&&x> -4.32)||(z>4.15&&z<5.96&&x>0)||z>.5&&z<4.2&&r>1.89&&r<4.26||r<.89+rand()*.56||z<.5&&x<0&&x>-3.2||z<.5&&r<3.45)continue;
+  x*=mapScale;z*=mapScale;
   let H=(.11+.16*rand())*(.86+.25*Math.cos(4*x+z));
   for(let j=0;j<8;j++){
    let a=rand()*tau,u=x+rand()*.19,v=z+rand()*.19,c=[.16+rand()*.12,.43+rand()*.2,.025],d=.05*Math.cos(a),e=.05*Math.sin(a);

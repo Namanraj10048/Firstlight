@@ -101,8 +101,8 @@ window.addEventListener('keydown',e=>{
 function flyover(){
  const now=performance.now();if(!suspended)tourTime+=Math.min(.5,(now-tourLast)/1000);tourLast=now;
  const t=smoothWeight(tourTime/12);
- camera.position.set(10.6+7*t,2.5+3.1*Math.sin(Math.PI*t),9.6+1.5*t);
- camera.setTarget(new V(13+6*t,.84,5.32));
+ camera.position.set(22.6+14*t,3.15+3.2*Math.sin(Math.PI*t),15.8+1.5*t);
+ camera.setTarget(new V(26+12*t,.84,10.64));
  if(tourTime>=12)endTour()
 }
 
@@ -121,7 +121,7 @@ function buildVillage(){
  for(let j=0;j<indices.length;j+=3){
   const a=group(indices[j]);parent[group(indices[j+1])]=a;parent[group(indices[j+2])]=a
  }
- const offsets=new Map();
+ const offsets=new Map(),original=vertices.slice();
  for(let i=0;i<parent.length;i++){
   const k=group(i),x=vertices[i*3],z=vertices[i*3+2];
   if(x>6&&x<28&&z>-6&&z<17){
@@ -130,15 +130,23 @@ function buildVillage(){
   }
  }
  for(let i=0;i<parent.length;i++){
-  const off=offsets.get(group(i));if(off){vertices[i*3]+=off[0];vertices[i*3+2]+=off[1]}
+  const k=group(i),off=offsets.get(k)||[0,0];
+  vertices[i*3]+=off[0]*2+original[k*3];
+  vertices[i*3+2]+=off[1]*2+original[k*3+2]
  }
  vale.setVerticesData("position",vertices);vale.refreshBoundingInfo();
  villageMeshes=[];
  function prop(name,from,to,draw){
-  const w=workshop();draw(w);const mesh=w.finish(name);
+  const w=placedWorkshop();
+  if(name==='Thyme'||name==='Seed dryer')w.anchor(-3.65,-2.64);
+  if(name==='Blue gate'||name==='First arch')w.anchor(12.85,5.32);
+  if(name==='Cotton reel')w.anchor(7.94,7.52);
+  if(name==='Willow cuttings')w.anchor(19.1,5.32);
+  draw(w);const mesh=w.finish(name);
   villageMeshes.push([mesh,from,to]);return mesh
  }
- prop('East path',0,99,({box,disc,ball,flowers,oak,edge,pine,blue,gold,cream,timber})=>{
+ prop('East path',0,99,({anchor,box,disc,ball,flowers,oak,edge,pine,blue,gold,cream,timber})=>{
+  anchor(12.85,5.32);
   for(const z of [4.12,6.52]){
    box(12.85,0,z,.2,1.54,.2,blue);ball(12.85,1.51,z,.25,.25,.25,gold);
    flowers(13.18,0,z);
@@ -147,6 +155,11 @@ function buildVillage(){
     box(13.1+i*.87,.47,z,.88,.12,.09,edge)
    }
   }
+  for(let i=4;i<8;i++)for(const z of [4.12,6.52]){
+   box(13.5+i*.87,0,z,.11,.72,.11,oak);
+   box(13.1+i*.87,.47,z,.88,.12,.09,edge)
+  }
+  anchor(19.1,5.32);
   // Water, bank stones, reeds and a coppiced willow.
   for(let i=0;i<26;i++){
    const z=-2+i*.59,x=21.9+.45*Math.sin(i*.43);
@@ -165,14 +178,16 @@ function buildVillage(){
    }
   }
   for(let i=0;i<26;i++){
-   const x=13.7+i*.24,z=(i%2?7.85:2.83)+.27*Math.sin(3*i);
+   const x=7.45+i*.48,z=(i%2?7.85:2.83)+.27*Math.sin(3*i);
    ball(x,0,z,.83,.36+.35*Math.cos(i)**2,.82,i%2?'57813a':'7fa23f');
    for(let j=0;j<3;j++)ball(x+.14*j,.4+.16*Math.sin(i+j),z-.23,.12,.13,.13,j?cream:gold)
   }
+  anchor(10,7.88);
   for(let i=0;i<3;i++)box(11.58,.12+i*.14,7.9,1.5,.13,.61,oak);
   for(let x of [9.31,10.69])box(x,0,7.48,.12,.7,.42,timber);
   box(10,.64,7.48,1.76,.12,.49,edge);
   box(10.42,.76,7.46,.48,.044,.08,timber);box(10.6,.76,7.46,.14,.13,.31,'555561');
+  anchor(-3.65,-2.64);
   box(-3.65,.92,-3.14,1.33,.11,.1,oak);
   for(let x of [-4.2,-3.1])box(x,0,-3.14,.09,1.11,.11,timber)
  });
@@ -206,7 +221,7 @@ function buildVillage(){
  makeRowan();makeMeeting();refreshVillage()
 }
 function makeRowan(){
- const root=new B.TransformNode('Rowan',scene);setPose(root,[10,0,7.88,Math.PI,1]);
+ const root=new B.TransformNode('Rowan',scene);setPose(root,[20,0,15.76,Math.PI,1]);
  villageMeshes.push([root,7,99]);
  const skin='bd704c',hair='572e2b';
  function part(name,x,y,z,draw){
@@ -252,7 +267,7 @@ function makeMeeting(){
   for(const y of [.83,1.11])w.disc(x,y,4.6,.22,.045,.22,w.pine)
  }
  for(const side of [-1,1])w.solid(.34*side,.84,4.61,.62,.085,.15,w.edge,.05,false,side*.24);
- meetingTable=w.finish('Meeting table');meetingTable.setEnabled(false)
+ meetingTable=w.finish('Meeting table');meetingTable.position.z=4;meetingTable.setEnabled(false)
 }
 // Borrow the cast only while the meeting is open. Their map positions never enter saves.
 function stageMeeting(){
@@ -264,7 +279,7 @@ function stageMeeting(){
  for(const [id,x,z,a] of seats){
   const s=speakers.get(id),r=s.root;
   if(on){
-   r.position.set(x,0,z);r.rotation.y=a
+   r.position.set(x,0,z+4);r.rotation.y=a
   }else{
    r.position.set(points[id][1],0,points[id][2]);
    r.rotation.y=id===speakerId?Math.atan2(player.position.x-r.position.x,player.position.z-r.position.z):s.home

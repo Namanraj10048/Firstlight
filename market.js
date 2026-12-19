@@ -6,7 +6,8 @@ planting.Elias=[[-2.72,0,-.87,.78,1.06]];
 planting.Martha=[[10,0,2.84,.02,1.24]];
 let lanterns,records,stages=[],lastStage=-1;
 function marketScene(){
- const {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink}=workshop();
+ const {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,anchor}=placedWorkshop();
+ anchor(10,2.84);
  for(const x of [8.28,11.72])for(const z of [1.99,3.71]){
   box(x,0,z,.122,2.54,.122,oak);
   box(x,.1,z,.2,.32,.2,timber);
@@ -37,14 +38,26 @@ function marketScene(){
   solid(x,y-.37,1.1,.31,.38,.042,[red,gold,blue,cream][i%4],[[0,.02],[1,1]])
  }
  for(let x of [6.53,13.39])box(x,0,1.1,.108,4,.11,timber);
- // Raised seed bed south of the berries.
+ // Flank the longer approach with flowers and timber rails.
+ anchor(0,0);
+ for(const z of [8.36,12.24]){
+  for(let i=0;i<6;i++){
+   const x=11.65+i*.56;
+   box(x,0,z,.105,.72,.105,oak);
+   if(i<5)box(x+.28,.45,z,.63,.1,.075,edge);
+   if(i===1||i===4)flowers(x,.03,z+(z<10?-.33:.33))
+  }
+ }
+ anchor(-2.91,6);
  box(-2.91,.012,6,2.24,.135,1.27,'613b2b');
  for(let z of [5.34,6.66])box(-2.91,0,z,2.41,.245,.09,oak);
  for(let x of [-4.07,-1.75])box(x,0,6,.095,.245,1.4,edge);
  for(let x of [-3.68,-3.17,-2.66,-2.15])for(let z of [5.74,6.26])ball(x,.1,z,.44,.18,.4,'875135');
  for(let x of [-4.07,-1.75])for(let z of [5.34,6.66])box(x,0,z,.14,.37,.14,timber);
+ anchor(4.69,4.03);
  box(4.69,0,4.03,.115,1.55,.115,timber);
  box(4.69,1.07,4.03,1.43,.384,.12,pine);
+ anchor(-2.91,6);
  box(-3.94,.21,5.38,.075,.68,.065,oak);box(-3.94,.7,5.38,.98,.31,.08,timber);
  finish('Market lane and seed bed');
  function sign(text,x,y,z,w){
@@ -54,26 +67,27 @@ function marketScene(){
   plane.position.set(x,y,z);plane.rotation.y=0;
   const mat=new B.StandardMaterial(text,scene);mat.emissiveTexture=tex;mat.opacityTexture=tex;mat.disableLighting=true;mat.backFaceCulling=false;plane.material=mat
  }
- sign('Market →',4.69,1.27,4.108,1.39);sign('Turnips',-3.94,.853,5.433,.94);
- const shop=lib.Cottage.root.clone('Market house');setPose(shop,[10,0,-1.81,.07,1.03]);
+ sign('Market →',9.38,1.27,8.138,1.39);sign('Turnips',-6.85,.853,11.433,.94);
+ const shop=lib.Cottage.root.clone('Market house');setPose(shop,[20,0,1.03,.07,1.03]);
  const lamps=workshop();
  for(const x of [8.48,11.52]){
   lamps.disc(x,1.61,4.08,.225,.34,.225,'ffcf61');
   lamps.disc(x,1.96,4.08,.29,.06,.29,'faaf2a')
  }
  const stallLight=lamps.finish('Market lamps');
+ stallLight.position.set(10,0,2.84);
  lanterns=[];
- for(const x of [-1.93,1.93]){
+ for(const x of [-3.86,3.86]){
   const lights=workshop(),pole=workshop();
-  pole.box(x,0,4.19,.096,1.41,.095,oak);pole.ball(x,1.36,4.19,.146,.16,.146,gold);
+  pole.box(x,0,8.38,.096,1.41,.095,oak);pole.ball(x,1.36,8.38,.146,.16,.146,gold);
   const wood=pole.finish('Lantern post');
-  lights.disc(x,1.39,4.19,.265,.34,.265,'ffcc56');lights.disc(x,1.72,4.19,.31,.064,.31,timber);
+  lights.disc(x,1.39,8.38,.265,.34,.265,'ffcc56');lights.disc(x,1.72,8.38,.31,.064,.31,timber);
   const light=lights.finish('Welcome light');
   lanterns.push(light);
   scene.onBeforeRenderObservable.add(()=>{
    const e=camera.position,h=player.position,dx=h.x-e.x,dz=h.z-e.z;
-   const u=clamp(((x-e.x)*dx+(4.19-e.z)*dz)/Math.max(.001,dx*dx+dz*dz),0,1);
-   const distance=Math.hypot(e.x+u*dx-x,e.z+u*dz-4.19);
+   const u=clamp(((x-e.x)*dx+(8.38-e.z)*dz)/Math.max(.001,dx*dx+dz*dz),0,1);
+   const distance=Math.hypot(e.x+u*dx-x,e.z+u*dz-8.38);
    const shade=playing&&u<.98&&e.y*(1-u)<1.86?clamp((distance-.16)/.45,.12,1):1;
    wood.visibility=light.visibility=shade
   })
@@ -83,12 +97,12 @@ function marketScene(){
   const x=6.55+i*.427,y=3.92-.59*Math.sin(Math.PI*i/16);
   bulbs.ball(7.79+i*.276,2.98+.285*Math.sin(i*.59),3.61,.11,.11,.11,'ffdd57')
  }
- records=bulbs.finish('Gathering lights');
+ records=bulbs.finish('Gathering lights');records.position.set(10,0,2.84);
  for(const m of [...lanterns,records,stallLight]){
   let lamp=new B.StandardMaterial('Amber',scene);lamp.disableLighting=true;lamp.emissiveColor=new B.Color3(1,.75,.21);m.material=lamp
  }
  for(let scale of [.32,.67,1]){
-  const root=new B.TransformNode('Turnip row',scene);
+  const root=new B.TransformNode('Turnip row',scene);root.position.set(-2.91,0,6);
   for(let x of [-3.68,-3.17,-2.66,-2.15])for(let z of [5.74,6.26]){
    let plant=lib.Turnip.root.clone('Turnip',root);plant.setEnabled(true);setPose(plant,[x,.17,z,x+z,scale*1.14])
   }

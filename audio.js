@@ -42,7 +42,7 @@ const sound={
   by('mute').setAttribute('aria-pressed',String(prefs.muted));
   if(!this.ctx)return;
   for(const k of ['ambience','music','sfx'])
-   this[k]?.gain.setTargetAtTime(prefs.muted?0:prefs[k]/100,this.ctx.currentTime,.035)
+   this[k]?.gain.setTargetAtTime(prefs.muted?0:prefs[k]/100*(k==='music' ? .5 : 1),this.ctx.currentTime,.035)
  },
  step(strength=1){
   if(!this.noise||!this.sfx)return;

@@ -2,7 +2,7 @@ let skyLight;
 async function meadow(){
  await script('meadow');
  const tex=await new Promise((resolve,reject)=>{const t=new B.Texture(window.meadow,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE,()=>resolve(t),(_,e)=>reject(e))});delete window.meadow;
- const ground=B.MeshBuilder.CreateGround('Meadow',{width:90,height:90},scene);
+ const ground=B.MeshBuilder.CreateGround('Meadow',{width:148,height:148},scene);
  terrain=new B.ShaderMaterial('Field light',scene,{
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 p;void main(){p=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
  fragmentSource:`precision highp float;
@@ -15,27 +15,28 @@ async function meadow(){
  }
  void main(){
  vec2 u=p.xz;
- vec3 g=texture2D(field,u/30.+.5).rgb;
- g=mix(g,vec3(.548,.698,.307),smoothstep(12.,15.,max(abs(u.x),abs(u.y))));
- float ao=footprint(u,hero.xz,1.)+footprint(u,vec2(.68,-.34),.93)+footprint(u,vec2(1.207,.905),.44)
- +.54*shadow(u,vec2(2.662,-1.16),vec2(.94,.708))+.33*shadow(u,vec2(3.16,-1.65),vec2(.9,.788));
- vec2 d=u-vec2(2.662,-1.16);
+ vec3 g=texture2D(field,u/60.+.5).rgb;
+ g=mix(g,vec3(.548,.698,.307),smoothstep(24.,30.,max(abs(u.x),abs(u.y))));
+ float ao=footprint(u,hero.xz,1.)+footprint(u,vec2(1.36,-.68),.93)+footprint(u,vec2(2.414,1.81),.44)
+ +.54*shadow(u,vec2(5.324,-2.32),vec2(.94,.708))+.33*shadow(u,vec2(5.82,-2.81),vec2(.9,.788));
+ vec2 d=u-vec2(5.324,-2.32);
  vec2 feet=abs(vec2(dot(d,vec2(.669,.743)),dot(d,vec2(-.743,.669)))-vec2(0.,-.055))-vec2(.285,.51);
  ao+=.61*exp(-dot(feet,feet)*27.);
- float lane=length(vec2(max(0.,abs(u.x-5.45)-5.25),u.y-5.12+.14*sin(u.x*1.3)));
- float plaza=length((u-vec2(9.92,4.74))*vec2(.87,1.));
+ vec2 plan=u*.5;
+ float lane=length(vec2(max(0.,abs(plan.x-5.45)-5.25),plan.y-5.12+.14*sin(u.x*1.3)));
+ float plaza=length((plan-vec2(9.92,4.74))*vec2(.87,1.));
  float path=min(lane-.75,plaza-2.8)+.051*sin(u.x*8.+sin(u.y*19.));
- float bend=length(vec2(max(0.,abs(u.x-15.)-4.1),u.y-5.32+.13*sin(2.*u.x)));
+ float bend=length(vec2(max(0.,abs(plan.x-15.)-4.1),plan.y-5.32+.13*sin(2.*u.x)));
  path=min(path,bend-.87+.04*sin(9.*u.x));
  g=mix(g,texture2D(field,vec2(.5+sin(u.x*2.+u.y*.5)*.008,.53+fract(.21*u.x+.17*u.y)*.085)).rgb*.42+vec3(.49,.398,.245)+.023*sin(u.x*6.+sin(u.y*3.)+sin(u.x*11.))+.024*fract(sin(dot(floor(u*65.),vec2(12.99,78.23)))*4545.),1.-smoothstep(-.25,.35,path));
- ao+=footprint(u,vec2(-2.72,-.87),1.)+.6*shadow(u,vec2(10.,3.24),vec2(1.9,1.17));
- float canopy=shadow(u,vec2(-3.78,-2.),vec2(2.23,1.73))+shadow(u,vec2(5.,-2.9),vec2(2.,1.86));
+ ao+=footprint(u,vec2(-5.44,-1.74),1.)+.6*shadow(u,vec2(20.,6.08),vec2(1.9,1.17));
+ float canopy=shadow(u,vec2(10.3,-4.22),vec2(2.,1.86));
  g*=1.-.28*canopy*(.74+.26*sin(u.x*12.+sin(14.*u.y))*cos(8.*u.y));
  g*=vec3(.99,1.034,.97);
  g*=1.-.21*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
- g*=1.-.17*shadow(u,vec2(.97,-.56),vec2(.48,.26));
+ g*=1.-.17*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-shadowWeight*min(1.,ao)*vec3(.703,.615,.35);
- vec3 glow=vec3(1.,.72,.33)*(1.-tint.r)*shadow(u,vec2(10.,4.14),vec2(2.4,1.97));
+ vec3 glow=vec3(1.,.72,.33)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
  gl_FragColor=vec4((tint+glow)*mix(g,vec3(.837,.919,.898),1.-exp(-.05*max(0.,length(p-eye)-8.))),1.);
  }`},{attributes:['position'],uniforms:['worldViewProjection','eye','hero','shadowWeight','light','tint'],samplers:['field']});
  terrain.backFaceCulling=false;terrain.setTexture('field',tex);ground.material=terrain;
@@ -156,6 +157,7 @@ function quality(){
 }
 function attach(k){
  let l=planting[k];if(l.length===1)setPose(lib[k].root,l[0]);else instances(k,l);
+ if(k==='Beds')lib.Beds.root.scaling.set(mapScale,1,mapScale);
  document.querySelector('progress').value=Object.keys(lib).length;
  by('status').textContent='Preparing Marigold Farm  ·  '+Object.keys(lib).length+' / '+Object.keys(planting).length;
 }

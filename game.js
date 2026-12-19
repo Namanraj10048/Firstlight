@@ -11,9 +11,10 @@ const points=[
  ['Turnip bed',-2.91,6,2.04,'Inspect the soil']
 ];
 points.push(...villagePoints);
+installMap();
 function distanceTo(i){
  const p=player.position,[,x,z]=points[i];
- return i===4?Math.hypot(Math.max(0,1.95-Math.abs(p.x),Math.abs(p.x)-4.22),Math.max(0,Math.abs(p.z-z)-1.46)):Math.hypot(x-p.x,z-p.z)
+ return i===4?Math.hypot(Math.max(0,3.84-Math.abs(p.x),Math.abs(p.x)-8.46),Math.max(0,Math.abs(p.z-z)-3.16)):Math.hypot(x-p.x,z-p.z)
 }
 function nearest(){
  let selected=-1,best=1;
@@ -21,7 +22,7 @@ function nearest(){
   if(i===10&&farm.stage<7)return;
   if(i>=8&&i!==10&&(!farm.gift||farm.stage===12||errands[farm.stage][3]!==i))return;
   const distance=distanceTo(i)/row[3];
-  if(i===7&&player.position.z<4.6)return;
+  if(i===7&&player.position.z<9.2)return;
   if(distance<best){best=distance;selected=i}
  });
  return selected
@@ -59,7 +60,11 @@ document.addEventListener('click',e=>{
 },true);
 by('prompt').onclick=talk;by('dismiss').onclick=closeTalk;
 by('start').onclick=()=>{
- sound.init();sound.step(.4);playing=true;if(!loaded)player.position.set(-.28,0,4.12);
+ sound.init();sound.step(.4);playing=true;if(!loaded){
+  setRoom(false);player.position.set(-.56,0,8.24);player.rotation.y=Math.PI;
+  farm=newFarm();visited=0;energy=100;fireBright=true;step=0;
+  clock.elapsed=calendarConfig.dayMs*calendarConfig.startHour/24;clock.last=null;refreshDay()
+ }
  if(loaded){
   energy=loaded.energy??100;fireBright=loaded.fireBright??true;setRoom(!!loaded.indoors);
   const [x,z,a]=loaded.position;player.position.set(x,0,z);player.rotation.y=a;visited=loaded.visited;resumeFarm(loaded)
@@ -91,7 +96,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M3 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M3.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -106,3 +111,18 @@ function tick(){
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)
 })().catch(niceError)
+
+// One-click restart. Keep the last run separate from the rotating recovery save.
+by('restart').onclick=()=>{
+ if(screen!=='welcome'||!loaded||blocked)return;
+ try{
+  if(localStorage.getItem(keyName)!==lastRaw){
+   by('resumeLine').textContent='Progress changed in another tab. Reload before starting again.';return
+  }
+  localStorage.setItem(keyName+'.beforeRestart',JSON.stringify(loaded))
+ }catch{
+  by('resumeLine').textContent='Could not back up this save. Free some browser storage and retry.';return
+ }
+ loaded=null;notice='';speakerId=-1;storyView=null;
+ by('start').click()
+}

@@ -110,3 +110,7 @@ output{width:50px;text-align:right}
 #tour{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;padding:5vw;color:#fff6d7;font:clamp(24px,4vw,52px) Georgia;background:linear-gradient(transparent 65%,#192e29b0)}
 #tour button{font: bold 16px system-ui;background:#fff1cd;color:#284d40}
 #entries{overflow:auto;max-height:53vh}
+#restart{display:block;margin:18px auto 0;padding:9px 26px;color:#fff6d9;background:#19483ee8;border:1px solid #ffedb387;box-shadow:0 3px 0 #13372c;font-size:1rem}
+#restart:hover{background:#286657}
+@media(max-aspect-ratio:1/1){#welcome .actions{top:60vh}#restart{position:absolute;top:calc(60vh + 68px);margin-top:0;left:50%;transform:translateX(-50%);white-space:nowrap}}
+@media(max-height:560px){#restart{margin-top:10px;padding:6px 20px}#resumeLine{margin-top:8px}}

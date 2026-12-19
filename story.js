@@ -77,7 +77,7 @@ function say(name,text){
 function meet(i){
  const [name,x,z,,,first,again]=points[i],seen=!!(visited&(1<<i));
  if(i<5)visited|=1<<i;
- if(i===4||i===7){player.rotation.y=Math.atan2((i===7?-2.91:Math.sign(player.position.x)*2.9)-player.position.x,(i===7?6:2.4)-player.position.z);inspectCrop()}
+ if(i===4||i===7){player.rotation.y=Math.atan2((i===7?-5.82:Math.sign(player.position.x)*5.8)-player.position.x,(i===7?12:4.8)-player.position.z);inspectCrop()}
  else player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);
  sound.step(.48);
  if(i===5&&farm.lesson&&!farm.seeds&&!farm.readyAt&&!farm.turnips&&farm.coins<(farm.deal==='share'?1:2)){
@@ -203,7 +203,7 @@ function wayfinding(){
  const marker=by('guide');
  marker.hidden=farm.stage===12||screen!=='play'||!by('bubble').hidden;
  if(marker.hidden)return;
- const id=arrival[step][3],target=indoors?[0,2.8]:id===4?[-2.35,2.4]:points[id].slice(1,3);
+ const id=arrival[step][3],target=indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
  let dx=target[0]-player.position.x,dz=target[1]-player.position.z;
  let distance=Math.hypot(dx,dz);
  if((indoors?roomNear()===0:near===id&&!(id===4&&player.position.x>0))||distance<.9){marker.hidden=true;return}
