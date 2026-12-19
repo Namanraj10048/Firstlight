@@ -1,0 +1,99 @@
+// Human-only conversation layer. Add the nod above the authored head track so
+// eyes, hair and accessories keep their own animation in head-local space.
+const speakers=new Map();
+let speakerId=-1;
+function joint(node){
+ const pivot=new B.TransformNode(node.name+' gesture',scene);
+ pivot.parent=node.parent;pivot.position.copyFrom(node.position);
+ node.parent=pivot;node.position.setAll(0);
+ return pivot
+}
+function smoothWeight(t){
+ const v=clamp(t,0,1);return v*v*(3-2*v)
+}
+// Keep the rest mesh immutable. Blend only at the elbow, rotating the wrist
+// and fingers rigidly together. The normal buffer follows the same rotation.
+function bend(mesh,origin,mask){
+ const buffers=['position','normal'].map(kind=>{
+  const src=Float32Array.from(mesh.getVerticesData(kind)),dst=src.slice();
+  mesh.setVerticesData(kind,dst,true);
+  return {kind,src,dst}
+ });
+ const verts=buffers[0].src;
+ const weights=Float32Array.from({length:verts.length/3},(_,i)=>mask(i,verts[3*i],verts[3*i+1],verts[3*i+2]));
+ return (pitch,yaw=0,roll=0)=>{
+  const m=B.Matrix.RotationYawPitchRoll(yaw,pitch,roll).m;
+  for(const {kind,src,dst} of buffers){
+   const [a,b,c]=kind==='position'?origin:[0,0,0];
+   for(let j=0,i=0;j<src.length;j+=3,i++){
+    const w=weights[i];if(!w)continue;
+    const x=src[j]-a,y=src[j+1]-b,z=src[j+2]-c;
+    dst[j]=src[j]+w*(x*(m[0]-1)+y*m[4]+z*m[8]);
+    dst[j+1]=src[j+1]+w*(x*m[1]+y*(m[5]-1)+z*m[9]);
+    dst[j+2]=src[j+2]+w*(x*m[2]+y*m[6]+z*(m[10]-1))
+   }
+   mesh.updateVerticesData(kind,dst)
+  }
+ }
+}
+function prepareSpeakers(){
+ for(const [id,name,pace] of [[0,'Pip',1.14],[5,'Elias',.91],[6,'Martha',1]]){
+  const root=lib[name].root;
+  const nodes=root.getDescendants(),part=n=>nodes.find(p=>p.name===n);
+  const neck=joint(part(name==='Pip'?'Head':name));
+  let gesture;
+  if(name==='Pip'){
+   const arm=part('ArmL'),shoulder=joint(arm);
+   const elbow=bend(arm,[.05,-.145,.012],(_,x,y)=>smoothWeight((-.106-y)/.079));
+   gesture=(w,beat)=>{
+    shoulder.rotation.z=.2*w;
+    shoulder.rotation.x=-.14*w;
+    elbow(-w*(1.38+beat*.36),.18*w)
+   }
+  }else if(name==='Elias'){
+   // This model combines both crossed forearms. Its outer sleeve starts at
+   // ring 15, followed by 17 rings and the 12x7 hand. Leave the lower arm still.
+   const outer=bend(part('Folded arms'),[-.305,.932,.174],i=>
+    i<240||i>=596?0:smoothWeight((Math.floor((i-240)/16)-2)/3));
+   gesture=(w,beat)=>outer(0,-.84*w,w*(.24+.23*beat))
+  }else{
+   // Both wrists cradle the same packet. Use one hinge across her two elbows.
+   const elbow=[0,.668,.1245];
+   const cuffs=bend(part('Sleeves'),elbow,(_,x,y,z)=>smoothWeight((z-.09)/.135));
+   const hands=bend(part('Hands'),elbow,()=>1);
+   const packet=part('Seed packet'),hinge=new B.TransformNode('Packet hinge',scene);
+   hinge.parent=packet.parent;hinge.position.set(0,.668-.56625,.1245);
+   packet.parent=hinge;packet.position.subtractInPlace(hinge.position);
+   gesture=(w,beat)=>{
+    const angle=-w*(.32+.24*beat);
+    cuffs(angle);hands(angle);hinge.rotation.x=angle
+   }
+  }
+  speakers.set(id,{root,neck,gesture,pace,home:root.rotation.y,blend:0,time:0})
+ }
+}
+function animateSpeakers(dt){
+ if(suspended||!['play','counter','welcome','passage'].includes(screen))return;
+ const chatting=screen==='play'&&!by('bubble').hidden;
+ const dealing=screen==='counter'&&by('counter').querySelector('#sell,#lightLanterns,#rootGift');
+ if(!chatting&&!dealing)speakerId=-1;
+ for(const [id,s] of speakers){
+  const active=id===speakerId&&playing&&!indoors;
+  const r=s.root,dx=player.position.x-r.position.x,dz=player.position.z-r.position.z;
+  const delta=(active?Math.atan2(dx,dz):s.home)-r.rotation.y;
+  const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+  r.rotation.y+=turn*(1-Math.exp(-dt*(active?10:4.5)));
+  if(!active&&s.blend===0)continue;
+  if(active)s.time+=dt*s.pace;
+  s.blend=clamp(s.blend+dt*(active?2.65:-2.25),0,1);
+  const w=smoothWeight(s.blend),t=s.time;
+  // Two conversational beats followed by a pause, with a slower nod.
+  const beat=.63*Math.sin(6.4*t-1.1)+.37*Math.sin(3.2*t+.3);
+  const breath=.95+.05*Math.cos(t*2.04);
+  s.neck.rotation.x=w*(.036+.096*Math.sin(t*4.5)+.047*Math.sin(t*7.1+.28));
+  s.neck.rotation.z=.047*w*Math.sin(t*2.39);
+  s.neck.rotation.y=.042*w*Math.sin(t*3.2);
+  s.gesture(w*breath,beat);
+  if(!s.blend)s.time=0
+ }
+}

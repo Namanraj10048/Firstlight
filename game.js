@@ -46,7 +46,7 @@ function talk(){
  if(!by('bubble').hidden){closeTalk();return}
  if(screen!=='play')return;if(indoors)return roomTalk();
  const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
- meet(i)
+ speakerId=speakers.has(i)?i:-1;meet(i)
 }
 // Consume the click before underlying HUD controls receive it.
 document.addEventListener('click',e=>{
@@ -80,7 +80,7 @@ function tick(){
  scene.animationsEnabled=!playing||(screen==='play'||screen==='passage')&&!suspended;
  const ease=1-Math.exp(-dt*9);
  for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
- poseCamera();if(!indoors)trees(false);wayfinding();
+ animateSpeakers(dt);poseCamera();if(!indoors)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  engine._drawCalls.fetchNewFrame();scene.render();
  if(!by('inspect').hidden&&now-lastDisplay>400){
@@ -98,7 +98,7 @@ function tick(){
  player=lib.Newcomer.root;player.rotation.y=-.13;
  await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
  await batch(['Martha','Elias'],attach);
- summer();marketScene();showCrop();quality();tick();await scene.whenReadyAsync();tick();by('boot').hidden=true;
+ summer();marketScene();prepareSpeakers();showCrop();quality();tick();await scene.whenReadyAsync();tick();by('boot').hidden=true;
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)
 })().catch(niceError)
