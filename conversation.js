@@ -142,6 +142,5 @@ function speakerShot(){
  camera.position.set(x+r*sn,y+.32,z+r*cs);
  // Aim slightly right on wide screens to reserve the right third for choices.
  const shift=screen==='counter'&&innerWidth>880?r*.27:0;
- camera.setTarget(new V(x+cs*shift,y-(narrow?.15*r:0),z-sn*shift));
- return true
+ return new V(x+cs*shift,y-(narrow?.15*r:0),z-sn*shift)
 }

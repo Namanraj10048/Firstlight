@@ -56,9 +56,54 @@ function titleCamera(){
  const ratio=innerWidth/innerHeight;
  return ratio<1?[0,2,0,-.08,.12,Math.min(13,6.15/ratio)]:[-2.14,1.58,0,.025,.15,Math.max(7.52,11.9/ratio)]
 }
+// Blend around the focus, not through the characters when the view reverses.
+let lastShot=null,transition=null,shotKey='';
 function poseCamera(){
- if(indoors)return roomView();
- if(speakerShot())return;
+ if(indoors||!playing){
+  lastShot=transition=null;shotKey='';
+  return indoors?roomView():farmCamera()
+ }
+ const target=speakerShot();
+ if(!target&&!shotKey&&!transition){lastShot=null;return farmCamera()}
+ const key=target?speakerId+':'+screen:'';
+ if(!lastShot){
+  const end=camera.position.clone();
+  farmCamera();
+  lastShot=orbitPose(new V(look[0],look[1],look[2]));
+  camera.position.copyFrom(end)
+ }
+ if(!target)farmCamera();
+ const dest=orbitPose(target||new V(look[0],look[1],look[2]));
+ const now=performance.now();
+ if(key!==shotKey){
+  const arc=shortArc(dest.yaw-lastShot.yaw);
+  const duration=key && shotKey ? .28 : .42+.1*Math.abs(arc);
+  transition={from:lastShot,start:now,ms:duration*1000,arc};
+  shotKey=key
+ }
+ let view=dest;
+ if(transition){
+  const {from,start,ms}=transition,t=(now-start)/ms;
+  if(t>=1)transition=null;
+  else{
+   const w=smoothWeight(t);
+   // Keep the same arc when the return destination moves across ±pi.
+   transition.arc+=shortArc(dest.yaw-from.yaw-transition.arc);
+   view={focus:V.Lerp(from.focus,dest.focus,w),yaw:from.yaw+transition.arc*w,
+    radius:from.radius+(dest.radius-from.radius)*w,height:from.height+(dest.height-from.height)*w}
+  }
+ }
+ lastShot=view;
+ const {focus,yaw,radius,height}=view;
+ camera.position.set(focus.x+radius*Math.sin(yaw),focus.y+height,focus.z+radius*Math.cos(yaw));
+ camera.setTarget(focus)
+}
+function shortArc(a){return Math.atan2(Math.sin(a),Math.cos(a))}
+function orbitPose(focus){
+ const d=camera.position.subtract(focus);
+ return {focus,yaw:Math.atan2(d.x,d.z),radius:Math.hypot(d.x,d.z),height:d.y}
+}
+function farmCamera(){
  let [x,y,z,a,b,r]=look;
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);
