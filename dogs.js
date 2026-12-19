@@ -8,7 +8,7 @@ function buildDogs(){
    const w=workshop();draw(w);
    const mesh=w.finish(name+' '+label);mesh.parent=root;mesh.position.set(x,y,z);return mesh
   }
-  part('coat',0,0,0,w=>{
+  const coatMesh=part('coat',0,0,0,w=>{
    w.ball(0,.31,-.035,.37,.39,.87,coat);
    w.ball(0,.31,.215,.395,.44,.47,coat);
    w.ball(0,.47,.304,.346,.43,.36,coat);
@@ -44,7 +44,7 @@ function buildDogs(){
     w.disc(0,-.461,0,.083,.26,.098,brown?tan:coat);
     w.ball(0,-.51,.027,.117,.1,.172,end>0?toes:brown?tan:coat)
    });
-   legs.push([leg,d*end])
+   legs.push([leg,d*end,end])
   }
   const tail=part('tail',0,.574,-.365,w=>{
    for(let i=0;i<16;i++){
@@ -54,7 +54,7 @@ function buildDogs(){
   });
   root.scaling.setAll(brown?.87:.83);
   root.setEnabled(false);
-  companions.push({name,root,head,legs,tail,path:[],gait:0,time:brown?0:1,joy:0})
+  companions.push({name,root,coat:coatMesh,head,legs,tail,path:[],gait:0,time:brown?0:1,joy:0})
  }
 }
 let lastPaw=null,dogStage=-1;
@@ -75,12 +75,33 @@ function placeDogs(){
    q.set(p.x+Math.sin(a)*r,0,p.z+Math.cos(a)*r);
    if(clearPath(p,q)&&(!i||V.Distance(q,companions[0].root.position)>.7))break
   }
+  if(resting(i))q.set(kennels[i][0],0,kennels[i][1]);
+  sitDog(dog,resting(i));dog.side=V.Zero();dog.speed=0;
   dog.centre=q.clone();
   dog.root.rotation.y=Math.atan2(p.x-q.x,p.z-q.z);
   dog.root.setEnabled(true);dog.joy=0
  }
 }
+const dogDefaults=()=>({stay:0,pompyXP:0,eveeXP:0});
+const bondKey=i=>i?'eveeXP':'pompyXP';
+const resting=i=>!!(farm.stay&(1<<i));
+const kennels=[[-2.48,-4.85],[-1.32,-4.85]];
+const rank=i=>Math.min(5,1+Math.floor(farm[bondKey(i)]/25));
+
+function sitDog(d,on){
+ const h=on?1:0;
+ d.coat.rotation.x=-.55*h;d.coat.position.set(0,-.12*h,.23*h);
+ d.head.position.set(0,.827+.008*h,.39-.12*h);
+ d.tail.position.set(0,.574-.45*h,-.365-.04*h);
+ d.tail.rotation.x=-.38*h;
+ for(const [leg,,end] of d.legs){
+  leg.rotation.x=end<0?-1.14*h:0;
+  leg.position.y=end<0?.51-.27*h:.51;
+  leg.position.z=end<0?-.264-.04*h:.264-.08*h
+ }
+}
 function dogTick(dt){
+ if(screen==='petting')return;
  const active=playing&&!indoors&&['play','opening','chapter','journal','counter','pause','options','homecoming'].includes(screen)&&!meetingActive;
  if(!active){
   if(lastPaw){for(const d of companions)d.root.setEnabled(false);lastPaw=null}
@@ -88,50 +109,140 @@ function dogTick(dt){
  }
  const p=player.position;
  if(!lastPaw||V.Distance(lastPaw,p)>.7||atFestival(farm.stage)!==atFestival(dogStage))placeDogs();
- if(suspended||!['play','opening','chapter'].includes(screen))return;
- if(V.Distance(p,lastPaw)>.074){
-  for(const dog of companions)dog.path.push(p.clone());
-  lastPaw.copyFrom(p)
- }
- for(const [i,dog] of companions.entries()){
-  const {root,head,tail,legs,path,centre:q}=dog;
-  let left=0;
-  for(let k=path.length-1;k>=0;k--)left+=V.Distance(path[k],k?path[k-1]:q);
-  let budget=Math.min(5.55*dt,Math.max(0,left-(i?1.9:1.02))),moved=0;
-  const origin=q.clone();
-  while(path.length&&budget>0){
-   const to=path[0],distance=V.Distance(q,to);
-   if(distance>budget){V.LerpToRef(q,to,budget/distance,q);moved+=budget;break}
-   q.copyFrom(to);path.shift();budget-=distance;moved+=distance
+ if(suspended||!['play','opening','chapter'].includes(screen)||!dt)return;
+ const travelled=V.Distance(p,lastPaw);
+ lastPaw.copyFrom(p);
+ for(const [i,d] of companions.entries()){
+  const {root,head,tail,legs,path,centre:q}=d;
+  if(travelled>.00001&&!resting(i))path.push(p.clone());
+  const prev=root.position.clone();prev.y=0;
+  if(!resting(i)){
+   // Follow the actual walkable trail at a stable arc-length delay.
+   let length=0;
+   for(let j=0;j<path.length;j++)length+=V.Distance(path[j],j?path[j-1]:q);
+   const gap=i&&!resting(0)?1.78:1.05;
+   let budget=Math.min(dt*5.3,Math.max(0,length-gap));
+   const old=q.clone();
+   while(path.length&&budget>0){
+    const to=path[0],distance=V.Distance(q,to);
+    if(distance>budget){V.LerpToRef(q,to,budget/distance,q);break}
+    q.copyFrom(to);path.shift();budget-=distance
+   }
+   if(V.Distance(q,old)>.00001){
+    const v=q.subtract(old).normalize(),side=i?-.77:.77;
+    d.side=V.Lerp(d.side,new V(v.z*side,0,-v.x*side),1-Math.exp(-dt*5))
+   }
+   // Collapse gradually to the path on narrow bends. Never jump to the centre.
+   const target=q.add(d.side);
+   let next=null;
+   for(const fraction of [1,.65,.3,0]){
+    const aim=V.Lerp(q,target,fraction);
+    const amount=Math.min(1-Math.exp(-dt*11),dt*5.7/Math.max(.001,V.Distance(prev,aim)));
+    const candidate=V.Lerp(prev,aim,amount);
+    if(clearPath(prev,candidate)&&clearPath(candidate,q)){next=candidate;break}
+   }
+   if(next)root.position.copyFrom(next)
   }
-  // Spread out on clear stretches so both companions stay in view.
-  // Keep the travelled centreline as the fallback through narrow gaps.
-  if(moved>.001){
-   const v=q.subtract(origin).normalize(),side=i?-.81:.81;
-   const flank=new V(q.x+side*v.z,0,q.z-side*v.x);
-   const next=V.Lerp(root.position,flank,1-Math.exp(-dt*8));
-   const clear=clearPath(q,next)&&clearPath(root.position,next);
-   root.position.copyFrom(clear?next:q)
+  const pos=root.position;
+  const dx=pos.x-prev.x,dz=pos.z-prev.z,dist=Math.hypot(dx,dz);
+  d.speed+=(dist/dt-d.speed)*(1-Math.exp(-dt*12));
+  const moving=d.speed>.12;
+  if(screen!=='opening'){
+   const yaw=moving&&dist>.0001?Math.atan2(dx,dz):resting(i)?0:Math.atan2(p.x-pos.x,p.z-pos.z);
+   root.rotation.y+=shortArc(yaw-root.rotation.y)*(1-Math.exp(-dt*(moving?9:4)))
   }
-  const target=moved>.001?q:p,from=moved>.001?origin:q;
-  if(screen!=='opening')root.rotation.y+=shortArc(Math.atan2(target.x-from.x,target.z-from.z)-root.rotation.y)*(1-Math.exp(-10*dt));
-  dog.gait+=moved*6.3;dog.time+=dt;dog.joy=Math.max(0,dog.joy-dt);
-  const t=dog.time,step=Math.sin(dog.gait)*Math.min(.63,moved*3/(dt||1));
-  for(const [leg,sign] of legs)leg.rotation.x+=(sign*step-leg.rotation.x)*(1-Math.exp(-26*dt));
-  head.rotation.z=(dog.joy?.32:.084)*Math.sin(t*2.2);
-  head.rotation.x=(moved?.09:-.1)+.07*Math.sin(t*2.7);
-  tail.rotation.y=(dog.joy?.92:.55)*Math.sin(t*(dog.joy?15:7));
-  root.position.y=.018*Math.abs(step)
+  d.gait+=dist*5.9;d.time+=dt;d.joy=Math.max(0,d.joy-dt);
+  const stride=Math.min(.62,d.speed*.25),t=d.time;
+  if(!resting(i))for(const [leg,sign] of legs)leg.rotation.x=sign*Math.sin(d.gait)*stride;
+  head.rotation.z=(d.joy?.32:.084)*Math.sin(t*2.2);
+  head.rotation.x=-.1+.3*stride+.07*Math.sin(t*2.7);
+  tail.rotation.y=(d.joy?.92:.55)*Math.sin(t*(d.joy?15:7));
+  pos.y=.012*stride*(1-Math.cos(2*d.gait))
  }
+}
+
+function dogCommand(mask){
+ farm.stay=mask;placeDogs();save();petDogs()
 }
 function petDogs(){
  if(screen!=='play'||indoors||!by('bubble').hidden)return;
  walk(0);speakerId=-1;
- panel('MARIGOLD FARM   /   COMPANIONS','Two familiar faces','Pompy and Evee will follow you outdoors and wait by the door while you’re inside.',
-  companions.map((d,i)=>['Pet '+d.name,()=>{
-   d.joy=4;
-   say(d.name,i?'Evee tilts those tall ears and offers a white-tipped paw.':'Pompy leans into the scratch behind one floppy ear. That tail has a mind of its own!')
-  },'pet'+i]))
+ const choices=[];
+ for(const [i,d] of companions.entries()){
+  const away=resting(i)&&V.Distance(player.position,d.root.position)>2.3;
+  choices.push([away?'At the farm':'Pet '+d.name,away?null:()=>startPet(i),'pet'+i],
+   [resting(i)?'Follow me':'Stay at farm',()=>dogCommand(farm.stay^(1<<i)),'stay'+i])
+ }
+ choices.push(['Both follow',farm.stay?()=>dogCommand(0):null,'bothFollow'],['Both stay',farm.stay!==3?()=>dogCommand(3):null,'bothStay']);
+ panel('MARIGOLD FARM   /   COMPANIONS','Pompy & Evee','Pet your dogs to build friendship. Resting dogs wait near the cottage fence.',choices);
+ for(const [i,d] of companions.entries()){
+  const xp=farm[bondKey(i)],level=rank(i);
+  const card=document.createElement('div');card.className='bond';
+  card.innerHTML='<strong>'+d.name+'</strong> · '+(resting(i)?'At home':'Following')+'<span>Lv. '+level+' / 5 · '+['Curious','Friendly','Trusting','Devoted','Inseparable'][level-1]+'</span><progress max="100" value="'+xp+'" aria-label="'+d.name+' friendship"></progress>';
+  by('pet'+i).before(card)
+ }
 }
 by('dogs').onclick=petDogs;
 
+// Additive pivots retain the imported idle and walk tracks.
+let petRig,petScene;
+function preparePetRig(){
+ const nodes=player.getDescendants();
+ function wrap(name,point){
+  const n=nodes.find(x=>x.name===name);
+  const pivot=new B.TransformNode('Pet '+name,scene);
+  pivot.parent=n.parent;pivot.setPivotPoint(point||n.position.clone());n.parent=pivot;
+  return pivot
+ }
+ return [wrap('Chest'),wrap('Harvest hat',new V(0,.67,0)),wrap('ArmR'),wrap('ThighL'),wrap('ThighR'),wrap('KneeL'),wrap('KneeR')]
+}
+function startPet(i){
+ const dog=companions[i],p=player.position,q=dog.root.position;
+ let yaw=Math.atan2(q.x-p.x,q.z-p.z),dest;
+ // Choose a reachable patch with room for the dog and a side view.
+ for(let j=0;j<24;j++){
+  const a=yaw+(j%2?1:-1)*Math.ceil(j/2)*Math.PI/12;
+  const end=new V(p.x+.84*Math.sin(a),0,p.z+.84*Math.cos(a));
+  if(clearPath(p,end)&&clearPath(q,end)){
+   dest=end;yaw=a;break
+  }
+ }
+ if(!dest)return say(dog.name,'Let’s find an open patch of grass for a cuddle.');
+ if(!petRig)petRig=preparePetRig();
+ const eye=camera.position.clone(),focus=new V(p.x,1.04,p.z);
+ petScene={i,dog,yaw,dest,from:q.clone(),turn:dog.root.rotation.y,start:player.rotation.y,t:0,eye,focus};
+ sitDog(dog,false);openMenu('petting');by('hud').hidden=true
+}
+function petFrame(dt){
+ const s=petScene,{dog:d,i,yaw,dest,from}=s,p=player.position;
+ if(!suspended)s.t+=dt;
+ const t=s.t,approach=smoothWeight(t/.9),bend=smoothWeight((t-.55)/.65)*smoothWeight((3.6-t)/.62);
+ const stroke=Math.sin((t-1.2)*7)*bend;
+ const exit=smoothWeight((t-3.45)/.65);
+ const weight=smoothWeight(t/.86)*(1-exit);
+ player.rotation.y=s.start+shortArc(yaw+.23-s.start)*approach*(1-exit);
+ const a=yaw+Math.PI;
+ d.root.rotation.y=s.turn+shortArc(a-s.turn)*approach;
+ V.LerpToRef(from,dest,approach,d.root.position);
+ for(const [leg,sign] of d.legs)leg.rotation.x=sign*Math.sin(approach*10)*.32*Math.sin(Math.PI*approach);
+ d.head.rotation.z=.16*stroke;d.head.rotation.x=-.13*bend;
+ d.tail.rotation.y=.87*Math.sin(t*14);
+ const angles=[ .46,.46,-1.985+.105*stroke,-.72,-.72,1.23,1.23];
+ petRig.forEach((n,k)=>n.rotation.x=angles[k]*bend);
+ player.position.y=-.12*bend;
+ const centre=new V((p.x+dest.x)/2,.7,(p.z+dest.z)/2);
+ const r=2.6*Math.max(1,.88*innerHeight/innerWidth);
+ const side=new V(centre.x-r*Math.cos(yaw),1.42,centre.z+r*Math.sin(yaw));
+ V.LerpToRef(s.eye,side,weight,camera.position);
+ camera.setTarget(V.Lerp(s.focus,centre,weight));
+ if(t<4.1)return;
+ player.position.y=0;player.rotation.y=s.start;
+ d.centre=dest.clone();d.side.setAll(0);d.path.length=0;d.speed=0;d.joy=3;
+ if(resting(i)){
+  d.root.position.copyFrom(from);d.root.rotation.y=0;sitDog(d,true)
+ }
+ const key=bondKey(i),old=rank(i),gain=Math.min(5,100-farm[key]);
+ farm[key]+=gain;
+ petScene=null;openMenu('play');
+ say(d.name+'  ·  '+(old<rank(i)?'Level up!  ':'')+'Friendship '+rank(i)+'/5'+(gain?'  (+'+gain+')':''),i?'Evee lifts a white paw and leans against you.':'Pompy leans into the scratch behind one floppy ear. That tail has a mind of its own!')
+}
