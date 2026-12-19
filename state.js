@@ -8,7 +8,8 @@ const collisions=[
  [.68,-.34,.645],[1.207,.905,.52],[2.662,-1.16,1.18],[-4.86,-1.52,1.32],[5.15,-2.11,1.37],
  [-5.29,6.1,1.38],[5.04,6.85,1.49]
 ];
-function free(x,z){
+function free(x,z,inside=indoors){
+ if(inside)return roomFree(x,z);
  if(Math.abs(x)>5.34||z>7.15||z< -4.42)return false;
  if(z< -2.65&&(x< -2.75||x>.33))return false;
  if(z< -3.9&&x> -1.26)return false;
@@ -20,7 +21,7 @@ let blocked='',notice='',lastRaw,loaded;
 function valid(s){
  return s?.version===2&&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<1e14
   &&Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)
-  &&free(...s.position)&&Number.isFinite(s.yaw)&&Math.abs(s.yaw)<1e6&&s.pitch>=.055&&s.pitch<=1.12&&Number.isFinite(s.pitch)
+  &&(s.indoors===undefined||typeof s.indoors==="boolean")&&(s.energy===undefined||Number.isFinite(s.energy)&&s.energy>=0&&s.energy<=100)&&free(s.position[0],s.position[1],!!s.indoors)&&Number.isFinite(s.yaw)&&Math.abs(s.yaw)<1e6&&s.pitch>=.055&&s.pitch<=1.12&&Number.isFinite(s.pitch)
   &&(s.objective===undefined||arrival.some(a=>a[0]===s.objective))&&Number.isSafeInteger(s.visited)&&s.visited>=0&&s.visited<=31
 }
 function restore(){
@@ -55,10 +56,10 @@ function preferences(){
  try{localStorage.setItem(keyName+'.options',JSON.stringify(prefs))}catch{blocked='Storage unavailable'}
 }
 function snapshot(){
- return {chapter:1,objective:arrival[step][0],version:2,elapsed:clock.elapsed,position:[player.position.x,player.position.z,player.rotation.y],yaw:goal[3],pitch:goal[4],visited}
+ return {indoors,energy,fireBright,chapter:1,objective:arrival[step][0],version:2,elapsed:clock.elapsed,position:[player.position.x,player.position.z,player.rotation.y],yaw:goal[3],pitch:goal[4],visited}
 }
 function save(){
- if(!playing||!window.done)return;
+ if(!playing||!window.done||screen==='passage'&&!completedPassage)return;
  try{
   if(!blocked&&localStorage.getItem(keyName)!==lastRaw)blocked='Another tab saved. Reload to continue.';
   if(!blocked){

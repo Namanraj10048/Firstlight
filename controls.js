@@ -23,7 +23,7 @@ window.onblur=release;
 function zoom(value){goal[5]=prefs.distance=clamp(value,...limits.distance)}
 function span(){const [a,b]=ptr.values();return b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}
 canvas.onpointerdown=e=>{
- if(screen!=='play'||!by('bubble').hidden)return;
+ if(indoors||screen!=='play'||!by('bubble').hidden)return;
  canvas.focus();canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY])
 };
 canvas.onpointermove=e=>{
@@ -40,7 +40,7 @@ function move(dt){
  const forward=input.forward(),right=input.right();
  if((!forward&&!right)||!by('bubble').hidden){walk(0);return}
  const run=input.run(),speed=run?worldRules.run:worldRules.walk;
- const a=goal[3]+Math.atan2(right,-forward),p=player.position,dx=Math.sin(a)*dt*speed,dz=Math.cos(a)*dt*speed;
+ const a=(indoors?0:goal[3])+Math.atan2(right,-forward),p=player.position,dx=Math.sin(a)*dt*speed,dz=Math.cos(a)*dt*speed;
  let prev=p.clone();
  if(free(p.x+dx,p.z))p.x+=dx;
  if(free(p.x,p.z+dz))p.z+=dz;
@@ -56,6 +56,7 @@ function titleCamera(){
  return ratio<1?[0,2,0,-.08,.12,Math.min(13,6.15/ratio)]:[-2.14,1.58,0,.025,.15,Math.max(7.52,11.9/ratio)]
 }
 function poseCamera(){
+ if(indoors)return roomView();
  let [x,y,z,a,b,r]=look;
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);

@@ -20,16 +20,18 @@ function nearest(){
  return selected
 }
 function prompt(){
- const next=nearest();
- if(next!==near&&next>=0)by('prompt').innerHTML='<kbd>E</kbd>'+points[next][4];
+ const next=indoors?roomNear():nearest();
+ if(!indoors)points[3][4]=step>=2?'Enter cottage':'Read the note';
+ if(next>=0&&(next!==near||by('prompt').dataset.label!==(indoors?furnishings:points)[next][4])){const el=by('prompt');el.dataset.label=(indoors?furnishings:points)[next][4];el.innerHTML='<kbd>E</kbd>'+el.dataset.label}
  near=next;
  by('prompt').hidden=near===-1||!by('bubble').hidden;
- by('hint').hidden=!by('prompt').hidden||!by('bubble').hidden||performance.now()-startedAt>13000
+ by('hint').hidden=!by('prompt').hidden||!by('bubble').hidden||(!indoors&&performance.now()-startedAt>13000)
 }
 function closeTalk(){by('bubble').hidden=true;pad.clear();if(playing)canvas.focus()}
 function talk(){
  if(!by('bubble').hidden){closeTalk();return}
- const i=nearest();if(i<0)return;
+ if(screen!=='play')return;if(indoors)return roomTalk();
+ const i=nearest();if(i<0)return;if(i===3&&step>=2)return crossDoor(true);
  const [name,x,z,,,first,again]=points[i];
  by('speaker').textContent=name;by('line').textContent=progressStory(i)||(again&&(visited&(1<<i))?again:first);
  if(i===4){player.rotation.y=Math.sign(player.position.x)*1.57;inspectCrop()}else player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);
@@ -45,11 +47,12 @@ by('prompt').onclick=talk;by('dismiss').onclick=closeTalk;
 by('start').onclick=()=>{
  sound.init();sound.step(.4);playing=true;if(!loaded)player.position.set(-.28,0,4.12);
  if(loaded){
+  energy=loaded.energy??100;fireBright=loaded.fireBright??true;setRoom(!!loaded.indoors);
   const [x,z,a]=loaded.position;player.position.set(x,0,z);player.rotation.y=a;visited=loaded.visited;step=Math.max(0,arrival.findIndex(a=>a[0]===loaded.objective))
  }
  goal=[player.position.x,1.04,player.position.z,loaded?.yaw??0,loaded?.pitch||.155,prefs.distance];
  if(loaded)look=goal.slice();
- startedAt=savedAt=performance.now();openMenu('play');task();prompt();sound.mix();
+ near=-1;startedAt=savedAt=performance.now();openMenu('play');task();prompt();sound.mix();
  if(blocked)by('save').textContent=blocked;
  save()
 };
@@ -64,17 +67,17 @@ function tick(){
   if(now-savedAt>worldRules.savePeriod)save();
   if(!blocked&&now-savedAt>1550&&by('save').textContent)by('save').textContent=''
  }
- scene.animationsEnabled=!playing||screen==='play'&&!suspended;
+ scene.animationsEnabled=!playing||(screen==='play'||screen==='passage')&&!suspended;
  const ease=1-Math.exp(-dt*9);
  for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
- poseCamera();trees(false);
+ poseCamera();if(!indoors)trees(false);
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  engine._drawCalls.fetchNewFrame();scene.render();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M1.2 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

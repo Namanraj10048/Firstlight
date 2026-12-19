@@ -1,6 +1,7 @@
 let previousMinute='',previousLight='',suspended=false;
 function syncClock(now=performance.now()){
- clock.sample(now,playing&&screen==='play'&&!document.hidden&&!suspended)
+ const before=clock.elapsed;clock.sample(now,playing&&screen==='play'&&!document.hidden&&!suspended);
+ energy=Math.max(0,energy-(clock.elapsed-before)*100/calendarConfig.dayMs)
 }
 function calendarText(d=clock.read()){
  return d.season+' · Day '+d.day+' · Year '+d.year
@@ -25,6 +26,7 @@ function refreshDay(){
  previousLight=light;
  by('phase').setAttribute('href',day<.38?'#moon':'#sun');
  const tint=new V(.42+.58*day+.065*gold,.51+.49*day-.097*gold,.74+.26*day-.155*gold);
+ if(indoors)tint.set(.99,.93,.84);
  for(const mat of [...mats,terrain,skyLight]){
   mat.setVector3('tint',tint);mat.setFloat('light',prefs.light/100)
  }

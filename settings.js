@@ -49,20 +49,20 @@ let screen='welcome',playing=false;
 function openMenu(name){
  screen=name;pad.clear();ptr.clear();
  syncClock();refreshDay();
- for(const id of ['journal','pause','options','welcome'])by(id).hidden=name!==id;
- by('layer').hidden=!['journal','pause','options'].includes(name);
+ for(const id of ['rest','journal','pause','options','welcome'])by(id).hidden=name!==id;
+ by('layer').hidden=!['rest','journal','pause','options'].includes(name);
  by('hud').hidden=!playing||!by('layer').hidden;
  if(name==='options')configure('view');
  if(name==='play')canvas.focus();
  if(name==='pause')by('saveText').textContent=blocked||'';
  if(name==='welcome'){
   by('startText').textContent=loaded?'Continue':'Begin';
-  by('resumeLine').textContent=blocked||notice||(loaded?'Marigold Farm  ·  '+calendarText():'');
+  by('resumeLine').textContent=blocked||notice||(loaded?(loaded.indoors?'Cottage  ·  ':'Marigold Farm  ·  ')+calendarText():'');
  }
  lastTime=performance.now()
 }
 function back(){
- if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
+ if(screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
  else if(screen==='pause')openMenu('play');
  else if(screen==='play'){
   if(!by('bubble').hidden)closeTalk();
@@ -77,5 +77,5 @@ by('saveNow').onclick=save;
 by('home').onclick=()=>{
  save();
  if(blocked){by('saveText').textContent=blocked+' · Keep playing to retain this session';return}
- playing=false;walk(0);setPose(player,planting.Newcomer[0]);player.rotation.y=-.13;closeTalk();goal=titleCamera();openMenu('welcome')
+ playing=false;setRoom(false);walk(0);setPose(player,planting.Newcomer[0]);player.rotation.y=-.13;closeTalk();goal=titleCamera();openMenu('welcome')
 };

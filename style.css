@@ -1,5 +1,6 @@
 *{box-sizing:border-box}
 :root{--ink:#34442e;--cream:#fff8de;--teal:#176d58;--honey:#ffcc58;--shade:#48311b45}
+#rest{width:min(370px,94vw);text-align:center}#rest button{width:100%;margin:10px 0}#rest label{display:block;padding-top:10px}#rest input{padding:6px;border:1px solid #d8b983;background:#fff9df;border-radius:8px;color:#354831}#rest button:disabled{opacity:.5}
 body,html,canvas{margin:0;width:100%;height:100%;overflow:hidden}
 body{font:600 16px/1.4 "Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#275745;user-select:none}
 canvas{display:block;touch-action:none;outline:none}
