@@ -10,6 +10,7 @@ const points=[
  ['Martha',10,2.84,2.56,'Meet Martha'],
  ['Turnip bed',-2.91,6,2.04,'Inspect the soil']
 ];
+points.push(...villagePoints);
 function distanceTo(i){
  const p=player.position,[,x,z]=points[i];
  return i===4?Math.hypot(Math.max(0,1.95-Math.abs(p.x),Math.abs(p.x)-4.22),Math.max(0,Math.abs(p.z-z)-1.46)):Math.hypot(x-p.x,z-p.z)
@@ -17,6 +18,8 @@ function distanceTo(i){
 function nearest(){
  let selected=-1,best=1;
  points.forEach((row,i)=>{
+  if(i===10&&farm.stage<7)return;
+  if(i>=8&&i!==10&&(!farm.gift||farm.stage===12||errands[farm.stage][3]!==i))return;
   const distance=distanceTo(i)/row[3];
   if(i===7&&player.position.z<4.6)return;
   if(distance<best){best=distance;selected=i}
@@ -26,9 +29,10 @@ function nearest(){
 function prompt(){
  const next=indoors?roomNear():nearest();
  if(!indoors){
+  points[8][4]=farm.stage===8?'Build drying rack':'Hang thyme';
   points[3][4]=farm.letter?'Enter cottage':'Read the note';
   points[4][4]=farm.berries||player.position.x>0?'Inspect the beds':'Pick berries';
-  points[6][4]=farm.lesson?'Trade with Martha':'Meet Martha';
+  points[6][4]=farm.stage===1?'Discuss the price':farm.lesson?'Trade with Martha':'Meet Martha';
   points[7][4]=!farm.lesson?'Inspect the soil':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
  }
  if(next>=0&&(next!==near||by('prompt').dataset.label!==(indoors?furnishings:points)[next][4])){const el=by('prompt');el.dataset.label=(indoors?furnishings:points)[next][4];el.innerHTML='<kbd>E</kbd>'+el.dataset.label}
@@ -62,7 +66,7 @@ by('start').onclick=()=>{
  }
  goal=[player.position.x,1.04,player.position.z,loaded?.yaw??0,loaded?.pitch||.155,prefs.distance];
  if(loaded)look=goal.slice();
- showCrop();near=-1;startedAt=savedAt=performance.now();openMenu('play');if(!loaded||loaded.version===2)announce();task();prompt();sound.mix();
+ refreshVillage();showCrop();near=-1;startedAt=savedAt=performance.now();openMenu('play');if(!loaded||loaded.version===2)announce();task();prompt();sound.mix();
  if(blocked)by('save').textContent=blocked;
  save()
 };
@@ -80,14 +84,14 @@ function tick(){
  scene.animationsEnabled=!playing||(screen==='play'||screen==='passage')&&!suspended;
  const ease=1-Math.exp(-dt*9);
  for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
- animateSpeakers(dt);poseCamera();if(!indoors)trees(false);wayfinding();
+ animateSpeakers(dt);stageMeeting();if(screen==='tour')flyover();else poseCamera();if(!indoors)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  engine._drawCalls.fetchNewFrame();scene.render();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M2 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M3 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -98,7 +102,7 @@ function tick(){
  player=lib.Newcomer.root;player.rotation.y=-.13;
  await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
  await batch(['Martha','Elias'],attach);
- summer();marketScene();prepareSpeakers();showCrop();quality();tick();await scene.whenReadyAsync();tick();by('boot').hidden=true;
+ summer();marketScene();buildVillage();prepareSpeakers();showCrop();quality();tick();await scene.whenReadyAsync();tick();by('boot').hidden=true;
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)
 })().catch(niceError)

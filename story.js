@@ -1,7 +1,7 @@
 // Story gates derive from saved facts, so arrival order is flexible.
 const GROW=calendarConfig.dayMs*2/24;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0});
+ lesson:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:''});
 let farm=newFarm(),step=0;
 let chapterTimer;
 function announce(){
@@ -10,7 +10,7 @@ function announce(){
  card.textContent='Chapter '+chapter()+'   ·   '+chapters[chapter()];
  card.hidden=false;chapterTimer=setTimeout(()=>card.hidden=true,3600)
 }
-const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar'];
+const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them'];
 const arrival=[
  ['pip','Meet Pip','Find the straw hat beside the cow. Pip keeps the village noticeboard.',0],
  ['letter','Read the cottage letter','Follow the stones through the fence to the blue door.',3],
@@ -23,16 +23,16 @@ const arrival=[
  ['harvest','Harvest the turnips','Use the wooden bed to tend the row, or rest in the cottage. Pick when ready.',7],
  ['sale','Sell at the market','Meet Martha under the striped awning east of the corn. Choose how many turnips to sell.',6],
  ['request','Help with the soup','See Elias near the berries. Offer a root for the pot or pay for a loaf.',5],
- ['village','A new notice','Pip has news at the farm. Keep growing and trading while the village prepares.',0]
+ ...errands
 ];
 function goalIndex(){
  for(let i=0;i<=6;i++)if(!farm[arrival[i][0]])return i;
  if(!farm.harvests)return farm.readyAt?8:7;
  if(!farm.sales)return 9;
  if(!farm.gift&&!farm.turnips&&farm.coins<2&&(farm.seeds||farm.readyAt))return farm.readyAt?8:7;
- return farm.gift?11:10
+ return farm.gift?11+farm.stage:10
 }
-function chapter(){return farm.gift?3:farm.welcome?2:1}
+function chapter(){return farm.stage>=12?5:farm.stage>=7?4:farm.gift?3:farm.welcome?2:1}
 function validFarm(f,elapsed){
  if(!f||typeof f!=='object')return false;
  for(let [k,v] of Object.entries(newFarm())){
@@ -41,7 +41,7 @@ function validFarm(f,elapsed){
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
- (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)
+ (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)
 }
 function resumeFarm(s){
  if(s?.farm)farm={...s.farm};
@@ -62,7 +62,7 @@ function task(){
  by('journal').querySelector('h2').textContent=chapters[c];
  const past=c===1?['Pip welcomed me.','Elias left the key under the pot.','I met my neighbour Elias.','I picked a basket of berries.','I met Martha at the market.'].filter((_,i)=>farm[arrival[i][0]]):
  ['We lit the lanterns for the Firstlight Gathering.',farm.lesson?'Elias shared his turnip seeds.':'',farm.harvests?'My first crop went into storage.':'',farm.sales?'Martha bought my first harvest.':'',farm.gift==='root'?'I gave Elias a turnip for the village soup.':farm.gift==='bread'?'I paid for bread to go with the village soup.':''].filter(Boolean);
- by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+past.map(t=>'<p>✓ '+t+'</p>').join('');
+ past.unshift(...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+past.map(t=>'<p>✓ '+t+'</p>').join('');
  by('closeBook').textContent=indoors?'Back to the cottage':'Back to the farm'
 }
 function journal(){
@@ -80,6 +80,10 @@ function meet(i){
  if(i===4||i===7){player.rotation.y=Math.atan2((i===7?-2.91:Math.sign(player.position.x)*2.9)-player.position.x,(i===7?6:2.4)-player.position.z);inspectCrop()}
  else player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);
  sound.step(.48);
+ if(i===5&&farm.lesson&&!farm.seeds&&!farm.readyAt&&!farm.turnips&&farm.coins<(farm.deal==='share'?1:2)){
+  farm.seeds=1;return say(name,'Take a spare packet from my coat pocket. A garden should never have to wait for payday.')
+ }
+ if(farm.gift&&villageTalk(i))return;
  if(i===0){
   if(!farm.pip){farm.pip=true;return say(name,'I’m Pip. I keep the noticeboard, and Clover keeps eating the notices! Your cottage has the blue door. Elias left you a letter there.')}
   if(step===5)return lanternChoice();
@@ -97,7 +101,7 @@ function meet(i){
   if(farm.welcome&&!farm.lesson){farm.lesson=true;farm.seeds=3;return say(name,'Here, three packets of early turnips. Sow one in the little bed beyond the berries. Give them two hours. You can tend the row to pass the time.')}
   if(farm.sales&&!farm.gift&&(farm.turnips||farm.coins>=2))return contribution();
   if(farm.sales&&!farm.gift&&(farm.readyAt||farm.seeds))return say(name,'A root from the next row will do nicely. Come back after the harvest.');
-  if(farm.lesson&&!farm.seeds&&!farm.readyAt&&!farm.turnips&&farm.coins<2){farm.seeds=1;return say(name,'Take a spare packet from my coat pocket. A garden should never have to wait for payday.')}
+  
   return say(name,farm.gift?'Come by when the soup’s on. We’ve saved you a seat.':arrival[step][2])
  }
  if(i===6){
@@ -132,7 +136,7 @@ function lanternChoice(){
 function field(){
  if(!farm.lesson)return say('Turnip bed',farm.welcome?'Elias has a few seeds to share.':'Fresh soil, ready for a first crop. Elias will show you how to sow after the lantern lighting.');
  if(!farm.readyAt){
-  if(!farm.seeds)return say('Turnip bed','Buy a packet at Martha’s stall for 2 coins. If you have nothing left, ask Elias for a spare.');
+  if(!farm.seeds)return say('Turnip bed','s’s stall for 2 coins. If you have nothing left, ask Elias for a spare.');
   farm.seeds--;farm.readyAt=clock.elapsed+GROW;showCrop();
   return say('Sown  ·  Early turnips','You pat the soil into eight small mounds. The row will be ready in two game hours. Interact again to tend it, or rest in the cottage.')
  }
@@ -142,32 +146,35 @@ function field(){
    ['Tend until ripe',()=>{clock.advance(Math.max(0,farm.readyAt-clock.elapsed));refreshDay();showCrop();say('Ready to harvest','White shoulders peek out of the earth. Lift the turnips while the soil is loose.')},'tend']])
  }
  if(farm.turnips>16)return say('Storage full','The row is safe here. Sell '+(farm.turnips-16)+' more turnips to make room for eight.');
- farm.turnips+=8;farm.harvests++;farm.readyAt=0;showCrop();
- say('Harvest  ·  +8 turnips','You brush the soil from eight roots and stack them in farm storage. Martha buys fresh turnips at the striped stall.')
+ const dried=farm.stage>=9&&farm.seeds<24;
+ farm.turnips+=8;if(dried)farm.seeds++;farm.harvests++;farm.readyAt=0;showCrop();
+ say('Harvest  ·  +8 turnips'+(dried?'  ·  +1 seed packet':''),'You brush the soil from eight roots and stack them in farm storage. Martha buys fresh turnips at the striped stall.')
 }
 function bag(){
  if(screen==='counter'){openMenu('play');return}
  if(screen!=='play')return;closeTalk();
  panel('MARIGOLD FARM   /   INVENTORY','Farm storage',
+ (farm.stage===11?'Willow rods  ·  1 bundle\n':farm.stage===5?'Cotton spool\n':farm.stage===3?'Fresh thyme\n':farm.stage===8?'Rack kit and gate key\n':'')+
  'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+'%\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty'),[])
 }
 by('bag').onclick=bag;
 function trade(){
- const sellMax=farm.turnips,buyMax=Math.min(24-farm.seeds,Math.floor(farm.coins/2));
+ const price=farm.deal==='premium'?5:4,cost=farm.deal==='share'?1:2;
+ const sellMax=farm.turnips,buyMax=Math.min(24-farm.seeds,Math.floor(farm.coins/cost));
  let qty=1;
  function exchange(sell){
   const count=sell?Math.min(qty,sellMax):Math.min(qty,buyMax);
   if(!count)return;
   if(sell){
-   farm.turnips-=count;farm.coins+=count*4;farm.sales++;farm.trust++;
-   say('Martha  ·  +'+count*4+' coins',farm.sales===1?'“Four coins a root, as promised.” Martha counts them into your palm. “Elias is making a pot of soup for the helpers. Could you spare a turnip or help buy a loaf?”':'“That’s the lot weighed out. You’re getting the hang of this.”')
+   farm.turnips-=count;farm.coins+=count*price;farm.sales++;farm.trust++;
+   say('Martha  ·  +'+count*price+' coins',farm.sales===1?'“Four coins a root, as promised.” Martha counts them into your palm. “Elias is making a pot of soup for the helpers. Could you spare a turnip or help buy a loaf?”':'“That’s the lot weighed out. You’re getting the hang of this.”')
   }else{
-   farm.coins-=count*2;farm.seeds+=count;
+   farm.coins-=count*cost;farm.seeds+=count;
    say('Martha  ·  Seeds purchased',count+' packet'+(count===1?'':'s')+' tucked into your bag. One packet fills the little wooden bed.')
   }
  }
  panel('EAST MARKET   /   '+farm.coins+' COINS','Martha’s stall',
- 'Turnips in demand  ·  4 coins each\nSeed packets  ·  2 coins each\nStored  '+farm.turnips+' roots   /   '+farm.seeds+' packets',[
+ 'Turnips in demand  ·  '+price+' coins each\nSeed packets  ·  '+cost+' coins each\nStored  '+farm.turnips+' roots   /   '+farm.seeds+' packets',[
   ['Sell',sellMax?()=>exchange(true):null,'sell'],['Buy',buyMax?()=>exchange(false):null,'buy']]);
  const row=document.createElement('div');row.className='row';row.innerHTML='<button aria-label="Less">−</button><strong></strong><button aria-label="More">+</button>';
  by('sell').before(row);
@@ -176,8 +183,8 @@ function trade(){
   row.querySelector('strong').textContent='Quantity   '+qty;
   less.disabled=qty<=1;more.disabled=qty>=Math.max(sellMax,buyMax);
   by('sell').disabled=qty>sellMax;by('buy').disabled=qty>buyMax;
-  by('sell').textContent='Sell '+qty+' turnip'+(qty===1?'':'s')+'   ·   +'+qty*4+' coins';
-  by('buy').textContent='Buy '+qty+' packet'+(qty===1?'':'s')+'   ·   −'+qty*2+' coins'
+  by('sell').textContent='Sell '+qty+' turnip'+(qty===1?'':'s')+'   ·   +'+qty*price+' coins';
+  by('buy').textContent='Buy '+qty+' packet'+(qty===1?'':'s')+'   ·   −'+qty*cost+' coins'
  }
  less.onclick=()=>{qty--;update()};more.onclick=()=>{qty++;update()};update()
 }
@@ -194,7 +201,7 @@ function contribution(){
 // Project the current objective to the HUD, including an edge marker for offscreen destinations.
 function wayfinding(){
  const marker=by('guide');
- marker.hidden=screen!=='play'||!by('bubble').hidden;
+ marker.hidden=farm.stage===12||screen!=='play'||!by('bubble').hidden;
  if(marker.hidden)return;
  const id=arrival[step][3],target=indoors?[0,2.8]:id===4?[-2.35,2.4]:points[id].slice(1,3);
  let dx=target[0]-player.position.x,dz=target[1]-player.position.z;

@@ -84,7 +84,7 @@ function prepareSpeakers(){
 function animateSpeakers(dt){
  if(suspended||!['play','counter','welcome','passage'].includes(screen))return;
  const chatting=screen==='play'&&!by('bubble').hidden;
- const dealing=screen==='counter'&&by('counter').querySelector('#sell,#lightLanterns,#rootGift');
+ const dealing=screen==='counter'&&by('counter').querySelector('#sell,#lightLanterns,#rootGift,#share,#pledge');
  if(!chatting&&!dealing)speakerId=-1;
  for(const [id,s] of speakers){
   const active=id===speakerId&&playing&&!indoors;
@@ -115,6 +115,11 @@ function animateSpeakers(dt){
 
 // Compose a separate shot without changing the exploration orbit or saved zoom.
 function speakerShot(){
+ if(meetingActive){
+  const narrow=innerWidth<=880;
+  camera.position.set(0,1.89,narrow?9.05:7.95);
+  return new V(narrow?0:1.04,narrow?.33:1.07,4)
+ }
  const s=speakers.get(speakerId);
  if(!s||indoors||!playing||!(screen==='counter'||screen==='play'&&!by('bubble').hidden))return false;
  const {x,z}=s.root.position,market=speakerId===6;
