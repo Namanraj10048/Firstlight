@@ -245,3 +245,23 @@ output{width:50px;text-align:right}
 #counter:has(#bothStay) button{font-size:14px;min-height:36px;padding:7px}
 @media(max-height:620px){#counter:has(#bothStay){gap:7px;padding:14px}#counter:has(#bothStay) h2{font-size:23px}#counter:has(#bothStay) p{font-size:13px;line-height:1.25}}
 
+
+#farmBook{position:absolute;left:clamp(14px,2.6vw,32px);top:calc(clamp(14px,2.6vw,32px) + 60px);display:grid;gap:4px;min-height:36px;padding:7px 14px;background:#163c32ed;color:#fff6da;border-radius:16px;font-size:13px;box-shadow:0 3px 7px #132f2436}
+#strength{appearance:none;width:133px;height:7px;border:none;background:#486252;border-radius:8px;overflow:hidden}
+#strength::-webkit-progress-bar{background:#486252}
+#strength::-webkit-progress-value{background:#ffcf62;border-radius:8px}
+#strength::-moz-progress-bar{background:#ffcf62}
+#counter:has(:is(#pantry,#eatrolls,#buyRoll,#upaxe,#makepies,#giveFeed)){width:min(505px,94vw);gap:12px}
+#counter:has(:is(#pantry,#eatrolls,#buyRoll,#upaxe,#makepies,#giveFeed)) button{font-size:15px;min-height:40px;padding:8px 10px}
+#hud:has(#bag:not([hidden])) #dogs{bottom:calc(5% + 58px)}
+@media(max-width:950px){#hud #dogs{bottom:5%}#farmBook{top:72px}}
+@media(max-width:660px){#farmBook{font-size:11px;top:63px;padding:5px 7px}#strength{width:92px}#task{max-width:59vw}#hud #dogs{bottom:22%}}
+@media(max-height:550px){#counter:has(:is(#eatrolls,#buyRoll)){grid-template-columns:1fr 1fr;padding:16px}#counter:has(:is(#eatrolls,#buyRoll)) :is(small,p,h2,button:last-child){grid-column:1/-1}}
+
+
+@media(max-height:550px){
+ #counter:has(:is(#pantry,#upaxe,#giveFeed,#makepies)){padding:15px;gap:8px;width:min(540px,94vw)}
+ #counter:has(:is(#pantry,#upaxe,#giveFeed,#makepies)) h2{font-size:25px}
+ #counter:has(:is(#pantry,#upaxe,#giveFeed,#makepies)) p{font-size:14px;line-height:1.25}
+ #counter:has(:is(#pantry,#upaxe,#giveFeed,#makepies)) button{min-height:31px;padding:5px}
+}

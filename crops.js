@@ -26,19 +26,19 @@ function deepField(){
  const title='KITCHEN GARDEN   /   DEEP BED';
  const tell=(name,line)=>{refreshRoots();say(name,line)};
  if(!farm.gift)return say('Deep bed','Help Elias with the soup to borrow his wooden shovel and get two starter packets.');
- if(!farm.dug)return panel(title,'Break the ground','Dig once with Elias’s wooden shovel. He left a packet each of carrot and potato seeds for you.',[
-  ['Dig with wooden shovel',()=>{farm.dug=true;farm.carrotSeed++;farm.potatoSeed++;tell('Deep bed prepared','You loosen the soil below the timber rim. Plant carrots or potatoes here while your turnips grow next door.')},'digBed']]);
+ if(!farm.dug)return panel(title,'Break the ground','Dig once with your shovel. He left a packet each of carrot and potato seeds for you.',[
+  ['Dig with '+toolName('shovel'),()=>{useTool('shovel');farm.dug=true;farm.carrotSeed++;farm.potatoSeed++;tell('Deep bed prepared','You loosen the soil below the timber rim. Plant carrots or potatoes here while your turnips grow next door.')},'digBed']]);
  const k=farm.rootKind,r=roots[k];
  if(!r)return panel(title,'Choose a crop','One packet fills the bed. Martha sells more seeds at the east market.',Object.entries(roots).map(([id,c])=>{
   const seed=id+'Seed';
-  return [c.name+' · '+c.minutes+' min · '+farm[seed]+(farm[seed]===1?' packet':' packets'),farm[seed]?()=>{
-   farm[seed]--;farm.rootKind=id;farm.rootDue=clock.elapsed+c.minutes*GAME_MINUTE;farm.rootWater=false;
-   tell(c.name+' planted','Expect '+c.count+' in '+c.minutes+' game minutes. Water once to save a quarter of the growing time.')
+  return [c.name+' · '+Math.round(c.minutes*(1-.1*farm.shovel))+' min · '+farm[seed]+(farm[seed]===1?' packet':' packets'),farm[seed]?()=>{
+   farm[seed]--;farm.rootKind=id;farm.rootDue=clock.elapsed+c.minutes*(1-.1*farm.shovel)*GAME_MINUTE;farm.rootWater=false;
+   tell(c.name+' planted','Expect '+c.count+' in '+Math.round(c.minutes*(1-.1*farm.shovel))+' game minutes. Water once to save a quarter of the growing time.')
   }:null,'sow'+id]
  }));
  const left=Math.ceil((farm.rootDue-clock.elapsed)/GAME_MINUTE);
  if(left>0){
-  const amount=Math.min(left,r.minutes/4);
+  const amount=Math.min(left,Math.round(r.minutes*(1-.1*farm.shovel)/4));
   return panel(title,r.name,left+' game minutes left. Harvest yields '+r.count+'.',[
    [farm.rootWater?'Already watered':'Water · Save '+amount+' min',farm.rootWater?null:()=>{
     farm.rootWater=true;farm.rootDue=Math.max(clock.elapsed,farm.rootDue-amount*GAME_MINUTE);

@@ -19,6 +19,7 @@ const prologue=[
  ['Your neighbour','Elias','He can coax a seed out of almost anything. Ask him about the empty bed.',[5,1.37,.68,2.7]],
  ['Keeper of the notices','Pip','If something happens in the village, Pip will hear it first.',[0,1.06,-.55,2.41]],
  ['The pasture','Buttercup','She knows the rustle of a corn husk from across the yard.',[1,1.13,-.61,3.84]],
+ ['The wool shed','Woolly','A soft fleece for a cold morning. Look for your sheep beside Buttercup.',[26,.76,-.92,2.36]],
  ['The garden patrol','Clover','The only hen in the valley with a taste for paper notices.',[2,.43,-.8,1.75]],
  ['The way east','Market Lane','Follow the lamps. They lead from your garden to the square.','lane'],
  ['The village square','East Market','Farmers bring the first pick of each harvest here.','market'],
@@ -72,7 +73,7 @@ function setReel(i){
  sceneText(kicker,title,body);by('reelNo').textContent=String(i+1).padStart(2,'0')+' / '+prologue.length;
  if(Array.isArray(shot)){
   const [id,,a]=shot;
-  const root=id===-1?player:id>=24?companions[id-24].root:speakers.get(id)?.root||lib[points[id][0]].root;
+  const root=id===26?scene.getMeshByName('Woolly'):id===-1?player:id>=24?companions[id-24].root:speakers.get(id)?.root||lib[points[id][0]].root;
   portrait={root,yaw:root.rotation.y};
   root.rotation.y=a
  }

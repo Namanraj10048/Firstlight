@@ -25,6 +25,7 @@ window.onkeydown=e=>{
  pad.add(e.code);
  if(e.code==='KeyE')talk();
  if(e.code==='KeyB')petDogs();
+ if(e.code==='KeyF')farmBook();
  if(e.code==='Home'&&by('bubble').hidden){goal[3]=0;goal[4]=.235;goal[5]=prefs.distance}
  if(e.code==='KeyP')by('inspect').hidden=!by('inspect').hidden;
  if(e.code==='KeyM')by('mute').click()
@@ -53,7 +54,7 @@ let stepDistance=0;
 function move(dt){
  const forward=input.forward(),right=input.right();
  if((!forward&&!right)||!by('bubble').hidden){walk(0);return}
- const run=input.run(),speed=run?worldRules.run:worldRules.walk;
+ const run=input.run()&&energy>0,speed=run?worldRules.run:worldRules.walk;
  const a=(indoors?0:goal[3])+Math.atan2(right,-forward),p=player.position,dx=Math.sin(a)*dt*speed,dz=Math.cos(a)*dt*speed;
  let prev=p.clone();
  const slices=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075));
@@ -64,6 +65,7 @@ function move(dt){
  const dy=a-player.rotation.y;
  player.rotation.y+=Math.atan2(Math.sin(dy),Math.cos(dy))*(1-Math.exp(-dt*18));
  const distance=V.Distance(prev,p);
+ if(run)energy=Math.max(0,energy-distance*.16);
  walk(distance>.00001?run?2:1:0);
  stepDistance+=distance;
  if(stepDistance>(run?.94:.72)){sound.step(run?.9:.65);stepDistance=0}
