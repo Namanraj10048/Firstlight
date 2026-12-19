@@ -32,7 +32,14 @@ function refreshDay(){
  }
  skyLight.setFloat('gold',gold)
 }
+let pausedAt=0;
 function background(hidden){
+ if(hidden!==suspended){
+  const now=performance.now();
+  if(hidden)pausedAt=now;
+  else if(screen==='tour')tourLast=now;
+  else if(['raising','supper','homecoming'].includes(screen))sceneStart+=now-Math.max(pausedAt,sceneStart)
+ }
  suspended=hidden;release();syncClock();
  if(hidden){
   save();sound.ctx?.suspend().catch(()=>{})

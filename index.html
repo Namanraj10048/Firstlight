@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#244f43">
 <title>Firstlight · The Growing World</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,10 +40,11 @@
 <path d="M5 90q69-25 157-5t163-5M208 89q44-24 95-21"/>
 </g><path fill="currentColor" d="M61 76Q32 68 30 47q28 4 31 29M68 77Q54 52 65 30q17 20 3 47M260 74q-8-29 4-40 12 22-4 40M267 68q5-31 34-34-8 28-34 34"/></svg>
 <h1>Firstlight</h1><div class="subtitle">The Growing World</div>
+<div id="checkpoint" hidden><small id="chapterName"></small><strong id="nextStep"></strong><span id="savePlace"></span></div>
 <div class="actions"><button class="primary" id="start"><svg><use href="#leaf"/></svg><span id="startText">Begin</span></button>
 <button class="round" aria-label="Settings" title="Settings" data-open="options"><svg><use href="#gear"/></svg></button></div>
 <button id="restart" hidden>Start Again</button>
-<div id="resumeLine"></div>
+<div id="resumeLine" role="status"></div>
 </div></section>
 <div id="hud" hidden><div id="chapterCard" hidden></div>
 <div class="left group"><button class="round" aria-label="Pause" title="Pause (Esc)" data-open="pause"><svg><use href="#stop"/></svg></button><button class="round" aria-label="Mute" id="mute" title="Mute (M)"><svg><use href="#audio"/></svg></button><span id="save" role="status"></span></div>
@@ -56,7 +57,7 @@
 </div>
 <div id="layer" hidden><section class="panel" id="counter" hidden></section><section class="panel" id="journal" hidden><small>CHAPTER 1 &nbsp; / &nbsp; FARM JOURNAL</small><h2>A New Beginning</h2><div id="entries"></div><button id="closeBook" class="primary">Back to the farm</button></section>
 <section id="pause" class="panel" hidden>
-<div class="kicker">Marigold Farm</div><h2>Paused</h2>
+<div class="kicker" id="pausePlace"></div><h2>Paused</h2><strong id="pauseGoal"></strong>
 <div id="calendar"></div>
 <button class="primary" id="resume">Resume</button>
 <button data-open="options">Settings</button>
@@ -90,9 +91,9 @@ addEventListener('error',e=>{if(!window.done)failure(e)},true)
 <div><h2 id="eventTitle"></h2><p id="eventLine"></p></div><button id="eventNext" class="primary"></button>
 </section>
 <div id="tour" hidden><strong>Willow Bend</strong><button id="skipTour">Skip overview · Esc</button></div>
-<script src="village.js?v=40"></script><script src="gathering.js?v=40"></script><script src="story.js?v=41"></script><script src="cottage.js?v=31"></script><script src="state.js?v=41"></script>
-<script src="daylight.js?v=20"></script>
-<script src="settings.js?v=41"></script>
+<script src="village.js?v=50"></script><script src="gathering.js?v=50"></script><script src="story.js?v=50"></script><script src="cottage.js?v=31"></script><script src="state.js?v=50"></script>
+<script src="daylight.js?v=50"></script>
+<script src="settings.js?v=50"></script>
 <script src="controls.js?v=41"></script>
-<script src="summer.js?v=31"></script><script src="villagers.js"></script><script src="market.js?v=31"></script><script src="conversation.js?v=40"></script><script src="layout.js?v=40"></script><script src="game.js?v=41"></script>
+<script src="summer.js?v=31"></script><script src="villagers.js"></script><script src="market.js?v=31"></script><script src="conversation.js?v=40"></script><script src="layout.js?v=40"></script><script src="game.js?v=50"></script>
 </body></html>

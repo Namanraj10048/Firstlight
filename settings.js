@@ -46,6 +46,17 @@ function configure(tab){
 document.onfullscreenchange=()=>{if(by('full'))by('full').checked=!!document.fullscreenElement};
 const pad=new Set(),ptr=new Map();
 let screen='welcome',playing=false;
+function showCheckpoint(){
+ const f=loaded?.farm;
+ const card=by('checkpoint');
+ card.hidden=!f;
+ if(!f)return;
+ const place=loaded.indoors?'Cottage':loaded.position[0]>26?'Willow Bend':loaded.position[0]>14?'Market':'Marigold Farm';
+ const entry=f.gift?currentErrand(f):arrival[goalIndex(f)];
+ by('chapterName').textContent=f.finished?'Free play':'Chapter '+chapter(f)+'   /   '+chapters[chapter(f)];
+ by('nextStep').textContent=f.finished?'The Gathering lantern is home':entry[1];
+ by('savePlace').textContent=place+'   ·   '+calendarText()
+}
 function openMenu(name){
  resetStride();screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();ptr.clear();
  syncClock();refreshDay();
@@ -54,11 +65,16 @@ function openMenu(name){
  by('hud').hidden=!playing||!by('layer').hidden;
  if(name==='options')configure('view');
  if(name==='play')canvas.focus();
- if(name==='pause')by('saveText').textContent=blocked||'';
+ if(name==='pause'){
+  by('saveText').textContent=blocked||'';
+  by('pausePlace').textContent=indoors?'Cottage':player.position.x>26?'Willow Bend':player.position.x>14?'Market':'Marigold Farm';
+  by('pauseGoal').textContent=farm.finished?'Free play':'Chapter '+chapter()+'  ·  '+(farm.gift?currentErrand():arrival[goalIndex()])[1]
+ }
  if(name==='welcome'){
   by('restart').hidden=!loaded||!!blocked;
-  by('startText').textContent=loaded?'Continue':'Begin';
-  by('resumeLine').textContent=blocked||notice||(loaded?(loaded.indoors?'Cottage  ·  ':'Marigold Farm  ·  ')+calendarText():'');
+  showCheckpoint();
+  by('startText').textContent=loaded?'Continue':blocked?'Play without saving':'Begin';
+  by('resumeLine').textContent=blocked||notice||(loaded&&!loaded.farm?(loaded.indoors?'Cottage  ·  ':'Marigold Farm  ·  ')+calendarText():'');
  }
  lastTime=performance.now()
 }

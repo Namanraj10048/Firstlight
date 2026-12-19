@@ -135,3 +135,24 @@ output{width:50px;text-align:right}
 .motes:after{content:'';animation-delay:-2s;left:6vw}
 @keyframes floatDawn{to{transform:translate(14px,-48px);opacity:.24}}
 @media(prefers-reduced-motion:reduce){.motes,.motes:after{animation:none}#boot{transition:none}}
+
+/* Display the objective from the selected save before entering the world. */
+#checkpoint{margin:0 auto 22px;width:min(360px,88vw);border-radius:19px;padding:15px 12px;background:#113b32e8;border:1px solid #f7d88887;display:grid;gap:4px;font:600 14px/1.4 system-ui;color:#ffefd0;box-shadow:0 7px 22px #16302345}
+#chapterName{color:#ffd575;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+#nextStep{font:700 23px/1.2 Georgia;color:#fff9df}
+#savePlace{font-size:13px;font-weight:500}
+#resumeLine:empty{display:none}
+#resumeLine:not(:empty){display:block;background:#183f33ed;color:#fff4cf;padding:8px 14px;border-radius:14px;max-width:min(90vw,380px);margin:12px auto 0;font-size:14px}
+#pauseGoal{color:#176d58}#pause #calendar{margin-top:-10px;font-size:14px}
+#welcome:has(#checkpoint:not([hidden])) .subtitle{margin-bottom:1.35em}
+@media(max-aspect-ratio:1/1){
+ #welcome .brand{position:static;filter:none;margin-top:5vh}
+ #checkpoint{position:absolute;top:calc(60vh - 115px);left:50%;transform:translateX(-50%)}
+ #resumeLine:not(:empty){position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:88vw}
+}
+@media(max-height:600px){
+ #welcome .brand{font-size:min(9vw,12vh)}
+ #checkpoint{padding:7px;gap:1px;margin-bottom:11px}#nextStep{font-size:18px}
+ #welcome .subtitle{font-size:12px;margin:8px 0 14px}
+ #pause{gap:10px;padding:16px}#pause #calendar{margin-top:0}
+}

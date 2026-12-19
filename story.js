@@ -26,16 +26,16 @@ const arrival=[
  ['request','Help with the soup','See Elias near the berries. Offer a root for the pot or pay for a loaf.',5],
  ...errands
 ];
-function goalIndex(){
- for(let i=0;i<=6;i++)if(!farm[arrival[i][0]])return i;
- if(!farm.harvests)return farm.readyAt?8:7;
- if(!farm.sales)return 9;
- if(!farm.gift&&!farm.turnips&&farm.coins<2&&(farm.seeds||farm.readyAt))return farm.readyAt?8:7;
- return farm.gift?11+farm.stage:10
+function goalIndex(f=farm){
+ for(let i=0;i<=6;i++)if(!f[arrival[i][0]])return i;
+ if(!f.harvests)return f.readyAt?8:7;
+ if(!f.sales)return 9;
+ if(!f.gift&&!f.turnips&&f.coins<2&&(f.seeds||f.readyAt))return f.readyAt?8:7;
+ return f.gift?11+f.stage:10
 }
-function chapter(){return farm.stage>=17?6:farm.stage>=12?5:farm.stage>=7?4:farm.gift?3:farm.welcome?2:1}
+function chapter(f=farm){return f.stage>=17?6:f.stage>=12?5:f.stage>=7?4:f.gift?3:f.welcome?2:1}
 function validFarm(f,elapsed){
- if(!f||typeof f!=='object')return false;
+ if(!f||typeof f!=='object'||Array.isArray(f))return false;
  for(let [k,v] of Object.entries(newFarm())){
   if(typeof f[k]!==typeof v)return false;
   if(typeof v==='number'&&(!Number.isFinite(f[k])||f[k]<0||k!=='readyAt'&&!Number.isSafeInteger(f[k])))return false
@@ -82,7 +82,7 @@ function meet(i){
  else player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);
  sound.step(.48);
  // Keep the spare packet available after the story conversation.
- const expectingElias=farm.stage===13&&farm.route==='braid'||farm.stage===17&&!(farm.guests&2);
+ const expectingElias=farm.stage===2||farm.stage===13&&farm.route==='braid'||farm.stage===17&&!(farm.guests&2);
  if(i===5&&!expectingElias&&farm.lesson&&!farm.seeds&&!farm.readyAt&&!farm.turnips&&farm.coins<(farm.deal==='share'?1:2)){
   farm.seeds=1;return say(name,'Take a spare packet from my coat pocket. A garden should never have to wait for payday.')
  }

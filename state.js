@@ -41,6 +41,7 @@ function restore(){
    if(!raw)continue;
    let s;try{s=JSON.parse(raw)}catch{continue}
    if(s?.version>6){blocked='Newer save protected';return}
+   if(s?.version===2||s?.version===1)delete s.farm;
    if(s?.version===1)s={...s,version:2,elapsed:clock.elapsed};
    if(s?.version===3&&s.farm)s={...s,version:4,farm:{...s.farm,stage:0,deal:''}};
    if(s?.version===2||s?.version===4){
@@ -83,8 +84,11 @@ function save(){
   if(!blocked){
    const next=snapshot();
    if(!valid(next))throw Error();
-   if(lastRaw&&loaded&&!notice)localStorage.setItem(keyName+'.previous',lastRaw);
-   const raw=JSON.stringify(next);localStorage.setItem(keyName,raw);
+   // Only rotate a successfully loaded checkpoint. Preserve a recovered backup.
+   if(lastRaw&&loaded&&notice!=='Recovered the backup')localStorage.setItem(keyName+'.previous',lastRaw);
+   const raw=JSON.stringify(next);
+   localStorage.setItem(keyName,raw);
+   if(!loaded)localStorage.setItem(keyName+'.previous',raw);
    lastRaw=raw;loaded=next;notice='';preferences()
   }
  }catch{blocked='Save unavailable'}

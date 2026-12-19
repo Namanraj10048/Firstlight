@@ -87,6 +87,7 @@ function villageTalk(i){
 }
 let tourTime=0,tourLast=0;
 function startTour(){
+ save();
  openMenu('tour');by('hud').hidden=true;by('tour').hidden=false;tourTime=0;tourLast=performance.now();pad.clear();ptr.clear()
 }
 function endTour(){

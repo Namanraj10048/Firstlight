@@ -30,6 +30,9 @@ function nearest(){
 function prompt(){
  const next=indoors?roomNear():nearest();
  if(!indoors){
+  for(const [index,bit] of [[0,1],[5,2],[10,8]]){
+   points[index][4]=(farm.stage===17&&!(farm.guests&bit)?'Greet ':'Talk to ')+points[index][0]
+  }
   points[11][4]=farm.stage===15?'Raise the arch':'Open east gate';
   points[8][4]=farm.stage===14?'Braid the willow':farm.stage===8?'Build drying rack':'Hang thyme';
   points[3][4]=farm.letter?'Enter cottage':'Read the note';
@@ -97,7 +100,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M4.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M5 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -125,6 +128,6 @@ by('restart').onclick=()=>{
  }catch{
   by('resumeLine').textContent='Could not back up this save. Free some browser storage and retry.';return
  }
- loaded=null;notice='';speakerId=-1;storyView=null;
+ clearTimeout(chapterTimer);by('chapterCard').hidden=true;loaded=null;notice='';speakerId=-1;storyView=null;
  by('start').click()
 }

@@ -29,11 +29,11 @@ errands.push(
  ['homecoming','Story complete','Marigold Farm is home. Grow another crop, trade, visit your neighbours or walk to Willow Bend. Your story continues.',0]
 );
 villagePoints.push(['Long table',10,6,2.75,'Join the Gathering']);
-function currentErrand(){
- const n=farm.stage,base=errands[n];
- if(n===13||n===14)return [base[0],...routes[farm.route][n-13]];
+function currentErrand(f=farm){
+ const n=f.stage,base=errands[n];
+ if(n===13||n===14)return [base[0],...routes[f.route][n-13]];
  if(n===17){
-  const pending=festivalCast.filter((id,i)=>!(farm.guests&(1<<i)));
+  const pending=festivalCast.filter((id,i)=>!(f.guests&(1<<i)));
   const [name,where]=marketVisits[festivalCast.indexOf(pending[0])];
   return [base[0],'Greet the village  ·  '+(4-pending.length)+'/4','Talk to everyone in any order. Find '+name+' '+where+'.',pending[0]]
  }
@@ -239,7 +239,9 @@ function finishLift(){
 const supperSeats=[[5,18.35,11.29,.66],[0,19.15,11.18,.41],[6,20.94,11.2,-.39],[10,21.82,11.26,-.66]];
 function startFeast(){
  if(farm.stage!==18)return;
- festivalTime(18.4);beginEvent('supper');supperPage=0;
+ // Returning to the table after a reload must not advance another day.
+ if(clock.read().fraction*24<18.4)festivalTime(18.4);
+ beginEvent('supper');supperPage=0;
  player.position.set(20,0,11.21);player.rotation.y=0;
  for(const [id,x,z,a] of supperSeats){
   const r=speakers.get(id).root;r.position.set(x,0,z);r.rotation.y=a
@@ -275,6 +277,7 @@ by('eventNext').onclick=()=>{
  nextToast()
 };
 function eventCamera(){
+ if(suspended)return;
  const t=(performance.now()-sceneStart)/1000;
  by('eventNext').disabled=t<.68;
  if(screen==='raising'){
