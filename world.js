@@ -142,6 +142,7 @@ function trees(force){
  treeBatch('OrchardTree',near,refresh);treeBatch('DistantTree',far,refresh);
  cache=key;lastLOD=[near.length,far.length]
 }
+let foliageLevel=-1;
 function quality(){
  level=prefs.quality;
  const scale=Math.min(prefs.resolution/100,Math.sqrt([1400000,2100000,2800000][level]/(innerWidth*innerHeight)));
@@ -150,6 +151,9 @@ function quality(){
  terrain.setFloat('shadowWeight',prefs.shadows*.5);
  terrain.setFloat('light',prefs.light/100);
  for(const m of mats)m.setFloat('light',prefs.light/100);
+ // Display sliders and resizing do not change the foliage instance lists.
+ if(foliageLevel===level)return;
+ foliageLevel=level;
  for(const k of ['Marigold','Grass','Boxwood','Poppy']){
   const frac=k=='Boxwood'?[.8,1,1][level]:[.46,.78,1][level];
   instances(k,planting[k].filter((_,i)=>i*73%101<frac*101))

@@ -261,14 +261,18 @@ function contribution(){
 // Project the current objective to the HUD, including an edge marker for offscreen destinations.
 function wayfinding(){
  const marker=by('guide');
- marker.hidden=farm.finished||screen!=='play'||!by('bubble').hidden;
- if(marker.hidden)return;
+ if(farm.finished||screen!=='play'||!by('bubble').hidden){
+  if(!marker.hidden)marker.hidden=true;
+  return
+ }
  const id=(farm.gift?currentErrand():arrival[step])[3],target=indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
  let dx=target[0]-player.position.x,dz=target[1]-player.position.z;
  let distance=Math.hypot(dx,dz);
- if((indoors?roomNear()===0:near===id&&!(id===4&&player.position.x>0))||distance<.9){marker.hidden=true;return}
- let a=Math.atan2(dx,-dz)+(indoors?0:look[3]);
- marker.style.setProperty('--arrow',a+'rad');
- marker.textContent=(indoors?'Door':points[id][0])+'  ·  '+Math.ceil(distance)+' m'
+ if((indoors?roomNear()===0:near===id&&!(id===4&&player.position.x>0))||distance<.9){if(!marker.hidden)marker.hidden=true;return}
+ if(marker.hidden)marker.hidden=false;
+ const angle=(Math.atan2(dx,-dz)+(indoors?0:look[3])).toFixed(3)+'rad';
+ if(marker.style.getPropertyValue('--arrow')!==angle)marker.style.setProperty('--arrow',angle);
+ const label=(indoors?'Door':points[id][0])+'  ·  '+Math.ceil(distance)+' m';
+ if(marker.textContent!==label)marker.textContent=label
 }
 

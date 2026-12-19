@@ -18,9 +18,10 @@ function distanceTo(i){
 }
 function nearest(){
  let selected=-1,best=1;
+ const destination=farm.gift&&!farm.finished?currentErrand()[3]:-1;
  points.forEach((row,i)=>{
   if(i===10&&farm.stage<7)return;
-  if(i>=8&&i!==10&&(!farm.gift||farm.finished||currentErrand()[3]!==i))return;
+  if(i>=8&&i!==10&&destination!==i)return;
   const distance=distanceTo(i)/row[3];
   if(i===7&&player.position.z<9.2)return;
   if(distance<best){best=distance;selected=i}
@@ -42,8 +43,10 @@ function prompt(){
  }
  if(next>=0&&(next!==near||by('prompt').dataset.label!==(indoors?furnishings:points)[next][4])){const el=by('prompt');el.dataset.label=(indoors?furnishings:points)[next][4];el.innerHTML='<kbd>E</kbd>'+el.dataset.label}
  near=next;
- by('prompt').hidden=near===-1||!by('bubble').hidden;
- by('hint').hidden=!by('prompt').hidden||!by('bubble').hidden||(!indoors&&performance.now()-startedAt>13000)
+ const hidePrompt=near===-1||!by('bubble').hidden;
+ const hideHint=!hidePrompt||!by('bubble').hidden||(!indoors&&performance.now()-startedAt>13000);
+ if(by('prompt').hidden!==hidePrompt)by('prompt').hidden=hidePrompt;
+ if(by('hint').hidden!==hideHint)by('hint').hidden=hideHint
 }
 let storyView=null;
 function frameScene(a,b,r){
@@ -100,7 +103,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M5.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M6 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

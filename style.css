@@ -161,3 +161,25 @@ output{width:50px;text-align:right}
 #counter .quantity button{touch-action:none;-webkit-touch-callout:none;user-select:none;width:54px;color:#155c49}
 #counter .quantity button:active{background:#ffd77c}
 #counter .quantity+.help{text-align:center;margin-top:-6px;font-size:13px}
+
+/* Reserve room for the inventory, clock and chapter notices on small screens. */
+@media(max-width:1110px){
+ #hint span{display:none}
+ #chapterCard{top:32%;font-size:16px}
+}
+@media(max-width:950px){
+ #bag{top:132px}
+ #guide{top:132px}
+}
+@media(max-width:600px){
+ #time{position:static;color:inherit;text-shadow:none}
+ .date{font-size:12px;gap:5px;padding:6px 10px}
+ #task{min-height:36px;max-width:72vw;white-space:normal}
+ #bag{top:128px;padding:6px 8px}
+ #guide{top:169px}
+ #chapterCard,body:has(#bubble:not([hidden])) #chapterCard{top:214px;font-size:14px;padding:7px 12px}
+ #save:not(:empty){max-width:24vw;white-space:normal;font-size:11px;padding:6px 8px}
+}
+@media(max-height:530px) and (max-width:950px){
+ #chapterCard,body:has(#bubble:not([hidden])) #chapterCard{top:45%;padding:6px 12px}
+}
