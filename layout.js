@@ -5,6 +5,7 @@ function expandFarm(){
 
 
  for(const rows of Object.values(planting))for(const row of rows){row[0]*=mapScale;row[2]*=mapScale}
+ planting.Boxwood=planting.Boxwood.filter(([x,,z])=>Math.abs(x-deepX)>1.76||Math.abs(z-deepZ)>1.28);
  planting.Cottage[0].splice(0,3,-4.14,0,-10.32);
  for(const p of points){p[1]*=mapScale;p[2]*=mapScale}
  points[8][2]=-5.78;
@@ -23,6 +24,7 @@ function installMap(){
  expandFarm();
  barriers=planting.Fence.map(([x,,z,a])=>[x,z,a ? .41 : 1.26,a?1.26:.41]);
 barriers.push(
+ [deepX,deepZ,1.5,1.02],
  [23.39,3.94,.38,.38],[16.53,3.94,.38,.38], // bunting posts
  [-5.82,12,1.56,1.03],[-7.3,-5.78,1.03,.51],
  [9.38,8.06,.35,.35],[-3.86,8.38,.36,.36],[3.86,8.38,.36,.36],

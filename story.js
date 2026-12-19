@@ -2,7 +2,7 @@
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults()});
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
@@ -31,11 +31,11 @@ function validFarm(f,elapsed){
  if(!f||typeof f!=='object'||Array.isArray(f))return false;
  for(let [k,v] of Object.entries(newFarm())){
   if(typeof f[k]!==typeof v)return false;
-  if(typeof v==='number'&&(!Number.isFinite(f[k])||f[k]<0||k!=='readyAt'&&!Number.isSafeInteger(f[k])))return false
+  if(typeof v==='number'&&(!Number.isFinite(f[k])||f[k]<0||k!=='readyAt'&&k!=='rootDue'&&!Number.isSafeInteger(f[k])))return false
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
- (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)
+ (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)
 }
 function resumeFarm(s){
  if(s?.farm)farm={...s.farm};
@@ -51,11 +51,12 @@ function task(){
  by('task').textContent=farm.finished?'Free play  ·  Journal   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
  document.querySelector('.coin').textContent=farm.coins;
  by('bag').hidden=!farm.lesson||screen!=='play';
- by('bag').textContent='Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
+ by('bag').textContent=farm.gift?'Seeds  '+(farm.seeds+farm.carrotSeed+farm.potatoSeed)+'    ·    Produce  '+(farm.turnips+farm.carrot+farm.potato)+'    I':'Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
  by('journal').querySelector('small').textContent='CHAPTER '+c+' OF 6   /   FARM JOURNAL';
  by('journal').querySelector('h2').textContent=chapters[c];
  const past=c===1?['Pip welcomed me.','Elias left the key under the pot.','I met my neighbour Elias.','I picked a basket of berries.','I met Martha at the market.'].filter((_,i)=>farm[arrival[i][0]]):
  ['We lit the lanterns for the Firstlight Gathering.',farm.lesson?'Elias shared his turnip seeds.':'',farm.harvests?'My first crop went into storage.':'',farm.sales?'Martha bought my first harvest.':'',farm.gift==='root'?'I gave Elias a turnip for the village soup.':farm.gift==='bread'?'I paid for bread to go with the village soup.':''].filter(Boolean);
+ if(farm.gift)past.unshift(farm.dug?'My deep bed grows carrots and potatoes. Check inventory for the harvest.':'Elias left a wooden shovel and seeds at the deep bed west of the turnips.');
  past.unshift(...stopNotes(),...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+chapterProgress()+past.map(t=>'<p>✓ '+t+'</p>').join('');
  by('closeBook').textContent=indoors?'Back to the cottage':'Back to the farm'
 }
@@ -161,39 +162,54 @@ function bag(){
  if(screen!=='play')return;closeTalk();if(screen!=='play')return;
  panel('MARIGOLD FARM   /   INVENTORY','Farm storage',
  (farm.finished?'Firstlight lantern · At the cottage\n':farm.stage===15?(farm.route==='braid'?'Willow braid\n':'Lifting ropes\n'):farm.stage===11?'Willow rods  ·  1 bundle\n':farm.stage===5?'Cotton spool\n':farm.stage===3?'Fresh thyme\n':farm.stage===8?'Rack kit and gate key\n':'')+
- 'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+'%\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty'),[])
+ 'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+'%\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty')+(farm.gift?gardenInfo():''),[])
 }
 by('bag').onclick=bag;
 let stopQuantity=null;
-function trade(mode){
+function trade(mode,item){
 
- const price=farm.deal==='premium'?5:4,cost=farm.deal==='share'?1:2;
- const sellMax=farm.turnips,buyMax=Math.min(24-farm.seeds,Math.floor(farm.coins/cost));
+ const crop=roots[item],stock=crop?item:'turnips',seed=crop?item+'Seed':'seeds';
+ const price=(crop?.price??4)+(farm.deal==='premium'?1:0),cost=(crop?.cost??2)-(farm.deal==='share'?1:0);
+ const sellMax=farm[stock],buyMax=Math.min(24-farm[seed],Math.floor(farm.coins/cost));
  let qty=1;
  function exchange(sell){
   const count=sell?Math.min(qty,sellMax):Math.min(qty,buyMax);
   if(!count)return;
   if(sell){
-   farm.turnips-=count;farm.coins+=count*price;farm.sales++;farm.trust++;
+   farm[stock]-=count;farm.coins+=count*price;farm.sales++;farm.trust++;
    say('Martha  ·  +'+count*price+' coins',farm.sales===1?'“Four coins a root, as promised.” Martha counts them into your palm. “Elias is making a pot of soup for the helpers. Try the sorrel by the berries for the stock. Then see if you can spare a turnip or buy a loaf.”':'“That’s the lot weighed out. You’re getting the hang of this.”')
   }else{
-   farm.coins-=count*cost;farm.seeds+=count;
-   say('Martha  ·  Seeds purchased',count+' packet'+(count===1?'':'s')+' tucked into your bag. One packet fills the little wooden bed.')
+   farm.coins-=count*cost;farm[seed]+=count;
+   say('Martha  ·  Seeds purchased',count+' packet'+(count===1?'':'s')+' tucked into your bag. One packet fills a row.')
   }
  }
  const heading='EAST MARKET   /   '+farm.coins+' COINS';
+ if(farm.gift&&!item){
+  if(!mode)return panel(heading,'Martha’s stall','“Would you like to buy or sell?”',[
+   ['Buy seed packets',()=>trade('buy'),'buy'],['Sell produce',()=>trade('sell'),'sell']]);
+  const selling=mode==='sell';
+  panel(heading,selling?'Sell produce':'Buy seeds',selling?'Choose a harvest to sell.':'One packet plants a full row.',[
+   ['turnip',{name:'Turnips',cost:2,price:4}],...Object.entries(roots)
+  ].map(([key,c])=>{
+   const held=key==='turnip'?(selling?farm.turnips:farm.seeds):farm[selling?key:key+'Seed'];
+   const amount=selling?c.price+Number(farm.deal==='premium'):c.cost-Number(farm.deal==='share');
+   const enabled=selling?held>0:held<24&&farm.coins>=amount;
+   return [c.name+' · '+held+' / 24 · '+amount+(amount===1?' coin':' coins'),enabled?()=>trade(mode,key):null,'select'+key]
+  }));
+  by('counter').lastElementChild.onclick=()=>trade();return
+ }
  if(!mode){
   const note=[];
   if(!sellMax)note.push('Harvest turnips to sell them here.');
-  if(!buyMax)note.push(farm.seeds===24?'Your seed storage is full.':'You need '+cost+' coins for a seed packet.');
+  if(!buyMax)note.push(farm[seed]===24?'Your seed storage is full.':'You need '+cost+' coins for a seed packet.');
   return panel(heading,'Martha’s stall',['“Would you like to buy or sell?”',...note].join('\n'),[
    ['Buy seed packets',buyMax?()=>trade('buy'):null,'buy'],
    ['Sell turnips',sellMax?()=>trade('sell'):null,'sell']])
  }
  const selling=mode==='sell',limit=selling?sellMax:buyMax,unit=selling?price:cost;
  if(!limit)return trade();
- panel(heading,selling?'Sell turnips':'Buy seed packets',
-  unit+(unit===1?' coin':' coins')+' each   ·   '+(selling?farm.turnips+' in storage':farm.seeds+' / 24 stored'),
+ panel(heading,selling?'Sell '+(crop?.name.toLowerCase()||'turnips'):'Buy '+(crop?.single||'turnip')+' seeds',
+  unit+(unit===1?' coin':' coins')+' each   ·   '+(selling?farm[stock]+' in storage':farm[seed]+' / 24 stored'),
   [['Confirm',()=>exchange(selling),'confirmTrade']]);
  const row=document.createElement('div'),button=by('confirmTrade');
  row.className='row quantity';
@@ -201,13 +217,13 @@ function trade(mode){
  const help=document.createElement('span');
  help.className='help';help.textContent='Tap or hold − or + to change the quantity.';
  button.before(row,help);
- button.nextElementSibling.onclick=()=>trade();
+ button.nextElementSibling.onclick=()=>trade(farm.gift?mode:undefined);
  const [less,more]=row.querySelectorAll('button');
  function update(){
   row.querySelector('strong').textContent=qty+' / '+limit;
   less.disabled=qty<=1;more.disabled=qty>=limit;
   const total=qty*unit;
-  button.textContent=(selling?'Sell ':'Buy ')+qty+(selling?' turnip':' packet')+(qty===1?'':'s')+'   ·   '+(selling?'+':'−')+total+(total===1?' coin':' coins')
+  button.textContent=(selling?'Sell ':'Buy ')+qty+' '+(selling?(qty===1?crop?.single||'turnip':crop?.name.toLowerCase()||'turnips'):qty===1?'packet':'packets')+'   ·   '+(selling?'+':'−')+total+(total===1?' coin':' coins')
  }
  function bind(control,delta){
   function change(){

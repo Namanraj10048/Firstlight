@@ -12,6 +12,7 @@ const points=[
 ];
 points.push(...villagePoints);
 installMap();installStops();
+const deepId=points.push(['Deep bed',deepX,deepZ,2.08,'Inspect deep bed'])-1;
 function distanceTo(i){
  const p=player.position,[,x,z]=points[i];
  return i===4?Math.hypot(Math.max(0,3.84-Math.abs(p.x),Math.abs(p.x)-8.46),Math.max(0,Math.abs(p.z-z)-3.16)):Math.hypot(x-p.x,z-p.z)
@@ -22,7 +23,7 @@ function nearest(){
  if(activeStop()&&distanceTo(destination)<points[destination][3])return destination;
  points.forEach((row,i)=>{
   if(i===10&&farm.stage<7)return;
-  if(i>=8&&i!==10&&destination!==i)return;
+  if(i>=8&&i!==10&&i!==deepId&&destination!==i)return;
   const distance=distanceTo(i)/row[3];
   if(i===7&&player.position.z<9.2)return;
   if(distance<best){best=distance;selected=i}
@@ -40,6 +41,7 @@ function prompt(){
   points[3][4]=farm.letter?'Enter cottage':'Read the note';
   points[4][4]=farm.berries||player.position.x>0?'Inspect the beds':'Pick berries';
   points[6][4]=farm.stage===17&&!(farm.guests&4)?'Greet Martha':farm.stage===13&&farm.route==='crew'?'Ask about ropes':farm.stage===1?'Discuss the price':farm.lesson?'Trade with Martha':'Meet Martha';
+  points[deepId][4]=farm.gift?gardenLabel():"Inspect deep bed";
   points[7][4]=!farm.lesson?'Inspect the soil':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
  }
  const label=next<0?'':indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
@@ -61,6 +63,7 @@ function talk(){
  if(!by('bubble').hidden){closeTalk();return}
  if(screen!=='play')return;if(indoors)return roomTalk();
  const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
+ if(i===deepId){player.rotation.y=Math.atan2(deepX-player.position.x,deepZ-player.position.z);return deepField()}
  faceSpeaker(i);meet(i)
 }
 // Consume the click before underlying HUD controls receive it.
@@ -107,7 +110,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M6.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M6.2 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -118,7 +121,7 @@ function tick(){
  player=lib.Newcomer.root;player.rotation.y=-.13;
  await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
  await batch(['Martha','Elias'],attach);
- loadProgress(94);summer();marketScene();buildVillage();buildLights();prepareSpeakers();buildKeepsakes();buildDogs();showCrop();quality();tick();await scene.whenReadyAsync();tick();loadProgress(100);
+ loadProgress(94);summer();marketScene();buildRoots();buildVillage();buildLights();prepareSpeakers();buildKeepsakes();buildDogs();showCrop();quality();tick();await scene.whenReadyAsync();tick();loadProgress(100);
  by('boot').classList.add('depart');setTimeout(()=>by('boot').hidden=true,460);
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)

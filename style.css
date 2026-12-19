@@ -94,13 +94,13 @@ output{width:50px;text-align:right}
 @media(max-width:950px){#bag{top:85px;left:12px;bottom:auto;font-size:12px;min-height:30px;padding:6px 9px}#task{font-size:12px;max-width:68vw;white-space:normal}#guide{top:142px;font-size:12px}}
 @media(max-width:600px){#bag{top:145px}#guide{top:183px}}
 
-#layer:has(:is(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)):has(#counter:not([hidden])){justify-content:flex-end;background:linear-gradient(90deg,transparent 38%,#1a2f24a3);backdrop-filter:none;padding:3vw}
-#counter:has(:is(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
-@media(max-width:880px){#layer:has(:is(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)):has(#counter:not([hidden])){justify-content:center}}
+#layer:has(:is(#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)):has(#counter:not([hidden])){justify-content:flex-end;background:linear-gradient(90deg,transparent 38%,#1a2f24a3);backdrop-filter:none;padding:3vw}
+#counter:has(:is(#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
+@media(max-width:880px){#layer:has(:is(#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)):has(#counter:not([hidden])){justify-content:center}}
 
 @media(max-width:880px){
- #layer:has(#counter:not([hidden]) :is(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){align-items:flex-end;background:linear-gradient(transparent 35%,#18382f70)}
- #counter:has(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite){max-height:50vh;gap:9px;padding:18px}
+ #layer:has(#counter:not([hidden]) :is(#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){align-items:flex-end;background:linear-gradient(transparent 35%,#18382f70)}
+ #counter:has(#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite){max-height:50vh;gap:9px;padding:18px}
 }
 #bubble{max-height:46vh;overflow:auto}
 #tour{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;padding:5vw;color:#fff6d7;font:clamp(24px,4vw,52px) Georgia;background:linear-gradient(transparent 65%,#192e29b0)}

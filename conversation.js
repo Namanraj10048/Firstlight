@@ -84,7 +84,7 @@ function prepareSpeakers(){
 function animateSpeakers(dt){
  if(suspended||!['play','counter','welcome','passage','raising','supper'].includes(screen))return;
  const chatting=screen==='play'&&!by('bubble').hidden;
- const dealing=screen==='counter'&&by('counter').querySelector('#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite');
+ const dealing=screen==='counter'&&by('counter').querySelector('#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite');
  if(!chatting&&!dealing&&screen!=='supper')speakerId=-1;
  for(const [id,s] of speakers){
   const active=(id===speakerId||screen==='raising')&&playing&&!indoors;

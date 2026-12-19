@@ -80,7 +80,7 @@ function openMenu(name){
  lastTime=performance.now()
 }
 function back(){
- if(screen==='counter'&&by('confirmTrade'))trade();else if(screen==='counter'||screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
+ if(screen==='counter'&&(by('confirmTrade')||by('selectturnip')))by('counter').lastElementChild.click();else if(screen==='counter'||screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
  else if(screen==='pause')openMenu('play');
  else if(screen==='play'){
   if(!by('bubble').hidden)closeTalk();
