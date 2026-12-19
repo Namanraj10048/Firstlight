@@ -12,7 +12,7 @@ const errands=[
  ['trail','Open the east gate','Follow the market lane past Martha. Use the blue gate to see the outskirts.',11],
  ['willow','Gather willow','Go east through the gate to the golden bundle by the stream.',12],
  ['deliver','Take the rods to Rowan','Return west to the carpenter opposite the market stall.',10],
- ['preparations','Willow delivered','Chapter 5 begins in the next update. Your farm, the market and Willow Bend remain open.',10]
+ ['preparations','Check the arch','Talk to Rowan at the workbench across from Martha. The first joint has split.',10]
 ];
 const villagePoints=[
  ['Herb hooks',-3.65,-3.14,1.48,'Inspect herb hooks'],
@@ -45,6 +45,7 @@ function advance(name,line){
  sound.step(.55);say(name,line)
 }
 function villageTalk(i){
+ if(farm.stage>=12)return finaleTalk(i);
  const n=farm.stage;
  if(i===10&&n!==7&&n!==11){
   say('Rowan',n===12?'Those rods bent without a single split. Come back when it’s time to raise the arches.':n>7?'Use the kit at your cottage, then take the blue gate east. Look for the cut rods under the willow.':'I’m Rowan. I make the things that keep a village standing. Today it’s a stool with one very short leg.');return true
@@ -111,6 +112,7 @@ for(const t of planting.DistantTree)if(t[0]>8&&t[0]<23&&t[2]>2&&t[2]<14)t[2]=t[2
 let villageMeshes;
 function refreshVillage(){
  const n=farm.stage;
+ arrangeMarket();
  for(const [mesh,from,to] of villageMeshes)mesh.setEnabled(n>=from&&n<to)
 }
 function buildVillage(){
@@ -139,7 +141,7 @@ function buildVillage(){
  function prop(name,from,to,draw){
   const w=placedWorkshop();
   if(name==='Thyme'||name==='Seed dryer')w.anchor(-3.65,-2.64);
-  if(name==='Blue gate'||name==='First arch')w.anchor(12.85,5.32);
+  if(name==='Blue gate')w.anchor(12.85,5.32);
   if(name==='Cotton reel')w.anchor(7.94,7.52);
   if(name==='Willow cuttings')w.anchor(19.1,5.32);
   draw(w);const mesh=w.finish(name);
@@ -215,10 +217,7 @@ function buildVillage(){
   for(let i=0;i<10;i++)box(19.1+.15*Math.cos(i*2.4),0,5.32+.15*Math.sin(i*2.4),.056,1.05+.3*Math.sin(i),.06,gold);
   for(let y of [.21,.64])disc(19.1,y,5.32,.42,.1,.42,blue)
  });
- prop('First arch',12,99,({ball,box,gold,pine})=>{
-  for(let i=0;i<=30;i++)ball(12.85,1.44+1.09*Math.sin(i*Math.PI/30),5.32+1.18*Math.cos(i*Math.PI/30),.18,.19,.2,i%5?pine:gold)
- });
- makeRowan();makeMeeting();refreshVillage()
+ makeRowan();makeMeeting();buildGathering(prop);refreshVillage()
 }
 function makeRowan(){
  const root=new B.TransformNode('Rowan',scene);setPose(root,[20,0,15.76,Math.PI,1]);

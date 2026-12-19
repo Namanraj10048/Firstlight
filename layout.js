@@ -1,9 +1,9 @@
 // Double the outdoor plan in metres. Render people, livestock, trees and buildings at native scale.
 const mapScale=2;
 function expandFarm(){
- // The orchard tree behind Elias and the three bushes around its trunk.
- planting.OrchardTree=planting.OrchardTree.filter(([x,,z])=>Math.hypot(x+4.86,z+1.524)>.1);
- planting.Boxwood=planting.Boxwood.filter(([x,,z])=>Math.hypot(x+4.86,z+1.524)>1);
+ // Retain the west orchard tree and its bushes at their original scale.
+
+
  for(const rows of Object.values(planting))for(const row of rows){row[0]*=mapScale;row[2]*=mapScale}
  planting.Cottage[0].splice(0,3,-4.14,0,-10.32);
  for(const p of points){p[1]*=mapScale;p[2]*=mapScale}
@@ -47,7 +47,13 @@ function onFarm(x,z,stage){
   if(Math.abs(x)>3.51&&Math.abs(x)<8.8&&z>1.11&&z<8.25)return false
  }
  for(const [cx,cz,w,h] of barriers)if(Math.abs(x-cx)<w&&Math.abs(z-cz)<h)return false;
- for(const [cx,cz,r] of bodies)if(Math.hypot(x-cx,z-cz)<r)return false;
+ const guests=atFestival(stage);
+ if(guests&&marketBlock(x,z))return false;
+ for(let i=0;i<bodies.length;i++){
+  if(guests&&(i===0||i===3))continue;
+  const [cx,cz,r]=bodies[i];
+  if(Math.hypot(x-cx,z-cz)<r)return false
+ }
  return true
 }
 // Resolve newly blocked legacy positions to the closest accessible neighbourhood.

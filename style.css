@@ -94,16 +94,16 @@ output{width:50px;text-align:right}
 @media(max-width:950px){#bag{top:85px;left:12px;bottom:auto;font-size:12px;min-height:30px;padding:6px 9px}#task{font-size:12px;max-width:68vw;white-space:normal}#guide{top:142px;font-size:12px}}
 @media(max-width:600px){#bag{top:145px}#guide{top:183px}}
 
-#layer:has(:is(#sell,#lightLanterns,#rootGift,#share,#pledge)):has(#counter:not([hidden])){justify-content:flex-end;background:linear-gradient(90deg,transparent 38%,#1a2f24a3);backdrop-filter:none;padding:3vw}
-#counter:has(:is(#sell,#lightLanterns,#rootGift,#share,#pledge)){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
-@media(max-width:880px){#layer:has(:is(#sell,#lightLanterns,#rootGift,#share,#pledge)):has(#counter:not([hidden])){justify-content:center}}
+#layer:has(:is(#sell,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)):has(#counter:not([hidden])){justify-content:flex-end;background:linear-gradient(90deg,transparent 38%,#1a2f24a3);backdrop-filter:none;padding:3vw}
+#counter:has(:is(#sell,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
+@media(max-width:880px){#layer:has(:is(#sell,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)):has(#counter:not([hidden])){justify-content:center}}
 
 #chapterCard{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#214638ed;color:#ffedbe;border:1px solid #ffde94aa;box-shadow:0 5px 18px #2f19083a;padding:12px 25px;border-radius:30px;font:600 21px Georgia;text-align:center;pointer-events:none;animation:chap 3.6s both}
 @keyframes chap{0%,100%{opacity:0}10%,85%{opacity:1}}
 @media(max-width:1080px){#chapterCard{top:30%;font-size:16px}}
 @media(max-width:880px){
- #layer:has(#counter:not([hidden]) :is(#sell,#lightLanterns,#rootGift,#share,#pledge)){align-items:flex-end;background:linear-gradient(transparent 35%,#18382f70)}
- #counter:has(#sell,#lightLanterns,#rootGift,#share,#pledge){max-height:50vh;gap:9px;padding:18px}
+ #layer:has(#counter:not([hidden]) :is(#sell,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){align-items:flex-end;background:linear-gradient(transparent 35%,#18382f70)}
+ #counter:has(#sell,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite){max-height:50vh;gap:9px;padding:18px}
 }
 #bubble{max-height:46vh;overflow:auto}
 @media(max-width:1080px){body:has(#bubble:not([hidden])) #chapterCard{top:4%}}
@@ -114,3 +114,9 @@ output{width:50px;text-align:right}
 #restart:hover{background:#286657}
 @media(max-aspect-ratio:1/1){#welcome .actions{top:60vh}#restart{position:absolute;top:calc(60vh + 68px);margin-top:0;left:50%;transform:translateX(-50%);white-space:nowrap}}
 @media(max-height:560px){#restart{margin-top:10px;padding:6px 20px}#resumeLine{margin-top:8px}}
+#eventCard{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);z-index:7;width:min(870px,94vw);display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff2d6;color:#304d40;box-shadow:0 5px #daac68,0 12px 40px #382b2440;border-radius:26px;padding:20px 28px;max-height:48vh;overflow:auto}
+#eventTitle{font:700 clamp(20px,2vw,27px) Georgia;margin:0 0 6px}
+#eventLine{margin:0;line-height:1.5}
+#eventNext{flex-shrink:0}
+#eventNext:disabled{opacity:.65}
+@media(max-width:780px){#eventCard{display:block;padding:16px}#eventNext{margin-top:12px}#eventLine{font-size:14px}}

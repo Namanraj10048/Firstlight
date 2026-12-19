@@ -14,7 +14,7 @@ function free(x,z,inside=indoors,stage=farm.stage){
 const keyName='firstlight.72h.marigold';
 let blocked='',notice='',lastRaw,loaded;
 function valid(s){
- return (s?.version===2||s?.version===5&&validFarm(s.farm,s.elapsed))&&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<1e14
+ return (s?.version===2||s?.version===6&&validFarm(s.farm,s.elapsed))&&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<1e14
   &&Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)
   &&(s.indoors===undefined||typeof s.indoors==="boolean")&&(s.energy===undefined||Number.isFinite(s.energy)&&s.energy>=0&&s.energy<=100)&&(free(s.position[0],s.position[1],!!s.indoors,s.farm?.stage??0)||s.version===2&&!s.indoors&&Math.abs(s.position[0])<5.35&&Math.abs(s.position[1])<7.16)&&Number.isFinite(s.yaw)&&Math.abs(s.yaw)<1e6&&s.pitch>=.055&&s.pitch<=1.12&&Number.isFinite(s.pitch)
   &&(s.objective===undefined||s.version===2&&['garden','home'].includes(s.objective)||arrival.some(a=>a[0]===s.objective))&&Number.isSafeInteger(s.visited)&&s.visited>=0&&s.visited<=31
@@ -37,12 +37,18 @@ function restore(){
   for(const raw of [lastRaw,previous]){
    if(!raw)continue;
    let s;try{s=JSON.parse(raw)}catch{continue}
-   if(s?.version>5){blocked='Newer save protected';return}
+   if(s?.version>6){blocked='Newer save protected';return}
    if(s?.version===1)s={...s,version:2,elapsed:clock.elapsed};
    if(s?.version===3&&s.farm)s={...s,version:4,farm:{...s.farm,stage:0,deal:''}};
    if(s?.version===2||s?.version===4){
     migratePosition(s);
     if(s.version===4)s.version=5
+   }
+   if(s?.version===5&&s.farm){
+    if(!s.indoors&&Array.isArray(s.position)&&Math.hypot(s.position[0]+9.72,s.position[1]+3.048)<1.12){
+     s.position=[-8.45,-3.048,s.position[2]]
+    }
+    s={...s,version:6,farm:{...s.farm,...finaleDefaults()}}
    }
    if(valid(s)){
     if(!s.indoors&&!free(s.position[0],s.position[1],false,s.farm?.stage??0))s.position=[0,4.5,0];
@@ -57,10 +63,10 @@ function preferences(){
  try{localStorage.setItem(keyName+'.options',JSON.stringify(prefs))}catch{blocked='Storage unavailable'}
 }
 function snapshot(){
- return {indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:5,elapsed:clock.elapsed,position:[player.position.x,player.position.z,player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
+ return {indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:6,elapsed:clock.elapsed,position:[player.position.x,player.position.z,player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
 }
 function save(){
- if(!playing||!window.done||screen==='passage'&&!completedPassage)return;
+ if(!playing||!window.done||screen==='supper'||screen==='raising'||screen==='passage'&&!completedPassage)return;
  try{
   if(!blocked&&localStorage.getItem(keyName)!==lastRaw)blocked='Another tab saved. Reload to continue.';
   if(!blocked){

@@ -82,16 +82,16 @@ function prepareSpeakers(){
  }
 }
 function animateSpeakers(dt){
- if(suspended||!['play','counter','welcome','passage'].includes(screen))return;
+ if(suspended||!['play','counter','welcome','passage','raising','supper'].includes(screen))return;
  const chatting=screen==='play'&&!by('bubble').hidden;
- const dealing=screen==='counter'&&by('counter').querySelector('#sell,#lightLanterns,#rootGift,#share,#pledge');
- if(!chatting&&!dealing)speakerId=-1;
+ const dealing=screen==='counter'&&by('counter').querySelector('#sell,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite');
+ if(!chatting&&!dealing&&screen!=='supper')speakerId=-1;
  for(const [id,s] of speakers){
-  const active=id===speakerId&&playing&&!indoors;
+  const active=(id===speakerId||screen==='raising')&&playing&&!indoors;
   const r=s.root,dx=player.position.x-r.position.x,dz=player.position.z-r.position.z;
   const delta=(active?Math.atan2(dx,dz):s.home)-r.rotation.y;
   const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
-  r.rotation.y+=turn*(1-Math.exp(-dt*(active?10:4.5)));
+  if(screen!=='supper'&&screen!=='raising')r.rotation.y+=turn*(1-Math.exp(-dt*(active?10:4.5)));
   if(!active&&s.blend===0)continue;
   if(active)s.time+=dt*s.pace;
   s.blend=clamp(s.blend+dt*(active?2.65:-2.25),0,1);
