@@ -1,7 +1,8 @@
 // Story gates derive from saved facts, so arrival order is flexible.
-const GROW=calendarConfig.dayMs*2/24;
+const GAME_MINUTE=calendarConfig.dayMs/1440;
+const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults()});
 let farm=newFarm(),step=0;
 let chapterTimer;
 function announce(){
@@ -100,7 +101,7 @@ function meet(i){
  }
  if(i===5){
   if(!farm.elias){farm.elias=true;return say(name,'The latch sticks in wet weather. Give it a good push! '+(farm.martha?'Thank you for carrying the berries over.':farm.berries?'Take those berries to Martha under the striped awning.':'Would you pick a basket of berries for Martha? They’re for tonight’s lantern lighting.'))}
-  if(farm.welcome&&!farm.lesson){farm.lesson=true;farm.seeds=3;return say(name,'Here, three packets of early turnips. Sow one in the little bed beyond the berries. Give them two hours. You can tend the row to pass the time.')}
+  if(farm.welcome&&!farm.lesson){farm.lesson=true;farm.seeds=3;return say(name,'Here, three packets of early turnips. Sow one in the little bed beyond the berries. They take 3 hours and 20 minutes. Water the row once to save 50 minutes.')}
   if(farm.sales&&!farm.gift&&(farm.turnips||farm.coins>=2))return contribution();
   if(farm.sales&&!farm.gift&&(farm.readyAt||farm.seeds))return say(name,'A root from the next row will do nicely. Come back after the harvest.');
   
@@ -138,18 +139,27 @@ function lanternChoice(){
 function field(){
  if(!farm.lesson)return say('Turnip bed',farm.welcome?'Elias has a few seeds to share.':'Fresh soil, ready for a first crop. Elias will show you how to sow after the lantern lighting.');
  if(!farm.readyAt){
-  if(!farm.seeds)return say('Turnip bed','s’s stall for 2 coins. If you have nothing left, ask Elias for a spare.');
-  farm.seeds--;farm.readyAt=clock.elapsed+GROW;showCrop();
-  return say('Sown  ·  Early turnips','You pat the soil into eight small mounds. The row will be ready in two game hours. Interact again to tend it, or rest in the cottage.')
+  if(!farm.seeds)return say('Turnip bed','Get seeds at Martha’s stall. If you have nothing left, ask Elias for a spare.');
+  farm.seeds--;farm.tended=false;farm.readyAt=clock.elapsed+GROW;showCrop();
+  return say('Sown  ·  Early turnips','You pat the soil into eight small mounds. Harvest in 3 h 20 min. Water once for free, wait, or sleep in the cottage.')
  }
  if(clock.elapsed<farm.readyAt){
-  const mins=Math.ceil((farm.readyAt-clock.elapsed)*1440/calendarConfig.dayMs);
-  return panel('KITCHEN GARDEN','Early turnips',mins+' game minutes until harvest. Tending the row advances the farm clock.',[
-   ['Tend until ripe',()=>{clock.advance(Math.max(0,farm.readyAt-clock.elapsed));refreshDay();showCrop();say('Ready to harvest','White shoulders peek out of the earth. Lift the turnips while the soil is loose.')},'tend']])
+  const left=()=>Math.ceil((farm.readyAt-clock.elapsed)/GAME_MINUTE);
+  function tend(paid){
+   if(farm.readyAt<=clock.elapsed||(paid?farm.coins<CARE_COST:farm.tended))return;
+   if(paid){farm.coins-=CARE_COST;farm.readyAt=clock.elapsed}
+   else{farm.tended=true;farm.readyAt=Math.max(clock.elapsed,farm.readyAt-FREE_CARE)}
+   showCrop();
+   say(left()?'Row watered':'Ready to harvest',left()?left()+' game minutes until harvest. The soil is moist enough for this crop.':'White shoulders peek out of the earth. Lift the turnips while the soil is loose.')
+  }
+  return panel('KITCHEN GARDEN   /   '+farm.coins+' COINS','Early turnips',left()+' game minutes until harvest. Water once per planting for free, or let the row grow while you explore.',[
+   [farm.tended?'Watered this planting':'Water row  ·  −'+Math.min(50,left())+' min  ·  Free',farm.tended?null:()=>tend(false),'waterRow'],
+   ['Tend until ripe  ·  '+CARE_COST+' coins',farm.coins>=CARE_COST?()=>tend(true):null,'tend']])
+
  }
  if(farm.turnips>16)return say('Storage full','The row is safe here. Sell '+(farm.turnips-16)+' more turnips to make room for eight.');
  const dried=farm.stage>=9&&farm.seeds<24;
- farm.turnips+=8;if(dried)farm.seeds++;farm.harvests++;farm.readyAt=0;showCrop();
+ farm.turnips+=8;if(dried)farm.seeds++;farm.harvests++;farm.readyAt=0;farm.tended=false;showCrop();
  say('Harvest  ·  +8 turnips'+(dried?'  ·  +1 seed packet':''),'You brush the soil from eight roots and stack them in farm storage. Martha buys fresh turnips at the striped stall.')
 }
 function bag(){

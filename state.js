@@ -2,14 +2,17 @@ const clamp=(a,l,h)=>Math.min(h,Math.max(l,a));
 const limits={quality:[0,2],resolution:[55,130],light:[75,115],shadows:[0,2],distance:[3,9],sensitivity:[30,180],music:[0,100],ambience:[0,100],sfx:[0,100]};
 const prefs={quality:1,resolution:100,light:100,shadows:1,distance:5.35,sensitivity:100,music:30,ambience:27,sfx:55,muted:false};
 prefs.showTime=true;
-const worldRules={walk:1.78,run:3.56,savePeriod:15000};
+const worldRules={walk:2.225,run:4.45,savePeriod:15000};
 const clock=new FarmClock();
 const collisions=[
  [1.36,-.68,.74],[2.414,1.81,.59],[5.324,-2.32,1.25],
  [-5.44,-1.74,.81],[20,5.68,.76],[20,15.76,.78]
 ];
 function free(x,z,inside=indoors,stage=farm.stage){
- return inside?roomFree(x,z):onFarm(x,z,stage)
+ return inside?roomFree(x,z):onFarm(x,z,stage)&&!nearLamp(x,z)
+}
+function nearLamp(x,z){
+ return lampSites.some(([a,b])=>(a-x)**2+(b-z)**2<.33**2)
 }
 const keyName='firstlight.72h.marigold';
 let blocked='',notice='',lastRaw,loaded;
@@ -49,6 +52,14 @@ function restore(){
      s.position=[-8.45,-3.048,s.position[2]]
     }
     s={...s,version:6,farm:{...s.farm,...finaleDefaults()}}
+   }
+   if(s?.version===6&&s.farm&&typeof s.farm==='object'&&s.farm.tended===undefined)s.farm.tended=false;
+   if(s?.version===6&&!s.indoors&&Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)&&nearLamp(...s.position)){
+    const [x,z,yaw]=s.position;
+    for(let i=0;i<32;i++){
+     const a=x+.46*Math.cos(i*.4),b=z+.46*Math.sin(i*.4);
+     if(free(a,b,false,s.farm?.stage??0)){s.position=[a,b,yaw];break}
+    }
    }
    if(valid(s)){
     if(!s.indoors&&!free(s.position[0],s.position[1],false,s.farm?.stage??0))s.position=[0,4.5,0];

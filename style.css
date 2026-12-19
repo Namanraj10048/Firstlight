@@ -120,3 +120,18 @@ output{width:50px;text-align:right}
 #eventNext{flex-shrink:0}
 #eventNext:disabled{opacity:.65}
 @media(max-width:780px){#eventCard{display:block;padding:16px}#eventNext{margin-top:12px}#eventLine{font-size:14px}}
+
+#boot{background:#153c43 url('dawn.svg') center/cover no-repeat;transition:opacity .42s ease;overflow:hidden}
+#boot.depart{opacity:0;pointer-events:none}
+.dawnBrand{position:absolute;top:12%;width:100%;font-size:min(11vw,16vh);filter:drop-shadow(0 5px 14px #1c394655)}
+.dawnBrand .subtitle{font-size:max(11px,.135em);letter-spacing:.33em;color:#fff5cd}
+.trail{position:absolute;bottom:9%;width:min(420px,72vw);display:flex;gap:16px;align-items:center}
+#boot progress{appearance:none;flex:1;min-width:0;height:6px;border:0;border-radius:8px;background:#ffffff29;overflow:hidden}
+#boot progress::-webkit-progress-bar{background:transparent}
+#boot progress::-webkit-progress-value{background:linear-gradient(90deg,#ea9847,#ffe8a3);border-radius:8px;transition:width .24s}
+#boot progress::-moz-progress-bar{background:#ffda82}
+#status{font:600 14px system-ui;letter-spacing:.09em;width:48px;color:#ffdfa0}
+.motes,.motes:after{position:absolute;top:78%;left:50%;width:4px;height:4px;border-radius:50%;box-shadow:-35vw -6vh 4px 1px #ffe79e,-29vw -2vh 2px #ffd580,-18vw -14vh 4px #ffde71,23vw -8vh 3px #ffefae,40vw -17vh 4px #ffdb65,35vw 3vh 3px 1px #ffe278,-42vw -11vh 3px #ffe79e,13vw -4vh 3px #ffe79e;animation:floatDawn 4.8s ease-in-out infinite alternate}
+.motes:after{content:'';animation-delay:-2s;left:6vw}
+@keyframes floatDawn{to{transform:translate(14px,-48px);opacity:.24}}
+@media(prefers-reduced-motion:reduce){.motes,.motes:after{animation:none}#boot{transition:none}}

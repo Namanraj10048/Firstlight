@@ -1,10 +1,12 @@
+let lastTap='',tapTime=-Infinity,sprintKey='';
+function resetStride(){lastTap=sprintKey='';tapTime=-Infinity}
 const input={
  forward:()=>Number(pad.has('KeyW')||pad.has('ArrowUp'))-Number(pad.has('KeyS')||pad.has('ArrowDown')),
  right:()=>Number(pad.has('KeyD')||pad.has('ArrowRight'))-Number(pad.has('KeyA')||pad.has('ArrowLeft')),
- run:()=>pad.has('ShiftLeft')||pad.has('ShiftRight')
+ run:()=>pad.has(sprintKey)||pad.has('ShiftLeft')||pad.has('ShiftRight')
 };
 function release(){
- pad.clear();ptr.clear();lastTime=performance.now()
+ resetStride();pad.clear();ptr.clear();lastTime=performance.now()
 }
 window.onkeydown=e=>{
  if(!window.done||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -13,13 +15,23 @@ window.onkeydown=e=>{
  if(e.code==='KeyJ'&&!e.repeat){journal();return}
  if(screen!=='play')return;
  if(e.code.startsWith('Arrow'))e.preventDefault();
- pad.add(e.code);if(e.repeat)return;
+ if(e.repeat||pad.has(e.code))return;
+ if(/^Key[WASD]$/.test(e.code)&&by('bubble').hidden){
+  const now=performance.now();
+  if(lastTap===e.code&&now-tapTime<=280){
+   sprintKey=e.code;lastTap=''
+  }else{lastTap=e.code;tapTime=now}
+ }else resetStride();
+ pad.add(e.code);
  if(e.code==='KeyE')talk();
  if(e.code==='Home'&&by('bubble').hidden){goal[3]=0;goal[4]=.235;goal[5]=prefs.distance}
  if(e.code==='KeyP')by('inspect').hidden=!by('inspect').hidden;
  if(e.code==='KeyM')by('mute').click()
 };
-window.onkeyup=e=>pad.delete(e.code);
+window.onkeyup=e=>{
+ pad.delete(e.code);
+ if(sprintKey===e.code)sprintKey=''
+};
 window.onblur=release;
 function zoom(value){goal[5]=prefs.distance=clamp(value,...limits.distance)}
 function span(){const [a,b]=ptr.values();return b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}

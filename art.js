@@ -44,6 +44,7 @@ void main(){
 }`;
 const fragment=`
 precision highp float;
+${lanternShader}
 varying vec3 p,n,c;varying float height;
 #ifdef TREE_FADE
 varying float fade;
@@ -101,11 +102,11 @@ void main(){
  opacity=fade;
  #endif
  float glow=exp(-.42*dot(p.xz-vec2(10.,3.65),p.xz-vec2(10.,3.65)));
- vec3 warmth=vec3(1.,.704,.32)*glow*(1.-tint.r);
- gl_FragColor=vec4((tint+warmth)*mix(col*light,vec3(.817,.919,.948),fog),opacity);
+ vec3 warmth=vec3(.56,.39,.18)*glow*(1.-tint.r);
+ gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
 const mats=[0,1,2,3,4].map((n)=>{
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],uniforms:['world','viewProjection','eye','kind','breeze','light','tint']});
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
  m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;

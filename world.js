@@ -6,6 +6,7 @@ async function meadow(){
  terrain=new B.ShaderMaterial('Field light',scene,{
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 p;void main(){p=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
  fragmentSource:`precision highp float;
+ ${lanternShader}
  varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform float shadowWeight; uniform float light;uniform vec3 tint;
  float shadow(vec2 p,vec2 center,vec2 size){vec2 a=(p-center)/size;return exp(-dot(a,a));}
  float footprint(vec2 p,vec2 point,float w){
@@ -36,9 +37,9 @@ async function meadow(){
  g*=1.-.21*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
  g*=1.-.17*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-shadowWeight*min(1.,ao)*vec3(.703,.615,.35);
- vec3 glow=vec3(1.,.72,.33)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
- gl_FragColor=vec4((tint+glow)*mix(g,vec3(.837,.919,.898),1.-exp(-.05*max(0.,length(p-eye)-8.))),1.);
- }`},{attributes:['position'],uniforms:['worldViewProjection','eye','hero','shadowWeight','light','tint'],samplers:['field']});
+ vec3 glow=vec3(.51,.33,.13)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
+ gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,vec3(.837,.919,.898),1.-exp(-.05*max(0.,length(p-eye)-8.))),1.);
+ }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','shadowWeight','light','tint'],samplers:['field','lanternMap']});
  terrain.backFaceCulling=false;terrain.setTexture('field',tex);ground.material=terrain;
  const sky=B.MeshBuilder.CreateSphere('Spring sky',{diameter:198,segments:10},scene);
  const skyMat=new B.ShaderMaterial('Blue hour',scene,{
@@ -158,8 +159,7 @@ function quality(){
 function attach(k){
  let l=planting[k];if(l.length===1)setPose(lib[k].root,l[0]);else instances(k,l);
  if(k==='Beds')lib.Beds.root.scaling.set(mapScale,1,mapScale);
- document.querySelector('progress').value=Object.keys(lib).length;
- by('status').textContent='Preparing Marigold Farm  ·  '+Object.keys(lib).length+' / '+Object.keys(planting).length;
+ loadProgress(8+Math.floor(84*Object.keys(lib).length/17));
 }
 function walk(m){
  if(mode===m)return;
@@ -169,5 +169,5 @@ function walk(m){
   if(obj.animation.targetProperty==='rotationQuaternion'&&obj.target.rotationQuaternion)obj.target.rotationQuaternion.set(0,0,0,1);
   if(obj.animation.targetProperty==='scaling')obj.target.scaling.setAll(1)
  }
- mode=m;a.clips[m].start(true);if(m)a.clips[m].speedRatio=1.05;
+ mode=m;a.clips[m].start(true);if(m)a.clips[m].speedRatio=1.3125;
 }

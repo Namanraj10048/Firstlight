@@ -47,7 +47,7 @@ document.onfullscreenchange=()=>{if(by('full'))by('full').checked=!!document.ful
 const pad=new Set(),ptr=new Map();
 let screen='welcome',playing=false;
 function openMenu(name){
- screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();ptr.clear();
+ resetStride();screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();ptr.clear();
  syncClock();refreshDay();
  for(const id of ['counter','rest','journal','pause','options','welcome'])by(id).hidden=name!==id;
  by('layer').hidden=!['counter','rest','journal','pause','options'].includes(name);
