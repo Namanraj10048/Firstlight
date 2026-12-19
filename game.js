@@ -46,7 +46,7 @@ function talk(){
  if(!by('bubble').hidden){closeTalk();return}
  if(screen!=='play')return;if(indoors)return roomTalk();
  const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
- speakerId=speakers.has(i)?i:-1;meet(i)
+ faceSpeaker(i);meet(i)
 }
 // Consume the click before underlying HUD controls receive it.
 document.addEventListener('click',e=>{

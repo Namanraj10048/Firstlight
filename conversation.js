@@ -2,6 +2,15 @@
 // eyes, hair and accessories keep their own animation in head-local space.
 const speakers=new Map();
 let speakerId=-1;
+function faceSpeaker(id){
+ const s=speakers.get(id);
+ speakerId=s?id:-1;
+ if(!s)return;
+ const r=s.root,p=player.position;
+ // Face each other from the first dialogue frame, even on a short line.
+ r.rotation.y=Math.atan2(p.x-r.position.x,p.z-r.position.z);
+
+}
 function joint(node){
  const pivot=new B.TransformNode(node.name+' gesture',scene);
  pivot.parent=node.parent;pivot.position.copyFrom(node.position);
@@ -46,16 +55,16 @@ function prepareSpeakers(){
    const arm=part('ArmL'),shoulder=joint(arm);
    const elbow=bend(arm,[.05,-.145,.012],(_,x,y)=>smoothWeight((-.106-y)/.079));
    gesture=(w,beat)=>{
-    shoulder.rotation.z=.2*w;
-    shoulder.rotation.x=-.14*w;
-    elbow(-w*(1.38+beat*.36),.18*w)
+    shoulder.rotation.z=.22*w;
+    shoulder.rotation.x=-.09*w;
+    elbow(-w*(Math.PI/2+beat*.35),.18*w)
    }
   }else if(name==='Elias'){
    // This model combines both crossed forearms. Its outer sleeve starts at
    // ring 15, followed by 17 rings and the 12x7 hand. Leave the lower arm still.
    const outer=bend(part('Folded arms'),[-.305,.932,.174],i=>
     i<240||i>=596?0:smoothWeight((Math.floor((i-240)/16)-2)/3));
-   gesture=(w,beat)=>outer(0,-.84*w,w*(.24+.23*beat))
+   gesture=(w,beat)=>outer(0,-.78*w,w*(.15+.29*beat))
   }else{
    // Both wrists cradle the same packet. Use one hinge across her two elbows.
    const elbow=[0,.668,.1245];
@@ -65,7 +74,7 @@ function prepareSpeakers(){
    hinge.parent=packet.parent;hinge.position.set(0,.668-.56625,.1245);
    packet.parent=hinge;packet.position.subtractInPlace(hinge.position);
    gesture=(w,beat)=>{
-    const angle=-w*(.32+.24*beat);
+    const angle=-w*(.36+.29*beat);
     cuffs(angle);hands(angle);hinge.rotation.x=angle
    }
   }
@@ -87,13 +96,19 @@ function animateSpeakers(dt){
   if(active)s.time+=dt*s.pace;
   s.blend=clamp(s.blend+dt*(active?2.65:-2.25),0,1);
   const w=smoothWeight(s.blend),t=s.time;
-  // Two conversational beats followed by a pause, with a slower nod.
-  const beat=.63*Math.sin(6.4*t-1.1)+.37*Math.sin(3.2*t+.3);
-  const breath=.95+.05*Math.cos(t*2.04);
-  s.neck.rotation.x=w*(.036+.096*Math.sin(t*4.5)+.047*Math.sin(t*7.1+.28));
+  // Two lifts, a smaller follow-through, then relax before the next phrase.
+  const phase=t%3.6;
+  const pulse=(center,width)=>Math.exp(-(((phase-center)/width)**2));
+  const beat=pulse(.52,.19)+.82*pulse(1.36,.22)+.57*pulse(2.08,.2)
+             -.56*pulse(.94,.2)-.42*pulse(1.77,.16);
+  const rest=pulse(2.94,.31);
+  // Elias is taller than the newcomer. Keep his gaze lowered between nods.
+  const gaze=id===5?Math.atan2(.23,Math.max(.75,Math.hypot(dx,dz))):.02;
+  s.neck.rotation.x=w*(gaze+.16*pulse(.74,.19)-.08*pulse(1.1,.18)
+                       +.115*pulse(1.6,.21)+.035*Math.sin(t*3.7));
   s.neck.rotation.z=.047*w*Math.sin(t*2.39);
   s.neck.rotation.y=.042*w*Math.sin(t*3.2);
-  s.gesture(w*breath,beat);
+  s.gesture(w*(1-.38*rest),beat);
   if(!s.blend)s.time=0
  }
 }
