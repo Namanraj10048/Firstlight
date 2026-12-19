@@ -73,7 +73,7 @@ const motes=[];
 function splash(p,c='ba723b'){
  const w=workshop();
  for(let i=0;i<11;i++)w.ball(Math.sin(i*4)*.27,i*.022,Math.cos(i*4)*.26,.055,.08,.055,c);
- const mesh=w.finish('Scatter');mesh.position.set(p.x,.08,p.z);motes.push({mesh,t:0})
+ const mesh=w.finish('Scatter');if(farm.region)mesh.layerMask=portMask;mesh.position.set(p.x,.08,p.z);motes.push({mesh,t:0})
 }
 function actionDust(k){
  const a=player.rotation.y,p=player.position;
@@ -196,7 +196,7 @@ function weatherTick(dt){
  const w=weather(),day=day69();
  if(weatherKind!==w||lastHour!==day){
   btn.textContent=seasons69[w]+' · Life (L)';
-  if(lastHour!==day)hintLife(dayEvent()[0]+' · Visit the green past the turnips');
+  if(!farm.region&&lastHour!==day)hintLife(dayEvent()[0]+' · Visit the green past the turnips');
   else if(w!==weatherKind)hintLife(seasons69[w]+(rainy(w)?' · Growing crops watered':' · Take a break with Pompy and Evee'));
   weatherKind=w;lastHour=day
  }

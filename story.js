@@ -2,7 +2,7 @@
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults()});
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
@@ -35,7 +35,7 @@ function validFarm(f,elapsed){
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
- (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&validLife(f)
+ (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&validLife(f)&&validRoad(f,elapsed)
 }
 function resumeFarm(s){
  if(s?.farm)farm={...s.farm};
@@ -274,11 +274,11 @@ function contribution(){
 // Project the current objective to the HUD, including an edge marker for offscreen destinations.
 function wayfinding(){
  const marker=by('guide');
- if(farm.quiet||farm.finished||screen!=='play'||!by('bubble').hidden){
+ if(farm.region||((farm.quiet||farm.finished)&&focusRoad<0)||screen!=='play'||!by('bubble').hidden){
   if(!marker.hidden)marker.hidden=true;
   return
  }
- const id=objective()[3],target=indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
+ const id=focusRoad>=0&&!indoors?focusRoad:objective()[3],target=indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
  let dx=target[0]-player.position.x,dz=target[1]-player.position.z;
  let distance=Math.hypot(dx,dz);
  if((indoors?roomNear()===0:near===id&&!(id===4&&player.position.x>0))||distance<.9){if(!marker.hidden)marker.hidden=true;return}

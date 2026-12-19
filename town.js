@@ -95,7 +95,7 @@ function showHost(){
  root.setEnabled(true);root.position.set(.84,0,-1.21);root.rotation.y=-.32
 }
 function streetTime(dt){
- if(!playing||indoors||screen!=='play'||!by('bubble').hidden||meetingActive||suspended)return;
+ if(!playing||farm.region||indoors||screen!=='play'||!by('bubble').hidden||meetingActive||suspended)return;
  const hour=clock.read().minute/60;
  for(const [index,n] of towns.entries()){
   const {id,x,z,a,actor}=n;

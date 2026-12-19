@@ -59,7 +59,7 @@ function villageTalk(i){
  case 0:advance('Pip  ·  Two notices',(farm.gift==='root'?'Your turnip made the soup sweet.':'Elias saved me the heel of your loaf!')+' He needs a dry spot for thyme, and my lamps need fresh wicks. First, Martha wants to agree a price for the Gathering.');break;
  case 1:{
   const agree=deal=>{
-   farm.deal=deal;
+   farm.deal=deal;hintLife('Martha’s letter · Western Market is ready on your map (G).')
    if(deal==='share')farm.trust++;
    advance('Martha',deal==='share'?'Four coins keeps soup on every table. I’ll save you seed at one coin a packet. Elias is waiting by the berries.':'Five coins for a steady supply. You’ve earned it. I’ll keep the best roots for the Gathering. Go see Elias.')
   };

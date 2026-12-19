@@ -79,7 +79,7 @@ function placeDogs(){
   sitDog(dog,resting(i));dog.side=V.Zero();dog.speed=0;dog.stall=0;dog.heading=undefined;
   dog.centre=q.clone();
   dog.root.rotation.y=Math.atan2(p.x-q.x,p.z-q.z);
-  dog.root.setEnabled(true);dog.joy=0
+  dog.root.setEnabled(!farm.region||!resting(i));dog.joy=0
  }
 }
 const dogDefaults=()=>({stay:0,pompyXP:0,eveeXP:0});
@@ -102,7 +102,7 @@ function sitDog(d,on){
 }
 function dogTick(dt){
  if(screen==='petting')return;
- const active=playing&&!indoors&&['play','opening','chapter','journal','counter','pause','options','homecoming'].includes(screen)&&!meetingActive;
+ const active=playing&&!indoors&&['play','travel','opening','chapter','journal','counter','pause','options','homecoming'].includes(screen)&&!meetingActive;
  if(!active){stopGame();
   if(lastPaw){for(const d of companions)d.root.setEnabled(false);lastPaw=null}
   return

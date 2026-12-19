@@ -51,7 +51,7 @@ function showCheckpoint(){
  const card=by('checkpoint');
  card.hidden=!f;
  if(!f)return;
- const place=loaded.indoors?'Cottage':loaded.position[0]>26?'Willow Bend':loaded.position[0]>14?'Market':'Marigold Farm';
+ const place=f.region?atlas[f.region+2][0]:loaded.indoors?'Cottage':loaded.position[0]>26?'Willow Bend':loaded.position[0]>14?'Market':'Marigold Farm';
  const entry=objective(f);
  by('chapterName').textContent=f.finished?'Free play':'Chapter '+chapter(f)+'   /   '+chapters[chapter(f)];
  by('nextStep').textContent=f.finished?'The Gathering lantern is home':entry[1];
@@ -68,7 +68,7 @@ function openMenu(name){
  if(name==='play')canvas.focus();
  if(name==='pause'){
   by('saveText').textContent=blocked||'';
-  by('pausePlace').textContent=indoors?'Cottage':player.position.x>26?'Willow Bend':player.position.x>14?'Market':'Marigold Farm';
+  by('pausePlace').textContent=farm.region?atlas[farm.region+2][0]:indoors?'Cottage':player.position.x>26?'Willow Bend':player.position.x>14?'Market':'Marigold Farm';
   by('pauseGoal').textContent=farm.finished?'Free play':'Chapter '+chapter()+'  ·  '+objective()[1]
  }
  if(name==='welcome'){
@@ -95,5 +95,5 @@ by('saveNow').onclick=save;
 by('home').onclick=()=>{
  save();
  if(blocked){by('saveText').textContent=blocked+' · Keep playing to retain this session';return}
- playing=false;stopGame();restoreHost();ride="";jumping=0;lastHour=-1;for(const m of [horse,boat,bike,...roomDecor])m.setEnabled(false);setRoom(false);walk(0);setPose(player,planting.Newcomer[0]);player.rotation.y=-.13;closeTalk();goal=titleCamera();openMenu('welcome')
+ playing=false;setPort();stopGame();restoreHost();ride="";jumping=0;lastHour=-1;for(const m of [horse,boat,bike,...roomDecor])m.setEnabled(false);setRoom(false);walk(0);setPose(player,planting.Newcomer[0]);player.rotation.y=-.13;closeTalk();goal=titleCamera();openMenu('welcome')
 };
