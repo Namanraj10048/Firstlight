@@ -24,6 +24,7 @@ window.onkeydown=e=>{
  }else resetStride();
  pad.add(e.code);
  if(e.code==='KeyE')talk();
+ if(e.code==='KeyB')petDogs();
  if(e.code==='Home'&&by('bubble').hidden){goal[3]=0;goal[4]=.235;goal[5]=prefs.distance}
  if(e.code==='KeyP')by('inspect').hidden=!by('inspect').hidden;
  if(e.code==='KeyM')by('mute').click()

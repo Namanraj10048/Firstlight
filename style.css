@@ -98,15 +98,11 @@ output{width:50px;text-align:right}
 #counter:has(:is(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){box-shadow:0 5px #d2a76d,0 16px 36px #311a163d}
 @media(max-width:880px){#layer:has(:is(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)):has(#counter:not([hidden])){justify-content:center}}
 
-#chapterCard{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#214638ed;color:#ffedbe;border:1px solid #ffde94aa;box-shadow:0 5px 18px #2f19083a;padding:12px 25px;border-radius:30px;font:600 21px Georgia;text-align:center;pointer-events:none;animation:chap 3.6s both}
-@keyframes chap{0%,100%{opacity:0}10%,85%{opacity:1}}
-@media(max-width:1080px){#chapterCard{top:30%;font-size:16px}}
 @media(max-width:880px){
  #layer:has(#counter:not([hidden]) :is(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite)){align-items:flex-end;background:linear-gradient(transparent 35%,#18382f70)}
  #counter:has(#sell,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite){max-height:50vh;gap:9px;padding:18px}
 }
 #bubble{max-height:46vh;overflow:auto}
-@media(max-width:1080px){body:has(#bubble:not([hidden])) #chapterCard{top:4%}}
 #tour{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;padding:5vw;color:#fff6d7;font:clamp(24px,4vw,52px) Georgia;background:linear-gradient(transparent 65%,#192e29b0)}
 #tour button{font: bold 16px system-ui;background:#fff1cd;color:#284d40}
 #entries{overflow:auto;max-height:53vh}
@@ -165,7 +161,6 @@ output{width:50px;text-align:right}
 /* Reserve room for the inventory, clock and chapter notices on small screens. */
 @media(max-width:1110px){
  #hint span{display:none}
- #chapterCard{top:32%;font-size:16px}
 }
 @media(max-width:950px){
  #bag{top:132px}
@@ -177,9 +172,66 @@ output{width:50px;text-align:right}
  #task{min-height:36px;max-width:72vw;white-space:normal}
  #bag{top:128px;padding:6px 8px}
  #guide{top:169px}
- #chapterCard,body:has(#bubble:not([hidden])) #chapterCard{top:214px;font-size:14px;padding:7px 12px}
  #save:not(:empty){max-width:24vw;white-space:normal;font-size:11px;padding:6px 8px}
 }
 @media(max-height:530px) and (max-width:950px){
- #chapterCard,body:has(#bubble:not([hidden])) #chapterCard{top:45%;padding:6px 12px}
 }
+
+#dogs{position:absolute;left:3vw;bottom:5%;padding:7px 16px;min-height:38px;font-size:14px;pointer-events:auto}
+.bookProgress{font:600 14px Georgia;color:#196348;margin:10px}
+#filmFade,#cinema{position:absolute;inset:0;z-index:9;color:#fff6db}
+#filmFade{background:#132922;opacity:0;pointer-events:none}
+#cinema{display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;text-shadow:0 2px 8px #101d18a8}
+#cinema.opening{background:linear-gradient(0deg,#081c19f7 0%,#0e2b24c9 14%,transparent 43%);border-block:5.5vh solid #0d201d}
+#cinema.opening:before{content:'';position:absolute;inset:0;background:#0d201d;opacity:var(--fade,1);z-index:-1}
+#cinema #sceneCopy{margin:0 7vw 5vh;max-width:min(670px,62vw)}
+#cinema #sceneKicker,#recapName{font:700 clamp(11px,1vw,15px)/1.5 system-ui;text-transform:uppercase;letter-spacing:.21em;color:#ffda81;display:flex;align-items:center;gap:18px}
+#sceneKicker:before{content:'';height:2px;width:45px;background:#ffd476}
+#cinema #sceneName{font:normal clamp(38px,4.45vw,86px)/1.02 Georgia,serif;letter-spacing:-.032em;margin:10px 0;color:inherit}
+#sceneBody{font:500 clamp(16px,1.38vw,24px)/1.5 Georgia,serif;margin:0;text-wrap:balance}
+#filmControls{position:absolute;bottom:5vh;right:5vw;display:flex;gap:14px;align-items:center;font-size:14px}
+#filmControls button{border:1px solid #ffefc57d;color:inherit;background:#132921b0;box-shadow:none;padding:9px 19px}
+#filmControls button:hover{background:#275343}
+#reelNo{font-variant-numeric:tabular-nums;color:#ffdf95}
+#filmBar{position:absolute;bottom:-13px;left:0;width:100%;height:2px;background:#ffcf67;transform-origin:left}
+#cinema.chapter{justify-content:center;background:linear-gradient(90deg,#0c2a24fa,#13352ddd 33%,#16362f44 74%,#10252115);overflow:auto;padding:7vh 8vw;animation:bookOpen .62s ease-out}
+#cinema.chapter #sceneCopy{margin:0;max-width:min(550px,48vw)}
+#cinema.chapter #sceneName{font-size:clamp(41px,6.1vw,96px);margin:2vh 0 3vh;text-wrap:balance}
+#recap{max-width:500px;line-height:1.5;margin:0 0 6vh;border-left:2px solid #efd185;padding-left:18px}
+#recapName{font-size:11px;letter-spacing:.15em}
+#recapText{display:block;font:italic 17px/1.45 Georgia;margin-top:6px}
+#pageDots{display:flex;gap:12px;margin:4vh 0;color:#fff3c888;font:18px Georgia}
+#pageDots .lit{color:#ffd475}
+#beginPage{background:#ffda79;color:#183c2f;box-shadow:0 4px #b98036;padding:13px 26px}
+@keyframes bookOpen{from{background-color:#0d201d}to{background-color:transparent}}
+@media(max-width:980px),(max-height:540px){
+ #cinema.opening #sceneCopy{margin:0 5vw 3vh;max-width:57vw}
+ #cinema #sceneName{font-size:34px;margin:4px 0}
+ #sceneBody,#recapText{font-size:15px}
+ #cinema.chapter{padding:4vh 6vw;justify-content:safe center}
+ #cinema.chapter #sceneCopy{max-width:69vw}
+ #cinema.chapter #sceneName{font-size:37px;margin:6px 0}
+ #pageDots,#recap{margin:0 0 2vh}#pageDots{margin-top:2vh}
+ #filmControls{gap:6px;right:3vw;font-size:12px}
+ #filmControls button{padding:7px 11px;min-height:38px}
+ #dogs{bottom:18%;font-size:12px;min-height:30px}
+}
+@media(max-width:640px) and (orientation:portrait){
+ #cinema.opening #sceneCopy{margin:0 6vw 13vh;max-width:92vw}
+ #cinema.opening{background:linear-gradient(0deg,#081c19fa,#0e2b24c9 26%,transparent 55%)}
+ #filmControls{right:6vw;bottom:4vh}
+ #cinema.chapter{background:#102b24bb}
+ #cinema.chapter #sceneCopy{max-width:none}
+ #cinema.chapter #sceneName{font-size:46px;margin:2vh 0}
+ #recap{margin-bottom:5vh}
+ #dogs{bottom:23%}
+}
+@media(prefers-reduced-motion:reduce){#cinema.chapter{animation:none}}
+@media(max-height:610px){
+ #counter:has(#move0){width:min(510px,94vw);grid-template-columns:repeat(2,minmax(0,1fr));padding:18px;gap:11px}
+ #counter:has(#move0) :is(small,h2,p,button:last-child){grid-column:1 / -1}
+ #counter:has(#move0) h2{font-size:25px}
+ #counter:has(#move0) p{font-size:14px;line-height:1.28}
+ #counter:has(#move0) button{min-height:38px;padding:7px 10px;font-size:14px}
+}
+

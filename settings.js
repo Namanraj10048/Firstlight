@@ -52,7 +52,7 @@ function showCheckpoint(){
  card.hidden=!f;
  if(!f)return;
  const place=loaded.indoors?'Cottage':loaded.position[0]>26?'Willow Bend':loaded.position[0]>14?'Market':'Marigold Farm';
- const entry=f.gift?currentErrand(f):arrival[goalIndex(f)];
+ const entry=objective(f);
  by('chapterName').textContent=f.finished?'Free play':'Chapter '+chapter(f)+'   /   '+chapters[chapter(f)];
  by('nextStep').textContent=f.finished?'The Gathering lantern is home':entry[1];
  by('savePlace').textContent=place+'   ·   '+calendarText()
@@ -69,7 +69,7 @@ function openMenu(name){
  if(name==='pause'){
   by('saveText').textContent=blocked||'';
   by('pausePlace').textContent=indoors?'Cottage':player.position.x>26?'Willow Bend':player.position.x>14?'Market':'Marigold Farm';
-  by('pauseGoal').textContent=farm.finished?'Free play':'Chapter '+chapter()+'  ·  '+(farm.gift?currentErrand():arrival[goalIndex()])[1]
+  by('pauseGoal').textContent=farm.finished?'Free play':'Chapter '+chapter()+'  ·  '+objective()[1]
  }
  if(name==='welcome'){
   by('restart').hidden=!loaded||!!blocked;

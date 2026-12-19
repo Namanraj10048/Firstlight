@@ -39,9 +39,7 @@ function villageNotes(){
  n>=1&&'I took two notices from Pip.'].filter(Boolean)
 }
 function advance(name,line){
- const old=chapter();
  farm.stage++;refreshVillage();task();
- if(old!==chapter())announce();
  sound.step(.55);say(name,line)
 }
 function villageTalk(i){
@@ -72,14 +70,14 @@ function villageTalk(i){
  }
  case 2:advance('Elias  ·  A little thyme','Rain’s coming and the kitchen’s full of steam. Here, hang this bunch on the hooks left of your cottage door. Then fetch Pip’s wick spool across from the market.');break;
  case 3:advance('Under the eaves','You tie the thyme stems with kitchen string. The leaves rustle under the dry eaves. Pip’s spool is in the basket across from Martha.');break;
- case 4:advance('The wick basket','You wind the loose cotton onto the reel. There’s just enough for two lamps. Take it back to Pip.');break;
- case 5:advance('Pip  ·  A steady flame','Hold that end! There. Both lamps are ready to light the meeting. Everyone’s coming over. Talk to me when you’re ready.');break;
+ case 4:advance('The wick basket','You wind the loose cotton onto the reel. Try the market lamp first. Test the rest along the lane on the way to Pip.');break;
+ case 5:advance('Pip  ·  A steady flame','Hold that end! There. Now we need to call the meeting. Come learn the shutter signal with me.');break;
  case 6:panel('MARIGOLD FARM   /   VILLAGE MEETING','A crack in the arch','Elias lays a split timber across the table. “Too stiff for a bend.” Martha nods. “'+(farm.deal==='share'?'We’ve enough in the soup fund for cord.':'I’ll trade a basket of your roots for cord.')+' But we need flexible wood.” Pip looks at you.',[
   ['I’ll find wood for the arches',()=>advance('Pip  ·  Growing Roots','Rowan knows the old willow path. Look for a red cap across the lane from Martha. Tell Rowan about the thyme, too!'),'pledge']]);break;
  case 7:advance('Rowan  ·  The carpenter','Willow bends even when it’s green. Here’s my gate key and a rack kit. Fit it to your herb hooks first. You’ll need a place to season the rods.');break;
  case 8:advance('Marigold Farm  ·  Drying rack','The pegs slide home. From now on you can dry an extra seed packet with every harvest if there’s room. Take Rowan’s key to the blue gate east of Martha.');break;
  case 9:startTour();break;
- case 10:advance('Willow Bend  ·  Willow rods','You gather the fallen rods, leaving the new shoots to grow. Carry the bundle west to Rowan at the market.');break;
+ case 10:advance('Willow Bend  ·  Willow rods','You gather the fallen rods, leaving the new shoots to grow. On your way to Rowan, mark the trail just beyond the gate.');break;
  case 11:advance('Rowan  ·  A Place Among Them','See how the tips meet? That’s our first arch. I’ll soak the rods tonight. Tomorrow we’ll need the whole village to lift it.');break;
  default:return false
  }
@@ -92,7 +90,7 @@ function startTour(){
 }
 function endTour(){
  if(screen!=='tour')return;
- by('tour').hidden=true;openMenu('play');advance('Willow Bend','The gate swings open. Follow the path east to the bundle of golden rods by the water.')
+ by('tour').hidden=true;openMenu('play');advance('Willow Bend','The gate swings open. Look for Rowan’s leaf mark at the first lamp on the left beyond the gate.')
 }
 by('skipTour').onclick=endTour;
 window.addEventListener('keydown',e=>{
@@ -113,7 +111,7 @@ for(const t of planting.DistantTree)if(t[0]>8&&t[0]<23&&t[2]>2&&t[2]<14)t[2]=t[2
 let villageMeshes;
 function refreshVillage(){
  const n=farm.stage;
- arrangeMarket();
+ arrangeMarket();refreshKeepsakes();
  for(const [mesh,from,to] of villageMeshes)mesh.setEnabled(n>=from&&n<to)
 }
 function buildVillage(){

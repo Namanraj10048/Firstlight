@@ -2,15 +2,8 @@
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults()});
 let farm=newFarm(),step=0;
-let chapterTimer;
-function announce(){
- const card=by('chapterCard');
- clearTimeout(chapterTimer);
- card.textContent='Chapter '+chapter()+'   ·   '+chapters[chapter()];
- card.hidden=false;chapterTimer=setTimeout(()=>card.hidden=true,3600)
-}
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
  ['pip','Meet Pip','Find the straw hat beside the cow. Pip keeps the village noticeboard.',0],
@@ -42,33 +35,33 @@ function validFarm(f,elapsed){
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
- (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)
+ (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)
 }
 function resumeFarm(s){
  if(s?.farm)farm={...s.farm};
  else{
-  farm=newFarm();farm.pip=!!(visited&1);farm.letter=!!(visited&8);
+  farm=newFarm();farm.opened=1;farm.pip=!!(visited&1);farm.letter=!!(visited&8);
   // Old garden visits only inspected the fruit. Pick a fresh basket for Martha.
  }
  step=goalIndex()
 }
 function task(){
  step=goalIndex();
- const c=chapter(),entry=farm.gift?currentErrand():arrival[step];
+ const c=chapter(),entry=objective();
  by('task').textContent=farm.finished?'Free play  ·  Journal   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
  document.querySelector('.coin').textContent=farm.coins;
  by('bag').hidden=!farm.lesson||screen!=='play';
  by('bag').textContent='Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
- by('journal').querySelector('small').textContent='CHAPTER '+c+'   /   FARM JOURNAL';
+ by('journal').querySelector('small').textContent='CHAPTER '+c+' OF 6   /   FARM JOURNAL';
  by('journal').querySelector('h2').textContent=chapters[c];
  const past=c===1?['Pip welcomed me.','Elias left the key under the pot.','I met my neighbour Elias.','I picked a basket of berries.','I met Martha at the market.'].filter((_,i)=>farm[arrival[i][0]]):
  ['We lit the lanterns for the Firstlight Gathering.',farm.lesson?'Elias shared his turnip seeds.':'',farm.harvests?'My first crop went into storage.':'',farm.sales?'Martha bought my first harvest.':'',farm.gift==='root'?'I gave Elias a turnip for the village soup.':farm.gift==='bread'?'I paid for bread to go with the village soup.':''].filter(Boolean);
- past.unshift(...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+past.map(t=>'<p>✓ '+t+'</p>').join('');
+ past.unshift(...stopNotes(),...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+chapterProgress()+past.map(t=>'<p>✓ '+t+'</p>').join('');
  by('closeBook').textContent=indoors?'Back to the cottage':'Back to the farm'
 }
 function journal(){
  if(screen==='journal'){openMenu('play');return}
- if(screen==='play'){closeTalk();task();openMenu('journal')}
+ if(screen==='play'){closeTalk();if(screen!=='play')return;task();openMenu('journal')}
 }
 by('task').onclick=by('closeBook').onclick=journal;
 function say(name,text){
@@ -81,6 +74,7 @@ function meet(i){
  if(i===4||i===7){player.rotation.y=Math.atan2((i===7?-5.82:Math.sign(player.position.x)*5.8)-player.position.x,(i===7?12:4.8)-player.position.z);inspectCrop()}
  else player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);
  sound.step(.48);
+ if(playStop(i))return;
  // Keep the spare packet available after the story conversation.
  const expectingElias=farm.stage===2||farm.stage===13&&farm.route==='braid'||farm.stage===17&&!(farm.guests&2);
  if(i===5&&!expectingElias&&farm.lesson&&!farm.seeds&&!farm.readyAt&&!farm.turnips&&farm.coins<(farm.deal==='share'?1:2)){
@@ -91,7 +85,7 @@ function meet(i){
   if(!farm.pip){farm.pip=true;return say(name,'I’m Pip. I keep the noticeboard, and Clover keeps eating the notices! Your cottage has the blue door. Elias left you a letter there.')}
   if(step===5)return lanternChoice();
   if(farm.gift)return say('Pip  ·  Becoming Familiar',(farm.gift==='root'?'“Elias says your turnip sweetened the whole pot.”':'“That loaf disappeared before the soup was even ladled out.”')+' Pip unfolds two notices. “One’s about a fair price, the other’s about a favour. Know anyone who might help?”')
-  return say(name,arrival[step][2])
+  return say(name,objective()[2])
  }
  if(i===3){farm.letter=true;return say('A letter from Elias','“I fixed the latch and tucked your key under the pot. Come find me beside the berry patch. I could use another pair of hands.”')}
  if(i===4){
@@ -105,12 +99,12 @@ function meet(i){
   if(farm.sales&&!farm.gift&&(farm.turnips||farm.coins>=2))return contribution();
   if(farm.sales&&!farm.gift&&(farm.readyAt||farm.seeds))return say(name,'A root from the next row will do nicely. Come back after the harvest.');
   
-  return say(name,farm.gift?'Come by when the soup’s on. We’ve saved you a seat.':arrival[step][2])
+  return say(name,farm.gift?'Come by when the soup’s on. We’ve saved you a seat.':objective()[2])
  }
  if(i===6){
   if(!farm.berries)return say(name,'Martha’s my name. See the little red berries across the lane? Elias promised me a basket for the lantern table.')
-  if(!farm.martha){farm.martha=true;return say(name,'These berries smell like summer! I’m Martha. I buy roots and sell seeds here. Pip will be waiting by the animals for the lantern lighting.')}
-  if(!farm.lesson)return say(name,arrival[step][2]);
+  if(!farm.martha){farm.martha=true;return say(name,'These berries smell like summer! I’m Martha. I buy roots and sell seeds here. Before the lantern lighting, take a little corn from the east bed. Clover’s been waiting for her supper.')}
+  if(!farm.lesson)return say(name,objective()[2]);
   return trade()
  }
  if(i===7)return field();
@@ -132,7 +126,7 @@ function lanternChoice(){
   ['Join Pip at dusk',()=>{
    const hour=clock.read().fraction*24;
    if(hour<18.75||hour>21)clock.skipHours((18.75-hour+24)%24);
-   farm.welcome=true;announce();refreshDay();showCrop();frameScene(.09,.136,7.66);
+   farm.welcome=true;refreshDay();showCrop();frameScene(.09,.136,7.66);
    say('Pip  ·  Lantern evening','“One light for the people already here. One for whoever comes next.” Pip hands you the second lantern. “At the Firstlight Gathering we set one long table in the market. Your berries have a place there. So do you.”')
   },'lightLanterns']])
 }
@@ -164,7 +158,7 @@ function field(){
 }
 function bag(){
  if(screen==='counter'){openMenu('play');return}
- if(screen!=='play')return;closeTalk();
+ if(screen!=='play')return;closeTalk();if(screen!=='play')return;
  panel('MARIGOLD FARM   /   INVENTORY','Farm storage',
  (farm.finished?'Firstlight lantern · At the cottage\n':farm.stage===15?(farm.route==='braid'?'Willow braid\n':'Lifting ropes\n'):farm.stage===11?'Willow rods  ·  1 bundle\n':farm.stage===5?'Cotton spool\n':farm.stage===3?'Fresh thyme\n':farm.stage===8?'Rack kit and gate key\n':'')+
  'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+'%\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty'),[])
@@ -181,7 +175,7 @@ function trade(mode){
   if(!count)return;
   if(sell){
    farm.turnips-=count;farm.coins+=count*price;farm.sales++;farm.trust++;
-   say('Martha  ·  +'+count*price+' coins',farm.sales===1?'“Four coins a root, as promised.” Martha counts them into your palm. “Elias is making a pot of soup for the helpers. Could you spare a turnip or help buy a loaf?”':'“That’s the lot weighed out. You’re getting the hang of this.”')
+   say('Martha  ·  +'+count*price+' coins',farm.sales===1?'“Four coins a root, as promised.” Martha counts them into your palm. “Elias is making a pot of soup for the helpers. Try the sorrel by the berries for the stock. Then see if you can spare a turnip or buy a loaf.”':'“That’s the lot weighed out. You’re getting the hang of this.”')
   }else{
    farm.coins-=count*cost;farm.seeds+=count;
    say('Martha  ·  Seeds purchased',count+' packet'+(count===1?'':'s')+' tucked into your bag. One packet fills the little wooden bed.')
@@ -252,7 +246,7 @@ function contribution(){
  function give(type){
   if(farm.gift)return;
   if(type==='root')farm.turnips--;else farm.coins-=2;
-  farm.gift=type;announce();showCrop();
+  farm.gift=type;showCrop();
   say('Elias  ·  A place at the table',type==='root'?'“A turnip from your first patch! I’ll cut it small so everyone gets a piece.” Elias writes your name beside his on the soup roster.':'“Two coins will buy a loaf big enough to share.” Elias adds your name beside his on the soup roster.')
  }
  panel('COMMUNITY REQUEST','A pot for the helpers','Elias needs one turnip for the soup or two coins for bread. Your contribution goes into the village journal.',[
@@ -265,7 +259,7 @@ function wayfinding(){
   if(!marker.hidden)marker.hidden=true;
   return
  }
- const id=(farm.gift?currentErrand():arrival[step])[3],target=indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
+ const id=objective()[3],target=indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
  let dx=target[0]-player.position.x,dz=target[1]-player.position.z;
  let distance=Math.hypot(dx,dz);
  if((indoors?roomNear()===0:near===id&&!(id===4&&player.position.x>0))||distance<.9){if(!marker.hidden)marker.hidden=true;return}

@@ -81,8 +81,8 @@ function finaleTalk(i){
   return true
  }
  if(n===14&&i===currentErrand()[3]){
-  if(hand)advance('Marigold Farm  ·  A three-strand braid','Left over centre. Right over centre. The rack holds the wet strips steady as you pull. The braid springs back when you bend it. Time to bind the joint at the east gate.');
-  else advance('Pip  ·  All together','Martha and I will take one rope. Elias and Rowan can take the other. You call the lift at the blue gate. I’ll put a chalk mark where everyone should stand.');
+  if(hand)advance('Marigold Farm  ·  A three-strand braid','Left over centre. Right over centre. The rack holds the wet strips steady as you pull. The braid springs back when you bend it. Gather marigolds by the sweetcorn before the lift.');
+  else advance('Pip  ·  All together','Martha and I will take one rope. Elias and Rowan can take the other. You call the lift at the blue gate. Bring marigolds from the corn bed for the gate.');
   return true
  }
  if(n===15&&i===11){
@@ -97,7 +97,7 @@ function finaleTalk(i){
  if(atFestival(n)&&guest>=0&&!(farm.guests&(1<<guest))){
   farm.guests|=1<<guest;
   if(farm.guests===15)farm.stage=18;
-  say(points[i][0]+'  ·  Firstlight',welcomeLine(i)+(farm.guests===15?' Everyone’s here. Take your place at the long table.':''));return true
+  say(points[i][0]+'  ·  Firstlight',welcomeLine(i)+(farm.guests===15?' Everyone’s here. Bring a flame from your porch to light our table.':''));return true
  }
  if(n===18&&i===13){
   panel('FIRSTLIGHT   /   THE LONG TABLE','The last empty chair','A place card reads “Marigold Farm”. At sunset the village will light the arch together.',[
@@ -251,11 +251,11 @@ function startFeast(){
 function nextToast(){
  const hand=farm.route==='braid';
  const lines=[
-  [0,'Pip  ·  The first light','“We leave a chair empty every year, just in case somebody new comes down the lane.” Pip slides the last bowl in front of you. “I was hoping it’d be you.”','Pass the bowl'],
+  [0,'Pip  ·  The first light',(farm.dedication==='home'?'“To the people who made you welcome.” ':farm.dedication==='road'?'“To the next traveller.” ':'')+'“We leave a chair empty every year, just in case somebody new comes down the lane.” Pip slides the last bowl in front of you. “I was hoping it’d be you.”','Pass the bowl'],
   [5,'Elias  ·  A second helping',farm.gift==='root'?'“You put the first root in our pot. Tonight we’ve got enough to feed the whole lane.” Elias fills your bowl to the brim.':'“The first time we ate together you bought the bread.” Elias breaks a warm loaf and gives you half. “Tonight it’s my turn.”','Raise a cup'],
   [6,'Martha  ·  Marigold Farm',farm.deal==='share'?'“To the grower who kept supper within reach of every family.” Martha taps her cup against yours.':'“To the grower who named a fair price and kept a promise.” Martha raises her cup. “To Marigold Farm!”','Light the lantern'],
   [10,'Rowan  ·  A light for home',(hand?'“Three strands, one strong binding.”':'“Two ropes, a dozen hands.”')+' Rowan passes you a small lantern. “Take this home. When the next traveller comes, they’ll know which door to try.”','Carry it home'],
-  [-1,'Your Own Story  ·  Story complete','A lantern glows at your blue door. In the journal, beneath the names of your neighbours, you write one more line. “Next year, I’ll set the extra place.”','Continue in free play']
+  [-1,'Your Own Story  ·  Story complete','A lantern glows at your blue door.'+(farm.dedication==='road'?' You turn it towards the road.':farm.dedication==='home'?' Four familiar names circle its base.':'')+' In the journal, beneath the names of your neighbours, you write one more line. “Next year, I’ll set the extra place.”','Continue in free play']
  ];
  const [id,title,line,label]=lines[supperPage];speakerId=id;
  if(supperPage===3){homeGlow.position.set(23.48,-.7,21.08);homeGlow.setEnabled(true)}
