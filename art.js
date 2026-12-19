@@ -14,6 +14,10 @@ const vertex=`
 precision highp float;
 attribute vec3 position;
 attribute vec3 normal;
+#ifdef TREE_FADE
+attribute float treeOpacity;
+varying float fade;
+#endif
 attribute vec4 color;
 #include<instancesDeclaration>
 uniform mat4 viewProjection;uniform float breeze;uniform float kind;
@@ -21,6 +25,9 @@ varying vec3 p,n,c;
 varying float height;
 void main(){
 #include<instancesVertex>
+#ifdef TREE_FADE
+ fade=treeOpacity;
+#endif
  vec4 wp=finalWorld*vec4(position,1.);p=wp.xyz;
  if(kind==1.&&position.y>1.8){
  float bl=clamp((position.y-1.8)*.45,0.,1.);
@@ -38,6 +45,9 @@ void main(){
 const fragment=`
 precision highp float;
 varying vec3 p,n,c;varying float height;
+#ifdef TREE_FADE
+varying float fade;
+#endif
 uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
 float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
@@ -86,11 +96,17 @@ void main(){
  col=pow(col*(1.+.17*col)/(1.+.336*col),vec3(.4545));
  float fog=1.-exp(-max(0.,length(p-eye)-6.)*.053);
  if(kind==3.&&c.r>.87)fog=.14;
- gl_FragColor=vec4(tint*mix(col*light,vec3(.817,.919,.948),fog),1.);
+ float opacity=1.;
+ #ifdef TREE_FADE
+ opacity=fade;
+ #endif
+ gl_FragColor=vec4(tint*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
-const mats=[0,1,2,3].map((n)=>{
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{attributes:['position','normal','color'],uniforms:['world','viewProjection','eye','kind','breeze','light','tint']});
- m.backFaceCulling=false;m.transparencyMode=0;m.forceDepthWrite=true;m.setFloat('kind',n);return m;
+const mats=[0,1,2,3,4].map((n)=>{
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],uniforms:['world','viewProjection','eye','kind','breeze','light','tint']});
+ m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
+ // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
+ m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;
 });
 scene.onBeforeRenderObservable.add(()=>mats.forEach(m=>{m.setVector3('eye',camera.position);m.setFloat('breeze',performance.now()*.0016)}));
 async function get(key){
@@ -100,7 +116,7 @@ async function get(key){
  const res=await B.SceneLoader.ImportMeshAsync('', '',src,scene,null,'.glb');
  let root=res.meshes[0];root.name=key+' root';
  const meshes=res.meshes.filter(m=>m.getTotalVertices()>0);
- const style=/Tree|Boxwood|Turnip/.test(key)?1:/Cottage|Fence|Beds/.test(key)?2:key=='Vale'?3:0;
+ const style=/Tree/.test(key)?4:/Boxwood|Turnip/.test(key)?1:/Cottage|Fence|Beds/.test(key)?2:key=='Vale'?3:0;
  for(const m of meshes){m.hasVertexAlpha=false;m.material=mats[style];m.isPickable=false;m.receiveShadows=false}
  const clips=res.animationGroups;
  clips.forEach(a=>a.stop());

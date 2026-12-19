@@ -50,43 +50,87 @@ function instances(key,list){
  list.forEach(([x,y,z,yaw,k],i)=>B.Matrix.Compose(new V(k,k,k),B.Quaternion.RotationYawPitchRoll(yaw,0,0),new V(x,y,z)).copyToArray(data,i*16));
  m.thinInstanceSetBuffer('matrix',data,16,true);m.thinInstanceRefreshBoundingInfo()
 }
-let cache='';
-// Intersect a padded camera-to-subject segment with each vertical tree band.
-// Include both endpoints, even when the camera is just inside a crown.
-const hiddenTrees=new Set();
-function inSightline(t,eye,x,z,height,width){
- const [tx,ty,tz,,scale]=t,dx=x-eye.x,dz=z-eye.z;
- const u=((tx-eye.x)*dx+(tz-eye.z)*dz)/Math.max(.0001,dx*dx+dz*dz);
- const margin=hiddenTrees.has(t)?.24:.06;
- function overlaps(bottom,top,radius){
-  let lo=0,hi=1;
-  const floor=ty+bottom*scale-margin,roof=ty+top*scale+margin;
-  if(eye.y<floor)lo=(floor-eye.y)/Math.max(.0001,height-eye.y);
-  else if(height<floor)hi=(eye.y-floor)/(eye.y-height);
-  if(eye.y>roof)lo=Math.max(lo,(eye.y-roof)/eye.y);
-  if(lo>hi)return false;
-  const f=clamp(u,lo,hi);
-  return Math.hypot(eye.x+dx*f-tx,eye.z+dz*f-tz)<radius*scale+width*hi+margin;
+// Build a small local-space occupancy grid once from the actual bark and
+// foliage. A trunk passing beside the player should not dim the whole crown.
+const treeStates=new Map(),treeBuffers=new Map();
+let treeGrid,cache='',treeTime=0;
+function makeTreeGrid(){
+ const mesh=lib.OrchardTree.meshes[0],v=mesh.getVerticesData('position'),idx=mesh.getIndices();
+ const grid=new Uint8Array(40*40*48);
+ for(let i=0;i<idx.length;i+=3){
+  const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+  const x=v[a],y=v[a+1],z=v[a+2];
+  const dx=v[b]-x,dy=v[b+1]-y,dz=v[b+2]-z;
+  const ex=v[c]-x,ey=v[c+1]-y,ez=v[c+2]-z;
+  const n=Math.max(1,Math.ceil(10*Math.max(Math.hypot(dx,dy,dz),Math.hypot(ex,ey,ez))));
+  for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){
+   const u=j/n,w=k/n;
+   grid[gridCell(x+dx*u+ex*w,y+dy*u+ey*w,z+dz*u+ez*w)]=1
+  }
  }
- return overlaps(0,1.5,.69)||overlaps(1.49,5.5,2.45)
+ return grid
+}
+function gridCell(x,y,z){
+ const a=Math.floor(x*8)+20,b=Math.floor(y*8)+3,c=Math.floor(z*8)+20;
+ return a<0||a>=40||c<0||c>=40||b<0||b>=48?-1:a+40*(c+40*b)
+}
+function blocksPlayer(t,eye,hero){
+ const [x,y,z,angle,k]=t,dx=hero.x-eye.x,dz=hero.z-eye.z;
+ const f=clamp(((x-eye.x)*dx+(z-eye.z)*dz)/Math.max(.001,dx*dx+dz*dz),0,1);
+ if(Math.hypot(x-eye.x-f*dx,z-eye.z-f*dz)>2.5*k+.45)return false;
+ const cos=Math.cos(angle)/k,sin=Math.sin(angle)/k;
+ const steps=Math.ceil((Math.hypot(dx,dz,eye.y)+2)*13/k);
+ const inv=1/Math.max(.01,Math.hypot(dx,dz));
+ for(let i=0;i<=steps;i++){
+  const u=i/steps,rx=eye.x+u*dx-x,rz=eye.z+u*dz-z;
+  for(const side of [0,-.28,.28]){
+   const X=rx+side*u*dz*inv,Z=rz-side*u*dx*inv;
+   const localX=X*cos-Z*sin,localZ=X*sin+Z*cos;
+   if(Math.abs(localX)>2.5||Math.abs(localZ)>2.5)continue;
+   const low=(eye.y*(1-u)+.14*u-y)/k,high=low+1.66*u/k;
+   for(let h=low;h<high+.04;h+=.1)if(treeGrid[gridCell(localX,h,localZ)])return true
+  }
+ }
+ return false
+}
+function treeBatch(name,list,refresh){
+ if(refresh){
+  instances(name,list);
+  if(list.length){
+   const values=new Float32Array(list.length);
+   treeBuffers.set(name,values);
+   lib[name].meshes[0].thinInstanceSetBuffer('treeOpacity',values,1,false)
+  }
+ }
+ const values=treeBuffers.get(name);
+ let dirty=refresh;
+ for(let i=0;i<list.length;i++){
+  const alpha=Math.fround(treeStates.get(list[i]).alpha);
+  if(values[i]!==alpha){values[i]=alpha;dirty=true}
+ }
+ if(list.length&&dirty)lib[name].meshes[0].thinInstanceBufferUpdated('treeOpacity')
 }
 function trees(force){
- const near=[],far=[],p=camera.position;
+ const near=[],far=[],p=camera.position,now=performance.now();
+ if(!treeGrid)treeGrid=makeTreeGrid();
+ const dt=Math.min(.075,(now-treeTime)/1000);treeTime=now;
  const cut=[9,12,16][level];
  let key='';
  for(const t of [...planting.OrchardTree,...planting.DistantTree]){
-  let d=Math.hypot(t[0]-p.x,t[2]-p.z);
-  const focus=playing&&player?player.position:null;
-  const occluded=inSightline(t,p,focus?focus.x:look[0],focus?focus.z:look[2],1.86,.44);
-  if(occluded)hiddenTrees.add(t);else hiddenTrees.delete(t);
-  let side=occluded?'X':d<cut?'N':d<32?'F':'X';
-  if(side==='N')near.push(t);else if(side==='F')far.push(t);
-  key+=side;
+  const d=Math.hypot(t[0]-p.x,t[2]-p.z);
+  let state=treeStates.get(t);
+  if(!state){state={alpha:1,last:-1000};treeStates.set(t,state)}
+  if(playing&&player&&blocksPlayer(t,p,player.position))state.last=now;
+  // Hold briefly between adjacent leaves. All surfaces share one opacity.
+  const target=playing&&now-state.last<95?.18:1;
+  state.alpha+=(target-state.alpha)*(1-Math.exp(-dt*(target<state.alpha?14:9)));
+  if(Math.abs(state.alpha-target)<.002)state.alpha=target;
+  const side=d<cut?'N':'F';
+  (side==='N'?near:far).push(t);key+=side
  }
- if(force||cache!==key){
-  instances('OrchardTree',near);instances('DistantTree',far);
-  cache=key;lastLOD=[near.length,far.length]
- }
+ const refresh=force||cache!==key;
+ treeBatch('OrchardTree',near,refresh);treeBatch('DistantTree',far,refresh);
+ cache=key;lastLOD=[near.length,far.length]
 }
 function quality(){
  level=prefs.quality;
