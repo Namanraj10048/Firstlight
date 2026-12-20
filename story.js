@@ -2,7 +2,7 @@
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults(),...marketDefaults()});
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
@@ -35,7 +35,7 @@ function validFarm(f,elapsed){
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
- (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&validLife(f)&&validRoad(f,elapsed)
+ (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&validLife(f)&&validRoad(f,elapsed)&&validMarket(f,elapsed)
 }
 function resumeFarm(s){
  if(s?.farm)farm={...s.farm};
@@ -57,7 +57,7 @@ function task(){
  const past=c===1?['Pip welcomed me.','Elias left the key under the pot.','I met my neighbour Elias.','I picked a basket of berries.','I met Martha at the market.'].filter((_,i)=>farm[arrival[i][0]]):
  ['We lit the lanterns for the Firstlight Gathering.',farm.lesson?'Elias shared his turnip seeds.':'',farm.harvests?'My first crop went into storage.':'',farm.sales?'Martha bought my first harvest.':'',farm.gift==='root'?'I gave Elias a turnip for the village soup.':farm.gift==='bread'?'I paid for bread to go with the village soup.':''].filter(Boolean);
  if(farm.gift)past.unshift(farm.dug?'My deep bed grows carrots and potatoes. Check inventory for the harvest.':'Elias left a wooden shovel and seeds at the deep bed west of the turnips.');
- past.unshift(...stopNotes(),...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+chapterProgress()+past.map(t=>'<p>✓ '+t+'</p>').join('');
+ past.unshift(...stopNotes(),...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+chapterProgress()+'<p>Guide · '+lessons8[c]+'<small>1 Shovel · 2 Pickaxe · 3 Axe · 4 Bucket · 5 Shears · C Camera · H Horse · G Map · F Farm</small></p>'+past.map(t=>'<p>✓ '+t+'</p>').join('');
  by('closeBook').textContent=indoors?'Back to the cottage':'Back to the farm'
 }
 function journal(){
@@ -131,7 +131,7 @@ function lanternChoice(){
    const hour=clock.read().fraction*24;
    if(hour<18.75||hour>21)clock.skipHours((18.75-hour+24)%24);
    farm.welcome=true;refreshDay();showCrop();frameScene(.09,.136,7.66);
-   say('Pip  ·  Lantern evening','“One light for the people already here. One for whoever comes next.” Pip hands you the second lantern. “At the Firstlight Gathering we set one long table in the market. Your berries have a place there. So do you.”')
+   say('Pip  ·  Lantern evening','“One light for the people already here. One for whoever comes next.” Pip hands you the second lantern. “Left at the lamps takes you to Western Market. Right takes you to Martha.” “At the Firstlight Gathering we set one long table in the market. Your berries have a place there. So do you.”')
   },'lightLanterns']])
 }
 function field(){
@@ -172,7 +172,7 @@ let stopQuantity=null;
 function trade(mode,item){
 
  const crop=roots[item],stock=crop?item:'turnips',seed=crop?item+'Seed':'seeds';
- const price=(crop?.price??4)+(farm.deal==='premium'?1:0),cost=(crop?.cost??2)-(farm.deal==='share'?1:0);
+ const price=(crop?.price??4)+(farm.deal==='premium'?1:0),cost=price8((crop?.cost??2)-(farm.deal==='share'?1:0));
  const sellMax=farm[stock],buyMax=Math.min(24-farm[seed],Math.floor(farm.coins/cost));
  let qty=1;
  function exchange(sell){
@@ -195,7 +195,7 @@ function trade(mode,item){
    ['turnip',{name:'Turnips',cost:2,price:4}],...Object.entries(roots)
   ].map(([key,c])=>{
    const held=key==='turnip'?(selling?farm.turnips:farm.seeds):farm[selling?key:key+'Seed'];
-   const amount=selling?c.price+Number(farm.deal==='premium'):c.cost-Number(farm.deal==='share');
+   const amount=selling?c.price+Number(farm.deal==='premium'):price8(c.cost-Number(farm.deal==='share'));
    const enabled=selling?held>0:held<24&&farm.coins>=amount;
    return [c.name+' · '+held+' / 24 · '+amount+(amount===1?' coin':' coins'),enabled?()=>trade(mode,key):null,'select'+key]
   }));

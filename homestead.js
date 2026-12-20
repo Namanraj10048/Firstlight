@@ -1,8 +1,6 @@
 // Farm economy is optional. The existing chapter errands always take priority.
 const farmSites=[
  ['Woolly',8.16,-2.3,1.85,'Care for Woolly'],
- ['Stone outcrop',9.3,13.65,1.82,'Mine stone'],
- ['Fallen timber',6.5,13.65,1.82,'Cut timber'],
  ['Grain plot',3.25,13.65,2.05,'Tend wheat']
 ];
 const livestock=[
@@ -12,8 +10,8 @@ const livestock=[
 ];
 const tiers=['Wooden','Stone','Iron','Diamond'];
 const farmTools={shovel:'Shovel',pickaxe:'Pickaxe',axe:'Axe',bucket:'Bucket',shears:'Shears'};
-const goods={milk:8,eggs:5,wool:14,wheat:4,wood:2,stone:2};
-const farmTimers=['stoneTime','woodTime','grainTime','milkTime','eggsTime','woolTime'];
+const goods={milk:8,eggs:5,wool:14,wheat:4,wood:2};
+const farmTimers=['grainTime','milkTime','eggsTime','woolTime'];
 function farmDefaults(){
  const f={plot:0,wateredGrain:false,rolls:2,pies:0,stew:0};
  for(const k of [...Object.keys(farmTools),...Object.keys(goods),...farmTimers,'milkCare','eggsCare','woolCare'])f[k]=0;
@@ -27,7 +25,7 @@ function validHomestead(f,t){
  livestock.every(([,k])=>f[k+'Care']<=3&&!!f[k+'Time']===(f[k+'Care']===3))
 }
 function siteBlocked(x,z){
- return farmSites.some(([,a,b],j)=>j===3?Math.abs(x-a)<1.47&&Math.abs(z-b)<.99:Math.hypot(x-a,z-b)<(j===0?.89:.81))
+ return farmSites.some(([,a,b],j)=>j===1?Math.abs(x-a)<1.47&&Math.abs(z-b)<.99:Math.hypot(x-a,z-b)<(j===0?.89:.81))
 }
 const dueIn=key=>Math.max(0,Math.ceil((farm[key]-clock.elapsed)/GAME_MINUTE));
 const dueAfter=minutes=>Math.ceil(clock.elapsed+minutes*GAME_MINUTE);
@@ -76,27 +74,29 @@ function farmBook(){
  if(screen!=='play'||!by('bubble').hidden)return;
  const ready=farm.gift;
  farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
- '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the market lane from the corn, find the wheat plot, timber and stone.'+
+ '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the market lane from the corn, find the wheat plot.'+
  (ready?'':' Help Elias with the soup to open the workshop and grain plot.'),[
   ['Food · '+Math.round(energy)+' / 100 stamina',pantry,'pantry'],
   ['Farm workshop',ready?toolShop:null,'tools'],
-  ['Stores & field guide',fieldGuide,'stores']
+  ['Stores & field guide',fieldGuide,'stores'],
+  ['Farm improvements',buildMenu,'improve8'],
+  ...(bought(5)&&!indoors&&!inWater()?[[ride==='horse'?'Dismount':'Call horse · H',callHorse,'horse8']]:[])
  ])
 }
 function fieldGuide(){
  farmPanel('The north field',Object.keys(goods).map(k=>k+'  '+farm[k]+'/24').join('    ·    ')+
- '\n\nUse a pickaxe to clear the plot, then dig with a shovel. Plant free wheat seed. Water once and harvest at gold. Cut fallen timber and mine stone nearby every 2 game hours.\n\nSell goods to Martha after the soup gift. Use milk, eggs and wheat in the kitchen.',[],farmBook)
+ '\n\nUse a pickaxe to clear the plot, then dig with a shovel. Plant free wheat seed. Water once and harvest at gold. Cut trees only in Whispering Woods. Use slot 3 and E.\n\nSell goods to Martha after the soup gift. Use milk, eggs and wheat in the kitchen.',[],farmBook)
 }
 function toolShop(){
- const cost=[[12,2,2],[36,4,4],[80,6,6]];
- farmPanel('Farm workshop',farm.wood+' wood   ·   '+farm.stone+' stone\nUpgrade with farm materials and coins. Better tools give larger harvests or collections.',Object.keys(farmTools).map(k=>{
+ const cost=[[12,0],[36,4],[80,6]];
+ farmPanel(farm.shop===2?'Arthur’s forge':'Farm workshop',farm.wood+' wood\nUpgrade with farm materials and coins. Better tools give larger harvests or collections.',Object.keys(farmTools).map(k=>{
   const n=farm[k];
   if(n===3)return [toolName(k)+' · Max',null,'up'+k];
-  const [coins,wood,stone]=cost[n];
-  return [farmTools[k]+' → '+tiers[n+1]+' · '+coins+' coins + '+wood+' of each',farm.coins>=coins&&farm.wood>=wood&&farm.stone>=stone?()=>{
-   farm.coins-=coins;farm.wood-=wood;farm.stone-=stone;farm[k]++;save();toolShop()
+  const [base,wood]=cost[n],coins=price8(base);
+  return [farmTools[k]+' → '+tiers[n+1]+' · '+coins+' coins'+(wood?' + '+wood+' wood':''),farm.coins>=coins&&farm.wood>=wood?()=>{
+   farm.coins-=coins;farm.wood-=wood;farm[k]++;save();toolShop()
   }:null,'up'+k]
- }),farmBook)
+ }),farm.shop===2?counter8:farmBook)
 }
 function pantry(){
  const eat=[['rolls','Bread roll',15],['pies','Farm pie',30],['stew','Root stew',45],['carrot','Carrot',8],['milk','Milk',12]];
@@ -105,7 +105,7 @@ function pantry(){
    const before=energy;farm[k]--;energy=Math.min(100,energy+value);
    farmDone(name,'Restored '+(energy-before).toFixed(1)+' stamina.')
   }:null,'eat'+k]),
-  ['Cook a meal',kitchen,'cook']
+  ['Cook a meal',kitchen,'cook'],['Picnic · 1 roll',!indoors&&farm.rolls?picnic8:null,'picnic']
  ],farmBook)
 }
 function kitchen(){
@@ -120,7 +120,7 @@ function kitchen(){
 }
 function farmTrade(){
  farmPanel('Farm produce','Sell a whole stack to Martha or buy a roll for the road.',[
-  ['Buy bread roll · 3 coins',farm.coins>=3&&farm.rolls<24?()=>{farm.coins-=3;farm.rolls++;save();farmTrade()}:null,'buyRoll'],
+  ['Buy bread roll · '+price8(3)+' coins',farm.coins>=price8(3)&&farm.rolls<24?()=>{farm.coins-=price8(3);farm.rolls++;save();farmTrade()}:null,'buyRoll'],
   ...Object.entries(goods).map(([k,v])=>['Sell '+farm[k]+' '+k+' · '+farm[k]*v+' coins',farm[k]?()=>{
    farm.coins+=farm[k]*v;farm[k]=0;save();farmTrade()
   }:null,'sell'+k])
@@ -129,17 +129,7 @@ function farmTrade(){
 function farmAction(j){
  if(!j)return tendAnimal(2);
  if(!farm.gift)return say(farmSites[j][0],'Help Elias with the soup first. He’ll lend you his tools.');
- if(j===3)return grainPlot();
- const k=j===1?'stone':'wood',tool=j===1?'pickaxe':'axe',n=farm[tool],qty=2+n,wait=dueIn(k+'Time');
- if(wait)return say(farmSites[j][0],'More '+k+' in '+wait+' game minutes.');
- farmPanel(farmSites[j][0],toolName(tool)+' · '+farm[k]+'/24 stored\nUse this material to upgrade tools in the farm almanac.',[
-  ['Gather '+qty+' '+k+' · 6 stamina',()=>{
-   if(farm[k]+qty>24)return say('Storage full','Use your materials or sell a stack to Martha.');
-   if(!canWork(6))return;
-   useTool(tool);farm[k]+=qty;farm[k+'Time']=dueAfter(120);
-   farmDone('Gathered · '+k,'Added '+qty+' '+k+'. This spot replenishes in 2 game hours.',6)
-  },'gather'+k]
- ])
+ return grainPlot()
 }
 function grainPlot(){
  const left=dueIn('grainTime'),qty=6+farm.shovel;
@@ -228,22 +218,6 @@ function buildFarm(){
    w.ball(x,h+.07,z,.104,.235,.108,ripe?'ffd34d':'b0ce48')
   }
  },()=>!!farm.grainTime&&ripe===!dueIn('grainTime'));
- prop('Outcrop',9.3,13.65,w=>{
-  for(let i=0;i<6;i++)w.ball(Math.cos(i*2)*.29,0,Math.sin(i*2)*.29,.62,.46+i*.08,.61,'6c7380')
- });
- prop('Mineral caps',9.3,13.65,w=>{
-  for(let j=0;j<4;j++)w.solid(j*.16-.24,.51,0,.19,.64-.056*j,.21,'8ddada',[[0,.94],[.76,1],[1,.03]])
- },()=>!dueIn('stoneTime'));
- prop('Old stump',6.5,13.65,w=>{
-  w.disc(0,0,0,.76,.48,.76,w.timber);w.disc(0,.48,0,.7,.023,.7,w.edge);
-  w.disc(0,.505,0,.45,.015,.45,w.oak)
- });
- prop('Cut timber',6.5,13.65,w=>{
-  for(let i=0;i<3;i++){
-   const x=(i-1)*.27;
-   w.disc(x,.5,0,.23,.38,.23,w.oak);w.disc(x,.88,0,.19,.015,.19,w.cream)
-  }
- },()=>!dueIn('woodTime'));
  refreshFarm()
 }
 let farmStamp='';
@@ -263,7 +237,7 @@ by('farmBook').onclick=farmBook;
 // Draw the current tool at the hand only during a successful work stroke.
 // A separate parent keeps the authored walk and petting tracks untouched.
 let farmGrip,farmArm,heldTool,workAt;
-function useTool(kind){actionDust(kind);
+function useTool(kind,idle=false){if(!idle){farm.slot8=keys8.indexOf(kind)+1;actionDust(kind)}
  if(!farmArm){
   const arm=player.getDescendants().find(n=>n.name==='ArmR');
   farmArm=new B.TransformNode('Work shoulder',scene);
@@ -273,9 +247,10 @@ function useTool(kind){actionDust(kind);
   scene.onBeforeRenderObservable.add(()=>{
    if(!heldTool)return;
    const t=Math.min(1,(performance.now()-workAt)/1250);
-   if(t===1||screen!=='play'||by('bubble').hidden){
+   if(!playing||indoors||!farm.slot8||screen==='petting'){
     heldTool.dispose();heldTool=null;farmArm.rotation.x=0;return
    }
+   heldTool.setEnabled(!ride&&!inWater()&&screen==='play');
    const lift=Math.sin(Math.PI*t),swing=Math.sin(4*Math.PI*t);
    farmArm.rotation.x=-lift*(1.15+.44*swing);
    farmGrip.rotation.x=heldTool.name==='bucket'?-farmArm.rotation.x:-.23+.35*swing
@@ -300,5 +275,5 @@ function useTool(kind){actionDust(kind);
   }else if(kind==='axe')w.box(0,-.63,.066,.12,.235,.26,metal);
   else w.solid(0,-.77,0,.253,.26,.057,metal,[[0,.16],[.28,.92],[.96,1],[1,.6]])
  }
- heldTool=w.finish(kind);heldTool.parent=farmGrip;workAt=performance.now()
+ heldTool=w.finish(kind);heldTool.parent=farmGrip;heldTool.layerMask=0x2fffffff;workAt=performance.now()-(idle?1300:0)
 }

@@ -95,5 +95,5 @@ by('saveNow').onclick=save;
 by('home').onclick=()=>{
  save();
  if(blocked){by('saveText').textContent=blocked+' · Keep playing to retain this session';return}
- playing=false;setPort();stopGame();restoreHost();ride="";jumping=0;lastHour=-1;for(const m of [horse,boat,bike,...roomDecor])m.setEnabled(false);setRoom(false);walk(0);setPose(player,planting.Newcomer[0]);player.rotation.y=-.13;closeTalk();goal=titleCamera();openMenu('welcome')
+ playing=false;setPort();stopGame();restoreHost();ride="";jumping=0;lastHour=-1;for(const m of [horse,boat,...roomDecor])m.setEnabled(false);setRoom(false);walk(0);setPose(player,planting.Newcomer[0]);player.rotation.y=-.13;closeTalk();goal=titleCamera();openMenu('welcome')
 };

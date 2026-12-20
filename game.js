@@ -13,20 +13,23 @@ const points=[
 points.push(...villagePoints);
 installMap();installStops();
 const deepId=points.push(['Deep bed',deepX,deepZ,2.08,'Inspect deep bed'])-1;
-const farmStart=points.length;points.push(...farmSites);townPoints();installRoads();
+const farmStart=points.length;points.push(...farmSites);townPoints();installRoads();locations8();
 function distanceTo(i){
  const p=player.position,[,x,z]=points[i];
  return i===4?Math.hypot(Math.max(0,3.84-Math.abs(p.x),Math.abs(p.x)-8.46),Math.max(0,Math.abs(p.z-z)-3.16)):Math.hypot(x-p.x,z-p.z)
 }
 function nearest(){
  let selected=-1,best=1;
+ if(farm.region===1)return nearest8();
+ if(farm.region===2){const i=forestNear();if(i>=0)return i}
  if(farm.region){
-  for(let i=roadStart+3;i<points.length;i++)if(distanceTo(i)<points[i][3])return i;
+  for(let i=roadStart+3;i<first8;i++)if(distanceTo(i)<points[i][3])return i;
   return -1
  }
  const destination=farm.finished?-1:objective()[3];
  if(activeStop()&&distanceTo(destination)<points[destination][3])return destination;
  points.forEach((row,i)=>{
+  if(i>=first8||i>=roadStart+3)return;
   if(i===10&&farm.stage<7)return;
   if(i>=8&&i<farmStart&&i!==10&&i!==deepId&&destination!==i)return;
   const distance=distanceTo(i)/row[3];
@@ -36,7 +39,8 @@ function nearest(){
  return selected
 }
 function prompt(){
- const next=indoors?roomNear():nearest();
+ const next=farm.shop?(player.position.z>1.87?0:player.position.z<1?1:-1):indoors?roomNear():shore8()?-2:nearest();
+ if(focusRoad===townBase+4&&next===focusRoad)focusRoad=-1;
  if(!indoors){
   for(const [index,bit] of [[0,1],[5,2],[10,8]]){
    points[index][4]=(farm.stage===17&&!(farm.guests&bit)?'Greet ':'Talk to ')+points[index][0]
@@ -50,8 +54,8 @@ function prompt(){
   points[deepId][4]=farm.gift?gardenLabel():"Inspect deep bed";
   points[7][4]=!farm.lesson?'Inspect the soil':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
  }
- const label=next<0?'':indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
- if(next>=0&&(next!==near||by('prompt').dataset.label!==label)){const el=by('prompt');el.dataset.label=label;el.innerHTML='<kbd>E</kbd>'+el.dataset.label}
+ const label=next===-2?(bought(6)?'Swim or launch boat':'Swim') :next<0?'':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
+ if(next!==-1&&(next!==near||by('prompt').dataset.label!==label)){const el=by('prompt');el.dataset.label=label;el.innerHTML='<kbd>E</kbd>'+el.dataset.label}
  near=next;
  by('map7').hidden=indoors||!by('bubble').hidden;by('dogs').hidden=indoors||!by('bubble').hidden||next>=0||mode!==0;
  const hidePrompt=near===-1||!by('bubble').hidden;
@@ -67,8 +71,10 @@ function frameScene(a,b,r){
 function closeTalk(){if(storyView){goal.splice(3,3,...storyView);storyView=null}by('bubble').hidden=true;pad.clear();if(playing)canvas.focus();if(playing&&screen==='play'&&farm.opened<chapter())chapterPage()}
 function talk(){
  if(!by('bubble').hidden){closeTalk();return}
- if(screen!=='play')return;if(indoors)return roomTalk();
- const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
+ if(screen!=='play')return;if(farm.shop){prompt();return near===0?door8(-1):near===1?counter8():undefined}if(indoors)return roomTalk();
+ if(shore8())return swim8();const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
+ if(i>=treeStart8)return fell8(i-treeStart8);
+ if(i>=first8)return squareTalk(i-first8);
  if(i>=roadStart)return roadTalk(i-roadStart);
  if(i>=townBase)return townTalk(i-townBase);
  if(i>=farmStart){player.rotation.y=Math.atan2(points[i][1]-player.position.x,points[i][2]-player.position.z);return farmAction(i-farmStart)}
@@ -93,7 +99,7 @@ by('start').onclick=()=>{
  }
  goal=[player.position.x,1.04,player.position.z,loaded?.yaw??0,loaded?.pitch||.155,prefs.distance];
  if(loaded)look=goal.slice();
- focusRoad=-1;setPort();refreshVillage();updateTown();showHost();showCrop();near=-1;startedAt=savedAt=performance.now();openMenu('play');task();prompt();sound.mix();
+ slotStamp="";focusRoad=-1;setPort();insideShop();dress8();refreshVillage();updateTown();showHost();showCrop();near=-1;startedAt=savedAt=performance.now();openMenu('play');task();prompt();sound.mix();
  lastPaw=null;if(!loaded)startOpening();else if(farm.opened<chapter())chapterPage();
  if(blocked)by('save').textContent=blocked;
  save()
@@ -112,14 +118,14 @@ function tick(){
  scene.animationsEnabled=!playing||(screen==='play'||screen==='passage'||screen==='raising'||screen==='supper'||screen==='homecoming'||inCinema())&&!suspended;
  const ease=1-Math.exp(-dt*9);
  for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
- animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera();if(!indoors&&!farm.region)trees(false);wayfinding();
+ animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera();if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  engine._drawCalls.fetchNewFrame();scene.render();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M7 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M8 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -130,7 +136,7 @@ function tick(){
  player=lib.Newcomer.root;player.rotation.y=-.13;
  await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
  await batch(['Martha','Elias'],attach);
- loadProgress(94);summer();marketScene();buildRoots();buildVillage();buildLights();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();roadSigns();showCrop();quality();tick();await scene.whenReadyAsync();tick();loadProgress(100);
+ loadProgress(94);summer();marketScene();buildRoots();buildVillage();buildLights();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();roadSigns();crossroads8();showCrop();quality();tick();await scene.whenReadyAsync();tick();loadProgress(100);
  by('boot').classList.add('depart');setTimeout(()=>by('boot').hidden=true,460);
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)

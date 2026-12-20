@@ -11,7 +11,7 @@ function greenGround(x,z){
 function townPoints(){
  townBase=points.length;
  for(const [i,x] of homeX.entries())points.push([villagerNames[i]+'’s house',x,30.6,1.65,'Visit '+villagerNames[i]]);
- points.push(['Village green',4,23,2.1,'Check today’s gathering'],['Bench',7,25,1.58,'Sit and watch'],['Apple tree',10,19,2.32,'Pick apples'],['Glasshouse',14,24,2.4,'Inspect glasshouse'],['Barn',18,21,2.4,'Visit the barn'],['Extra field',8,22,1.55,'Tend the extra field'],['Pond',-5.1,18.95,1.55,'Skip a stone']);
+ points.push(['Lantern Row',4,23,2.1,'Check today’s gathering'],['Bench',7,25,1.58,'Sit and watch'],['Apple tree',10,19,2.32,'Pick apples'],['Glasshouse',14,24,2.4,'Inspect glasshouse'],['Barn',18,21,2.4,'Visit the barn'],['Extra field',8,22,1.55,'Tend the extra field'],['Pond',-5.1,18.95,1.55,'Skip a stone']);
  for(const [name,x,z] of treasures)points.push([name,x,z,1.12,'Investigate'])
 }
 function townTalk(n){
@@ -36,7 +36,7 @@ function townTalk(n){
  say(upgrades[upgrade],['A crisp apple restores up to 25 stamina.','You saved a wild seed.','Two extra bottles of milk are ready.','The second plot yielded four wheat.'][n-6])
 }
 function neighbours(){
- farmPanel('Lantern Row','Walk past the turnips and the pond to visit each cottage. Bring gifts or stay for tea.\n\n'+castIds.map((id,i)=>villagerNames[i]+' · '+farm['likes'+id]+'/100 · '+['Roll','Carrot','Eggs','Wood'][i]).join('\n'),[],lifeMenu)
+ farmPanel('Lantern Row','Walk past the turnips and the pond to visit each cottage. Bring gifts or stay for tea.\n\n'+castIds.map((id,i)=>villagerNames[i]+' · '+farm['likes'+id]+'/100 · '+['Roll','Carrot','Eggs','Wood'][i]).join('\n'),[],journal)
 }
 function roomHost(){
  const n=farm.home-1,id=castIds[n],name=villagerNames[n],like='likes'+id,visit='visit'+id,gift='present'+id;
@@ -53,14 +53,14 @@ function roomHost(){
    'Before I had the stall I carried baskets from house to house. The bottom always fell out at the worst moment.',
    'Hear that creak? My first floorboard. I kept it so I’d always know when a friend came in.'
   ][n];
-  if(prev>=25)response=['Let’s stay for tea. I saved you the seat by the window.','Leave the watering to me today. I know how much work that garden takes.','I kept some special seed behind the counter for you.','I saved a few good pieces from the last repair for you.'][n];
+  if(prev>=25)response=['Let’s stay for tea. I saved you the seat by the window.','Leave the watering to me today. I know how much work that garden takes.','I kept some special seed behind the counter for you.','I put aside your share of the repair money.'][n];
   if(farm[like]>=25&&farm['favours'+id]!==day69()){
    farm['favours'+id]=day69();
    if(n===0)energy=Math.min(100,energy+25);
    if(n===1)waterPlots(true);
    if(n===2)farm.seedMagic++;
-   if(n===3)farm.wood=Math.min(24,farm.wood+3);
-   response+=' '+['Tea restores up to 25 stamina.','I’ve watered any growing rows.','Here’s a wild seed.','Take up to three wood.'][n]
+   if(n===3)farm.coins+=6;
+   response+=' '+['Tea restores up to 25 stamina.','I’ve watered any growing rows.','Here’s a wild seed.','Here are six coins.'][n]
   }
   murmur(id,response);say(name+' · '+farm[like]+'/100',giving?'Thank you! You remembered my favourite. '+response:memory+response)
  }

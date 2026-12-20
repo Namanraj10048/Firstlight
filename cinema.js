@@ -13,7 +13,7 @@ const vistas={
 };
 // Portraits use the actual actors and their authored idle animation.
 const prologue=[
- ['The valley','Marigold Farm','A lane, a market and a little farm at the end of the road.','farm'],
+ ['The valley','Marigold Farm','Two markets lie on either side of the farm. Beyond them wait the Whispering Woods and Azure Coast.','farm'],
  ['Home','The blue door','Someone has fixed the latch. A letter waits on the step.','door'],
  ['The kitchen garden','Among the rows','Berries on one side, sweetcorn on the other. One bed is still empty.','beds'],
  ['Your neighbour','Elias','He can coax a seed out of almost anything. Ask him about the empty bed.',[5,1.37,.68,2.7]],
@@ -86,7 +86,7 @@ function chapterPage(){
  by('recap').hidden=c===1;
  by('recapName').textContent=c===1?'':'✓  '+chapters[c-1]+' complete';
  by('recapText').textContent=recap(c);
- sceneText('Chapter '+roman[c]+'   /   VI',chapters[c],pages[c][1]);
+ sceneText('Guided chapter '+roman[c]+'   /   VI',chapters[c],lessons8[c]);
  by('pageDots').innerHTML=roman.slice(1).map((n,i)=>'<span class="'+(i<c?'lit':'')+'">'+(i+1===c?'◆':'◇')+'</span>').join('');
  by('beginPage').textContent='Begin chapter '+roman[c];
  by('sceneCopy').style.opacity='1';

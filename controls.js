@@ -25,7 +25,9 @@ window.onkeydown=e=>{
   }else{lastTap=e.code;tapTime=now}
  }else resetStride();
  if(e.code==='KeyG')return map7();
- if(e.code==='KeyL')return lifeMenu();
+ if(/^(Digit|Numpad)[1-5]$/.test(e.code))return select8(Number(e.code.at(-1))-1);
+ if(e.code==='KeyH')return callHorse();
+ if(e.code==='KeyC'&&!indoors&&by('bubble').hidden)return photoMode();
  if(e.code==='KeyR'){ride='';return}
  if(e.code==='Space'){e.preventDefault();return hop()}
  pad.add(e.code);
@@ -132,6 +134,11 @@ function farmCamera(){
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);
  let lift=0;
+ if(x< -10&&z>8&&z<12&&Math.abs(dz)>1.2)lift=3.4;
+ if(farm.region===1&&Math.abs(x)<9.95&&Math.abs(x+dx)>9.45){
+  const k=clamp((Math.sign(x+dx)*9.45-x)/dx,.1,1);
+  camera.position.set(x+dx*k,y+2.48,z+dz*k);camera.setTarget(new V(x,y,z));return
+ }
  if(playing&&!farm.region&&dz>0&&z+dz>30.4&&z<30.4){
   const k=(30.4-z)/dz;
   if(homeX.some(u=>Math.abs(x+dx*k-u)<2.82)){camera.position.set(x+dx*k,y+2.1+r*.24,z+dz*k);camera.setTarget(new V(x,y,z));return}

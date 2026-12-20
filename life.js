@@ -1,8 +1,8 @@
 const castIds=[0,5,6,10],homeX=[-7,1,9,17],villagerNames=['Pip','Elias','Martha','Rowan'];
 const seasons69=['Clear','Rain','Breeze','Misty','Storm','Sun shower','Snow'];
 const changes=['Golden','Giant','Dew-kissed','Frosted','Moonlit','Rainbow'];
-const upgrades=['Greenhouse','Orchard','Barn','Irrigation','Bicycle','Riding horse','Pond boat','Extra field'];
-const prices=[68,55,85,60,45,125,75,90];
+const upgrades=['Greenhouse','Orchard','Barn','Irrigation',,'Riding horse','Pond boat','Extra field'];
+const prices=[68,55,85,60,0,125,75,90];
 const bought=i=>!!(farm.projects&(1<<i));
 const day69=()=>clock.read().dayNumber+1;
 function lifeDefaults(){
@@ -39,36 +39,15 @@ function pathsMenu(){
    if(c===6&&!farm.dedication)return farmPanel('Your dedication','Who is your lantern for?',[['Those who made me welcome',()=>{farm.dedication='home';finish()},'toHome'],['The next traveller',()=>{farm.dedication='road';finish()},'toRoad']],pathsMenu);
    finish()
   }:null,'ownPath']
- ],lifeMenu)
-}
-function lifeMenu(){
- if(screen!=='play'||indoors||!by('bubble').hidden)return;
- const w=weather();
- farmPanel('A day in the valley',seasons69[w]+' · '+calendarText()+'\n'+dayEvent()[0]+'\nWalk away from the blue door past the turnips for the pond and four neighbours’ houses.',[
-  ['My chapter · choose any three',pathsMenu,'lifeGoals'],
-  ['Neighbours & visits',neighbours,'friends'],
-  ['Farm improvements',buildMenu,'buildMenu'],
-  ['Play & travel',leisure,'leisure'],
-  ['Field notes · '+farm.snapshotCount+' photographs',notesMenu,'notes69']
- ])
+ ],journal)
 }
 function notesMenu(){
- farmPanel('Collected memories','Rare crops · '+(changes.filter((_,i)=>farm.mutations&(1<<i)).join(', ')||'None yet')+'\nWild seeds · '+farm.seedMagic+'\nFinds · '+(treasures.filter((_,i)=>farm.discover&(1<<i)).map(t=>t[0]).join(', ')||'Explore off the paths')+'\nWater crops for higher quality. Harvest at dawn, by moonlight or after sun showers for unusual varieties. A wild seed is used on your next harvest.',[],lifeMenu)
+ farmPanel('Collected memories','Rare crops · '+(changes.filter((_,i)=>farm.mutations&(1<<i)).join(', ')||'None yet')+'\nWild seeds · '+farm.seedMagic+'\nFinds · '+(treasures.filter((_,i)=>farm.discover&(1<<i)).map(t=>t[0]).join(', ')||'Explore off the paths')+'\nWater crops for higher quality. Harvest at dawn, by moonlight or after sun showers for unusual varieties. A wild seed is used on your next harvest.',[],journal)
 }
 function buildMenu(){
- farmPanel('Grow your farm','Improvements appear around the green beyond the turnips. Travel purchases unlock in Play & travel.',upgrades.map((n,i)=>[n+(bought(i)?' · Owned':' · '+prices[i]+' coins'),!bought(i)&&farm.coins>=prices[i]?()=>{
-  farm.coins-=prices[i];farm.projects|=1<<i;updateTown();task();save();buildMenu()
- }:null,'project'+i]),lifeMenu)
-}
-function leisure(){
- const wet=inWater();
- farmPanel('Take the afternoon off','Space to jump or splash. R to dismount. Walk into the pond to swim. Use B to play with your dogs.',[
-  ['Rest in the grass',()=>restView('Watch the clouds'), 'watch'],
-  ['Frame a photograph',()=>photoMode(),'photo'],
-  ['Picnic · 1 roll',farm.rolls?()=>{farm.rolls--;energy=Math.min(100,energy+20);companions.forEach((d,i)=>{if(!resting(i))earnBond(i,3)});markLife(8);restView('A picnic together')}:null,'picnic'],
-  ...['bike','horse','boat'].map((id,i)=>[upgrades[i+4]+(bought(i)?i===2?' · in pond':'':' · locked'),bought(i)&&wet===(i===2)?()=>mount(id):null,'ride'+i]),
-  ['Ring a bell',()=>{soundCue(1110,.5);soundCue(1470,.43,.03,.11)},'bell']
- ],lifeMenu)
+ farmPanel('Grow your farm','G guides you to Lantern Row. H calls your horse. Press E at the pond to swim or launch your boat.',upgrades.map((n,i)=>[n+(bought(i)?' · Owned':' · '+price8(prices[i])+' coins'),!bought(i)&&farm.coins>=price8(prices[i])?()=>{
+  farm.coins-=price8(prices[i]);farm.projects|=1<<i;updateTown();task();save();buildMenu()
+ }:null,'project'+i]).filter(Boolean),farmBook)
 }
 function restView(text){
  markLife(8);frameScene(goal[3]+1.45,.08,4.1);energy=Math.min(100,energy+3);
@@ -102,11 +81,11 @@ function discover(i){
  farm.discover|=1<<i;markLife(8);farm.seedMagic++;farm.coins+=7;soundCue(733,.41);say(treasures[i][0],'You add a sketch to your field notes and find a wild seed and 7 coins.')
 }
 const events=[
- ['A basket on the green','The neighbours left two rolls for the new farmer.'],
+ ['A basket at Lantern Row','The neighbours left two rolls for the new farmer.'],
  ['Travelling seed seller','A pair of wild seeds free today.'],
  ['Potluck supper','Bring one egg for the cook.'],
  ['Lost parcel','Return the parcel to the letter box beside Pip’s door.'],
- ['Starlight gathering','Visit the board on the green after sunset.'],
+ ['Starlight gathering','Visit the board at Lantern Row after sunset.'],
  ['Wood for the village','Donate two wood to mend a broken shutter.']
 ];
 const dayEvent=()=>events[(day69()-1)%events.length];

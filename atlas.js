@@ -1,11 +1,11 @@
 // M7. The first three stops share the valley. The last three use a separate render layer.
 const atlas=[
  ['Marigold Farm',-.56,8.24,0,0,'Home'],
- ['East Market',18.6,9.78,0,0,'Follow Market Street east through the farm fence.'],
+ ['East Market',18.6,9.78,0,0,'At the lamps, take the right road through the farm fence.'],
  ['Willow Bend',34,10.64,10,0,'Open Rowan’s gate and walk past the first bend.'],
- ['Western Market',15.22,10.29,2,60,'Agree terms with Martha for her letter. Look for the red arch as you enter East Market.'],
- ['Whispering Woods',36.9,11.76,11,150,'Gather the willow rods. Take 3 wood to Rowan’s bridge at the far end of Willow Bend.'],
- ['Azure Coast',23.64,14.53,14,300,'Arrange help for the arch. Bring 4 stone to the blue road marker northeast of Martha.']
+ ['Western Market',-19,10.26,2,60,'Agree terms with Martha for her letter. At Pip’s lamps, take the left road to the red arch. Baker, forge, tailor and pet shop.'],
+ ['Whispering Woods',36.9,11.76,11,150,'Gather the willow rods. Cross Rowan’s bridge at the far end of Willow Bend.'],
+ ['Azure Coast',23.64,14.53,14,300,'Arrange help for the arch. Find the blue road marker northeast of Martha.']
 ];
 const trails=['Beyond the Stalls','Where the Trees Whisper','The First Horizon'];
 const finds7=['A brass token from the first market fair','A pressed fern with silver veins','A shell the colour of the sunrise'];
@@ -18,6 +18,7 @@ let roadStart,portMesh,token7,trip7,focusRoad=-1,roadSky,ambience7=0;
 const portMask=0x20000000;
 function portFree(x,z,r){
  if(!r||Math.abs(x)>13.8||z<87||z>113)return false;
+ if(r===1&&Math.abs(Math.abs(x)-6)<1.42&&(Math.abs(z-90)<1||Math.abs(z-110)<1))return false;
  if(z<87.6&&Math.abs(Math.abs(x)-1.58)<.43)return false;
  if(r===3&&z>106&&Math.abs(x)>1.48)return false;
  if(r===1&&Math.hypot(x-3.2,z-101)<.7)return false;
@@ -44,10 +45,10 @@ function map7(){
  if(!playing||screen!=='play'||indoors||!by('bubble').hidden||!by('lens').hidden)return;
  markRoads();walk(0);speakerId=-1;
  const pos=player.position,here=farm.region?farm.region+2:pos.x>25?2:pos.x>=14.86&&pos.z<16.86?1:0;
- panel('WAYFARER’S ATLAS   /   '+farm.coins+' COINS','The valley','Mist clears on your first visit. Select a place for directions or free travel.',[]);
+ panel('WAYFARER’S ATLAS   /   '+farm.coins+' COINS','The valley','At the lamps, turn left for Western Market or right for East Market. Explore beyond the gates for ruins and a seaside village.',[]);
  const map=document.createElement('div');map.id='atlas';
- map.innerHTML='<svg viewBox="0 0 500 285" preserveAspectRatio="none" aria-hidden="true"><path fill="#85bdbb" d="M0 251Q105 200 216 220T500 184V285H0Z"/><path fill="#709675" d="M280 0L335 62 375 17 396 41 439 6 500 79V0Z"/><path fill="none" stroke="#a97042" stroke-dasharray="5 5" stroke-width="3" d="M85 100 Q190 91 240 141 L404 143 421 50 M240 141L355 239 M240 141L99 202"/></svg>';
- const loc=[[19,74],[48,48],[81,51],[17,30],[78,14],[70,84]];
+ map.innerHTML='<svg viewBox="0 0 500 285" preserveAspectRatio="none" aria-hidden="true"><path fill="#85bdbb" d="M0 251Q105 200 216 220T500 184V285H0Z"/><path fill="#709675" d="M280 0L335 62 375 17 396 41 439 6 500 79V0Z"/><path fill="none" stroke="#a97042" stroke-dasharray="5 5" stroke-width="3" d="M85 100 L193 141 302 141 L404 143 421 50 M302 141L355 239 M193 141L193 214"/></svg>';
+ const loc=[[39,75],[58,48],[84,56],[17,35],[78,14],[70,84]];
  atlas.forEach(([name],i)=>{
   const b=document.createElement('button'),seen=farm.travel&1<<i;
   b.id='place'+i;b.className=(seen?'visited ':'')+(i===here?'here':'');
@@ -56,18 +57,18 @@ function map7(){
   b.onclick=()=>{openMenu('play');roadInfo(i,false)};map.append(b)
  });
  by('counter').lastElementChild.before(map);
+ if(!farm.region){const b=document.createElement('button');b.textContent='Guide me to Lantern Row · pond & noticeboard';b.id='guideRow';b.onclick=()=>{openMenu('play');guideRow()};map.after(b)}
 }
 function roadInfo(i,gate){
  const [name,x,z,stage,fee,guide]=atlas[i],seen=farm.travel&1<<i;
- const ready=farm.stage>=stage,material=i===4?'wood':i===5?'stone':'',qty=i-1;
- const need=material?Math.max(0,qty-farm[material]):0;
- const enough=farm.coins>=fee&&!need,short=Math.max(0,fee-farm.coins);
+ const ready=farm.stage>=stage;
+ const enough=farm.coins>=fee,short=Math.max(0,fee-farm.coins);
  const body=seen?'Route open · Free travel'+(i>=3&&farm.souvenirs&1<<(i-3)?'\n'+finds7[i-3]:''):guide+
-  (i>=3?'\n\n'+(ready?'Story requirement met':'Story requirement pending')+'\nOne time · '+fee+' coins'+(material?' + '+qty+' '+material:'')+'\n'+(short||need?'Still needed · '+[short&&short+' coins',need&&need+' '+material].filter(Boolean).join(', '):'Supplies ready'):'');
+  (i>=3?'\n\n'+(ready?'Story requirement met':'Story requirement pending')+'\nOne time · '+fee+' coins'+'\n'+(short?'Still needed · '+short+' coins':'Supplies ready'):'');
  const actions=[];
  if(seen)actions.push([gate?'Enter again':'Travel here',()=>depart7(i,false),'travel7']);
  else if(gate){
-  actions.push(['Confirm · '+fee+' coins'+(material?' + '+qty+' '+material:''),ready&&enough&&!blocked?()=>depart7(i,true):null,'pay7']);
+  actions.push(['Confirm · '+fee+' coins',ready&&enough&&!blocked?()=>depart7(i,true):null,'pay7']);
   if(ready){
    const tier=farm.stage>=14?2:farm.stage>=11?1:0;
    const [item,count,pay]=[['wheat',3,20],['milk',2,42],['wool',2,75]][tier];
@@ -93,9 +94,8 @@ function depart7(i,pay,returning=false){
  if(farm.stage<min)return;
  const previous={...farm},old=player.position.clone(),yaw=player.rotation.y;
  if(pay){
-  const item=i===4?'wood':i===5?'stone':null;
-  if(blocked||farm.travel&1<<i||farm.coins<cost||item&&farm[item]<i-1||from||indoors||Math.hypot(old.x-x,old.z-z)>1.55)return;
-  farm.coins-=cost;if(item)farm[item]-=i-1;farm.travel|=1<<i;markLife(8)
+  if(blocked||farm.travel&1<<i||farm.coins<cost||from||indoors||Math.hypot(old.x-x,old.z-z)>1.55)return;
+  farm.coins-=cost;farm.travel|=1<<i;markLife(8)
  }else if(!returning&&!(farm.travel&1<<i))return;
  stopGame();ride='';jumping=0;focusRoad=-1;by('news').hidden=true;
  farm.region=Math.max(0,i-2);
@@ -103,12 +103,13 @@ function depart7(i,pay,returning=false){
  const [a,b]=farm.region?[0,92]:dest.slice(1,3);
  if(!(farm.region?portFree(a,b,farm.region):free(a,b,false))){farm=previous;return say('Road closed','Try again after the gathering.')}
  settle(a,b,farm.region?0:Math.PI);
+ if(returning&&from===1){goal[3]=-Math.PI/2;look=goal.slice()}
  if(farm.region){goal[3]=Math.PI;look=goal.slice()}
  save();
- if(blocked&&pay){farm=previous;settle(old.x,old.z,yaw);return say('Travel cancelled',blocked+'. Your coins and materials are safe.')}
- trip7={i,first:pay,time:0,duration:pay?14:1.05};
+ if(blocked&&pay){farm=previous;settle(old.x,old.z,yaw);return say('Travel cancelled',blocked+'. Your coins are safe.')}
+ trip7={i,first:pay,time:0,duration:pay?i===3?23:14:1.05};
  openMenu('travel');by('hud').hidden=true;
- by('roadScene').hidden=false;by('roadTitle').textContent=atlas[farm.region?i:returning?from===2?2:1:i][0];
+ by('roadScene').hidden=false;by('roadTitle').textContent=returning&&from===1?'West Road':atlas[farm.region?i:returning?from===2?2:1:i][0];
  by('roadSub').textContent=pay?trails[i-3]:'On the road';by('skip7').hidden=!pay;
  by('shade7').style.opacity=1;setPort();task();soundCue([330,392,440,523,294,659][i],.6)
 }
@@ -148,10 +149,10 @@ function roadSigns(){
 }
 function setPort(){
  const r=playing?farm.region:0;
- portMesh?.dispose();token7?.dispose();portMesh=token7=null;
+ disposeSquare();portMesh?.dispose();token7?.dispose();portMesh=token7=null;
  camera.layerMask=indoors?0x10000000:r?portMask:0x0fffffff;
  roadSky.position.z=r?100:0;
- for(const m of [...player.getChildMeshes(),...companions.flatMap(d=>d.root.getChildMeshes()),horse,boat,bike,stick])m.layerMask|=portMask;
+ for(const m of [...player.getChildMeshes(),...companions.flatMap(d=>d.root.getChildMeshes()),horse,boat,stick])m.layerMask|=portMask;
  for(const [i,d] of companions.entries())d.root.setEnabled(playing&&!indoors&&(!r||!resting(i)));
  lastPaw=null;
  if(!r)return;
@@ -172,8 +173,8 @@ function setPort(){
  w.box(0,.003,96,3.2,.015,19,wood?'b59961':coast?'ebc583':'f2cf97');
  for(const [x,z] of portObstacles(r)){
   if(wood){
-   w.disc(x,0,z,1,6,1,w.timber);
-   for(let j=0;j<3;j++)w.ball(x,2.9+j*1.66,z,5.3-j,4.5,5.3-j,['285946','39795a','619652'][j]);
+   tree8(x,z,forest8.length);
+   
    w.flowers(x-.84,0,z);continue
   }
   const c=coast?'287899':z===99?w.red:z===93?w.pine:'9c5638';
@@ -197,13 +198,10 @@ function setPort(){
  }else if(!coast){
   for(const [y,d,c] of [[0,4.8,'997361'],[.44,4.51,'fce4b6'],[.57,4,'47afbd'],[.61,.63,w.cream],[1.37,2.53,w.cream],[1.69,2.21,'5abfcc']])w.disc(0,y,101,d,d===.63?.8:d===4.8?.45:d===2.53?.32:.14,d,c);
   for(let j=0;j<12;j++)for(const s of [-1,1])w.ball(s*j*.158,1.88+.47*Math.sin(j*.36)-j*j*.007,101,.11,.16,.11,'9de5ee');
-  // A visitor casting a token by the fountain.
-  for(const s of [-1,1])w.disc(3.2,0,101+s*.12,.18,.7,.18,w.timber);
-  w.ball(3.2,.56,101,.56,.76,.58,w.blue);w.ball(3.2,1.26,101,.47,.52,.47,'bc7749');
-  w.disc(3.2,1.69,101,.79,.09,.79,w.gold);w.disc(3.2,1.76,101,.49,.19,.49,w.oak);
-  for(let a=0;a<5;a++)w.ball(3.12-a*.09,1.04+a*.075,101.28,.19,.21,.21,a===4?'bc7749':w.blue);
+  const visitor=resident8('Harbour guest',5,'3868a5',portMask);
+  visitor.position.set(3.2,0,101);visitor.rotation.y=-Math.PI/2;layers8.push(visitor);
   w.box(0,0,116,5,10,4,w.oak);w.disc(0,10,116,6,1,6,w.red);
-  w.ball(0,6.5,113.93,3.28,3.28,.15,w.cream);w.box(0,8,113.8,.1,1.14,.1,w.timber);w.box(0,8,113.8,.99,.1,.1,w.timber)
+  w.ball(0,6.5,113.93,3.28,3.28,.15,w.cream);
  }
  for(let j=0;j<12;j++)w.box(0,.025,87+j*.19,2.9,.055,.17,w.oak);
  for(const s of [-1,1]){w.box(s*1.58,0,87,.18,2.56,.23,w.timber);w.ball(s*1.58,2.52,87,.39,.49,.39,w.gold)}
@@ -225,7 +223,7 @@ function setPort(){
   for(let j=0;j<24;j++)w.disc(3.1*Math.sin(j*.262),.01,101+3.1*Math.cos(j*.262),.73,.035,.7,'f1d7aa')
  }
  w.ball(6,.15,104,.37,.43,.37,w.gold);w.flowers(6.4,0,104);
- portMesh=w.finish(atlas[r+2][0]);portMesh.layerMask=portMask;
+ if(r===1)square8(w);portMesh=w.finish(atlas[r+2][0]);portMesh.layerMask=portMask;
  const t=workshop();t.ball(0,0,0,.21,.24,.17,w.gold);token7=t.finish('Glimmer');token7.layerMask=portMask
 }
 function regional7(dt){

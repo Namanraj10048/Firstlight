@@ -24,7 +24,7 @@ async function meadow(){
  vec2 feet=abs(vec2(dot(d,vec2(.669,.743)),dot(d,vec2(-.743,.669)))-vec2(0.,-.055))-vec2(.285,.51);
  ao+=.61*exp(-dot(feet,feet)*27.);
  vec2 plan=u*.5;
- float lane=length(vec2(max(0.,abs(plan.x-5.45)-5.25),plan.y-5.12+.14*sin(u.x*1.3)));
+ float lane=length(vec2(max(0.,abs(plan.x-.3)-10.4),plan.y-5.12+.14*sin(u.x*1.3)));
  float plaza=length((plan-vec2(9.92,4.74))*vec2(.87,1.));
  float path=min(lane-.75,plaza-2.8)+.051*sin(u.x*8.+sin(u.y*19.));
  float bend=length(vec2(max(0.,abs(plan.x-15.)-4.1),plan.y-5.32+.13*sin(2.*u.x)));

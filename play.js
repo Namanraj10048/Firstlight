@@ -1,5 +1,5 @@
 // Movement, companion play and field actions. Temporary activities never change a story stage.
-let jumping=0,ride='',pace=0,gameTime=0,outing=null,stick,boat,bike,horse,swimRig,playNote=0;
+let jumping=0,ride='',pace=0,gameTime=0,outing=null,stick,boat,horse,swimRig,playNote=0;
 const pond=(x,z)=>((x+5.1)/4.5)**2+((z-22.7)/3.65)**2<1;
 function inWater(p=player.position){return !indoors&&pond(p.x,p.z)}
 function hintLife(line){
@@ -11,7 +11,7 @@ function hop(){
  jumping=.001;sound.step(.42)
 }
 function travelSpeed(dt,run,walking){
- const fast=ride==='horse'?6.05:ride==='bike'?5.4:run?worldRules.run:worldRules.walk;
+ const fast=ride==='horse'?6.05:run?worldRules.run:worldRules.walk;
  const speed=indoors?worldRules.walk:inWater()?ride==='boat'?3.2:1.57:fast;
  pace=walking?Math.min(speed,pace+dt*14):0;
  return pace
@@ -25,7 +25,7 @@ function fieldPlay(dt){
  if(jumping>=.74||wet||indoors)jumping=0;
  const jump=jumping?Math.sin(jumping/.74*Math.PI)*.73:0;
  const swim=wet&&ride!=='boat';
- player.position.y=jump+(swim?-.81+.05*Math.sin(gameTime*5):ride==='horse'?.65:ride==='bike'?.22:ride==='boat'?.08:0);
+ player.position.y=jump+(swim?-.81+.05*Math.sin(gameTime*5):ride==='horse'?.65:ride==='boat'?.08:0);
  if(!swimRig){
   swimRig=['ArmL','ArmR','ThighL','ThighR'].map(name=>{
    const n=player.getDescendants().find(m=>m.name===name);
@@ -38,7 +38,7 @@ function fieldPlay(dt){
   n.rotation.x=swim?(j<2?-1.3+Math.sin(phase):.46*Math.cos(phase)):ride?(j<2?-.98:-.95):-.48*jump;
   n.rotation.z=swim&&j<2?(j?-.81:.81)*Math.cos(phase):0
  });
- for(const [id,m] of [['bike',bike],['horse',horse],['boat',boat]]){
+ for(const [id,m] of [['horse',horse],['boat',boat]]){
   m.setEnabled(ride===id);
   if(ride===id){
    m.position.set(p.x,jump+(id==='horse'&&mode ? .04*Math.abs(Math.sin(gameTime*10)):0),p.z);
@@ -171,32 +171,28 @@ function buildRides(){
   for(const a of [-1,1])h.disc(s*.21,0,a*.49,.17,.88,.18,w.timber)
  }
  horse=h.finish('Chestnut');
- const b=workshop();
- for(const s of [-1,1]){
-  for(let j=0;j<22;j++)b.ball(0,.35+.32*Math.sin(j*.286),s*.57+.32*Math.cos(j*.286),.09,.109,.11,w.dark);
-  b.box(0,.32,s*.57,.07,s<0?.55:.91,.07,w.red)
- }
- b.box(0,.67,0,.08,.09,1.17,w.red);b.box(0,1.19,.57,.73,.071,.07,w.dark);b.box(0,.82,0,.27,.07,.42,w.timber);bike=b.finish('Bicycle');
+
  const g=workshop();
  g.disc(0,.07,0,1.42,.29,2.52,w.oak);g.disc(0,.36,0,1.27,.03,2.33,w.timber);g.box(0,.4,0,1.39,.1,.52,w.cream);boat=g.finish('Skiff');
- for(const m of [stick,boat,horse,bike])m.setEnabled(false)
+ for(const m of [stick,boat,horse])m.setEnabled(false)
 }
 function peopleFree(x,z){
- if(!free(x,z))return false;
+ if(!free(x,z)||!indoors&&!inWater()&&pond(x,z))return false;
  const apart=(a,b,r)=>Math.hypot(x-a,z-b)>=r||Math.hypot(x-a,z-b)>Math.hypot(player.position.x-a,player.position.z-b);
+ if(!indoors&&farm.region===1)return people8.every(m=>apart(m.position.x,m.position.z,.62));
  return indoors?!farm.home||apart(.84,-1.21,.62):towns.every(({actor:{root}})=>!root.isEnabled()||apart(root.position.x,root.position.z,.69))
 }
-by('lifeButton').onclick=lifeMenu;
+
 by('choosePath').onclick=()=>{openMenu('play');pathsMenu()};
 function weatherTick(dt){
- const c=by('weatherFx'),btn=by('lifeButton'),on=playing&&!indoors&&screen==='play'&&!suspended&&by('lens').hidden;
- btn.hidden=!on||!by('bubble').hidden;c.hidden=!on;
+ const c=by('weatherFx'),on=playing&&!indoors&&screen==='play'&&!suspended&&by('lens').hidden;
+ c.hidden=!on;
  if(indoors)by("news").hidden=true;
  if(!on)return;
  const w=weather(),day=day69();
  if(weatherKind!==w||lastHour!==day){
-  btn.textContent=seasons69[w]+' · Life (L)';
-  if(!farm.region&&lastHour!==day)hintLife(dayEvent()[0]+' · Visit the green past the turnips');
+  by('date').title=seasons69[w];
+  if(!farm.region&&lastHour!==day)hintLife(!farm.pip?'G · Discover two markets, the woods and Azure Coast':dayEvent()[0]+' · G → Lantern Row');
   else if(w!==weatherKind)hintLife(seasons69[w]+(rainy(w)?' · Growing crops watered':' · Take a break with Pompy and Evee'));
   weatherKind=w;lastHour=day
  }

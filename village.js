@@ -125,6 +125,7 @@ function buildVillage(){
  const offsets=new Map(),original=vertices.slice();
  for(let i=0;i<parent.length;i++){
   const k=group(i),x=vertices[i*3],z=vertices[i*3+2];
+  if(x< -5&&Math.abs(z-5.1)<2)offsets.set(k,[-8,0]);
   if(x>6&&x<28&&z>-6&&z<17){
    if(z>7&&x<15)offsets.set(k,[0,10]);
    else if(x>11&&z<13)offsets.set(k,[13,0])
@@ -219,41 +220,11 @@ function buildVillage(){
  makeRowan();makeMeeting();buildGathering(prop);refreshVillage()
 }
 function makeRowan(){
- const root=new B.TransformNode('Rowan',scene);setPose(root,[20,0,15.76,Math.PI,1]);
+ const root=model8('Rowan','Elias','226351',0x0fffffff,2);
+ setPose(root,[20,0,15.76,Math.PI,1]);
  villageMeshes.push([root,7,99]);
- const skin='bd704c',hair='572e2b';
- function part(name,x,y,z,draw){
-  const w=workshop();draw(w);const m=w.finish(name);m.parent=root;m.position.set(x,y,z);return m
- }
- part('Joiner',0,0,0,({ball,disc,box,pine,cream,oak,dark,gold})=>{
-  for(const s of [-1,1]){
-   disc(.13*s,.12,0,.22,.52,.24,dark);ball(.13*s,0,.045,.25,.21,.38,hair);
-   ball(.28*s,.77,0,.224,.38,.24,cream);ball(.31*s,.65,.035,.17,.23,.2,skin);
-   box(.14*s,.84,.174,.055,.28,.047,oak);ball(.14*s,.94,.21,.04,.04,.03,gold)
-  }
-  ball(0,.48,0,.62,.7,.45,pine);box(0,.52,.193,.42,.41,.079,oak);
-  box(0,.65,.24,.27,.12,.032,hair);box(.08,.75,.24,.035,.11,.03,gold);
-  ball(-.3,.64,.14,.16,.17,.2,skin);disc(0,1,0,.25,.24,.25,skin)
- });
- const head=part('Rowan head',0,1.15,0,({ball,disc,cream,red,dark,gold})=>{
-  ball(0,.02,-.05,.68,.68,.62,hair);ball(0,0,.04,.63,.59,.61,skin);
-  for(let s of [-1,1]){
-   ball(.31*s,.18,.02,.12,.15,.11,skin);
-   ball(.125*s,.245,.313,.103,.114,.056,cream);ball(.125*s,.25,.339,.063,.095,.035,dark);
-   ball(.125*s-.01,.31,.356,.018,.02,.012,cream);ball(.128*s,.378,.312,.13,.034,.032,hair);
-   ball(.058*s,.15,.352,.153,.064,.062,hair)
-  }
-  ball(0,.191,.337,.12,.088,.099,skin);ball(0,.112,.315,.09,.026,.026,dark);
-  ball(0,.402,-.014,.74,.36,.71,red);disc(0,.444,.115,.74,.062,.69,'9a3228');
-  ball(0,.736,0,.1,.057,.1,gold)
- });
- const arm=part('Rowan forearm',.31,.785,.041,({disc,ball})=>{
-  disc(0,-.245,0,.15,.27,.16,skin);ball(0,-.32,0,.19,.18,.2,skin)
- });
- speakers.set(10,{root,neck:head,pace:1.03,home:Math.PI,time:0,blend:0,
-  gesture:(w,beat)=>{arm.rotation.x=-w*(1.54+.38*beat);arm.rotation.z=.18*w}})
+ speakers.set(10,{root,neck:root.metadata.neck,gesture:root.metadata.gesture,pace:1.03,home:Math.PI,time:0,blend:0})
 }
-
 let meetingActive=false,meetingTable;
 const seats=[[0,0,3.81,0],[5,-1.17,4.02,.62],[6,1.17,4.02,-.62]];
 function makeMeeting(){

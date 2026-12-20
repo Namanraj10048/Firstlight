@@ -6,6 +6,7 @@ function expandFarm(){
 
  for(const rows of Object.values(planting))for(const row of rows){row[0]*=mapScale;row[2]*=mapScale}
  for(const k of ['DistantTree','Boxwood'])for(const row of planting[k])if(row[2]>15.4&&row[2]<37&&row[0]<23)row[2]+=24;
+ for(const rows of [planting.Boxwood,planting.DistantTree])for(const row of rows)if(row[0]<-11&&Math.abs(row[2]-10.26)<3.4)row[0]-=14;
  planting.Boxwood=planting.Boxwood.filter(([x,,z])=>Math.abs(x-deepX)>1.76||Math.abs(z-deepZ)>1.28);
  planting.Cottage[0].splice(0,3,-4.14,0,-10.32);
  for(const p of points){p[1]*=mapScale;p[2]*=mapScale}
@@ -16,7 +17,7 @@ function expandFarm(){
   for(let i=0;i<n;i++)planting.Fence.push([x+(vertical?0:i*1.72),0,z+(vertical?i*1.72:0),vertical?Math.PI/2:0,1.04])
  }
  line(-11.6,-6.108,false,4);line(2.55,-6.108,false,6);
- line(-11.56,-5.25,true,12);line(11.56,-5.25,true,8);line(11.56,13.05,true,2);
+ line(-11.56,-5.25,true,8);line(-11.56,13.05,true,2);line(11.56,-5.25,true,8);line(11.56,13.05,true,2);
  // Denser planting in the larger beds, with unchanged individual stalk heights.
  planting.Turnip=planting.Turnip.flatMap(([x,y,z,a,k])=>[-.225,.225].flatMap(dx=>[-.23,.23].map(dz=>[x+dx,y,z+dz,a+dx,k])));
 }
@@ -38,6 +39,7 @@ restore()
 let bodies,barriers;
 function onFarm(x,z,stage){
  if(z>15.3&&(x<=11.14||z>16.85))return greenGround(x,z);
+ if(x< -11.14)return x>=-20.48&&Math.abs(z-10.26)<1.38;
  if(x>25.24){
   if(stage<10||x>38.9||Math.abs(z-10.64)>(x<32.85 ? .8 : 1.94))return false;
   return stage>=11||Math.hypot(x-38.2,z-10.64)>.53
