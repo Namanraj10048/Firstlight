@@ -160,7 +160,7 @@ function setPort(){
  const w=workshop(),coast=r===3,wood=r===2,ground=wood?'78a055':coast?'f5d599':'deb580';
  w.box(0,-.31,100,70,.31,coast?12:62,ground);
  if(coast){
-  w.box(0,-.31,84,65,.31,21,ground);w.box(0,-.52,192,350,.45,172,'238dad');
+  w.box(0,-.31,84,65,.31,21,ground);const tide=workshop();tide.box(0,-.52,192,350,.45,172,'238dad');const sea=tide.finish('Azure tide');sea.material=mats[9];sea.layerMask=portMask;layers8.push(sea);
   for(let j=0;j<90;j++)w.box(27*Math.sin(j*5),-.06,106.1+j*.22,1.54,.016,.07,'80dada');
   for(let j=0;j<19;j++)w.box(0,0,106+j*.4,3.2,.08,.38,w.oak);
   for(const x of [-1.65,1.65])for(let j=0;j<4;j++)w.disc(x,0,106+j*2,.21,.73,.21,w.timber);

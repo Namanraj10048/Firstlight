@@ -176,7 +176,7 @@ function dogTick(dt){
   head.rotation.z=(d.joy?.32:.084)*Math.sin(t*2.2);
   head.rotation.x=-.1+.3*stride+.07*Math.sin(t*2.7);
   tail.rotation.y=(d.joy?.92:.55)*Math.sin(t*(d.joy?15:7));
-  pos.y=.012*stride*(1-Math.cos(2*d.gait))
+  dog87(d,i,t,dt,stride);pos.y=.012*stride*(1-Math.cos(2*d.gait))
  }
 }
 

@@ -112,7 +112,7 @@ function shed85(){
   else{w.disc(j*.46,1.05,-1.42,.22,.34,.22,w.cream);w.disc(j*.46,1.39,-1.42,.14,.09,.14,w.blue)}
  }
  w.box(0,.025,2.55,2.6,.035,.94,w.pine);
- const m=w.finish(green?'Greenhouse':'Barn');m.layerMask=mask;inside8.push(m);
+ interior87(w,green);const m=w.finish(green?'Greenhouse':'Barn');m.layerMask=mask;inside8.push(m);
  by('hint').textContent='Walk to the worktable or green exit mat'
 }
 function facade85(g,j){

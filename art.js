@@ -20,7 +20,7 @@ varying float fade;
 #endif
 attribute vec4 color;
 #include<instancesDeclaration>
-uniform mat4 viewProjection;uniform float breeze;uniform float kind;
+uniform mat4 viewProjection;uniform vec4 actor87;uniform float breeze;uniform float kind;
 varying vec3 p,n,c;
 varying float height;
 void main(){
@@ -29,7 +29,14 @@ void main(){
  fade=treeOpacity;
 #endif
  vec4 wp=finalWorld*vec4(position,1.);p=wp.xyz;
- if(kind==1.&&position.y>1.8){
+ if(kind==8.){
+   float tip=smoothstep(.025,.32,position.y);
+   vec2 v=p.xz-actor87.xz;
+   vec2 bend=normalize(v+vec2(.001))*max(0.,.72-length(v))*.46;
+   float wave=sin(p.x*1.42+p.z*.57+breeze*1.7)+.43*sin(4.*p.z+breeze*2.4);
+   wp.xz+=tip*(bend+vec2(.039,.016)*wave*actor87.w);p=wp.xyz;
+ }
+ if((kind==1.||kind==6.)&&position.y>1.8){
  float bl=clamp((position.y-1.8)*.45,0.,1.);
  p.x+=bl*.035*sin(breeze+p.y*2.+p.z);wp.x=p.x;
  }
@@ -49,16 +56,16 @@ varying vec3 p,n,c;varying float height;
 #ifdef TREE_FADE
 varying float fade;
 #endif
-uniform vec4 clearView85;uniform float marketLight;uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
+uniform vec4 paws87;uniform vec4 air87;uniform vec4 wake87;uniform vec4 actor87;uniform float breeze;uniform vec4 clearView85;uniform float marketLight;uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
 float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
  vec3 dir=normalize(eye-p);vec3 N=normalize(n);
  if(dot(N,dir)<0.)N=-N;
- vec3 sun=normalize(vec3(-.72,1.,.453));
+ vec3 sun=normalize(vec3(cos(air87.y)*.8,.82+.2*sin(air87.y),.453));
  float key=clamp((dot(N,sun)+.30)/1.30,0.,1.);
  float sky=N.y*.5+.5;
  vec3 base=c;
- if(kind==0.)base*=mix(.84,1.04,smoothstep(.06,.45,p.y));
+ if(kind==0.||kind==8.||kind==9.)base*=mix(.84,1.04,smoothstep(.06,.45,p.y));
  if(kind==1.){
    vec2 plane=vec2(p.x+p.z*.643,p.y+p.z*.35);
    float fleck=hash(floor(plane*37.));
@@ -95,12 +102,46 @@ void main(){
    if(c.r>.87)col=mix(vec3(.721,.863,.91),vec3(1.,.98,.893),smoothstep(-1.,.57,N.y));
  }else col*=mix(.70,1.,smoothstep(0.,.32,p.y));
  col=pow(col*(1.+.17*col)/(1.+.336*col),vec3(.4545));
+ if(kind==9.){
+   vec2 uv=p.xz;
+   float wave=sin(uv.x*3.+sin(uv.y*4.)+breeze*1.8)+sin(uv.y*8.-breeze*2.+sin(uv.x*2.));
+   float rip=length(uv-wake87.xy);
+   float ring=abs(rip-wake87.z*1.71);
+   float foam=(1.-smoothstep(.008,.066,ring))*(1.-smoothstep(.08,1.32,wake87.z))*wake87.w;
+   float wind=sin(uv.x*15.+sin(uv.y*17.+breeze)+breeze*.83);
+   float shine=smoothstep(1.89,2.7,wave+.8*wind);
+   float fresnel=pow(1.-abs(dir.y),3.);
+   float depth=air87.w>2.5?smoothstep(105.8,117.,p.z):1.-smoothstep(.52,1.,length((uv-vec2(-5.1,22.7))/vec2(4.57,3.65)));
+   col=mix(vec3(.22,.77,.72),vec3(.039,.39,.54),depth)+.024*wave;
+   col=mix(col,vec3(.8,.92,.98),.69*fresnel);
+   col+=vec3(.76,.86,.83)*(.48*foam+.43*shine+.26*(1.-smoothstep(.01,.08,abs(depth+.022*wave-.09))));
+ }
+ if(air87.w>1.5&&air87.w<2.5&&p.y<.09&&kind==0.){
+  float sunfleck=sin(p.x*3.1+.32*breeze+sin(p.z*3.))+cos(p.z*5.7+sin(p.x*3.+breeze*.5));
+  col*=.88+.18*smoothstep(-.54,1.6,sunfleck);
+ }
+ if(air87.w>.5&&kind==0.&&p.y<.11&&N.y>.6){
+  vec2 dp=p.xz-actor87.xz;
+  vec2 l=p.xz-paws87.xy,r=p.xz-paws87.zw;
+  float coverage=exp(-dot(dp,dp)*5.1)+.88*exp(-dot(l,l)*8.)+.88*exp(-dot(r,r)*8.);
+  col*=1.-min(.38,coverage*.34);
+ }
  bool market=marketLight>.5;
  float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:6.))*(market?.018:.053));
  if(market)col=clamp(mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.24)*1.06,0.,1.);
  if(kind==3.&&c.r>.87)fog=.14;
+ fog=min(.98,fog+(1.-fog)*air87.z*.33*smoothstep(3.,27.,length(p-eye)));
+ if(air87.w>1.5&&air87.w<2.5&&tint.r>.6){
+  float beam=0.;
+  for(int j=0;j<5;j++){
+   vec3 ray=eye-dir*min(14.,distance(p,eye))*(.11+.19*float(j));
+   vec2 lane=ray.xz+ray.y*vec2(.82,.29);
+   beam+=smoothstep(1.47,1.98,sin(lane.x*1.7+sin(lane.y*.76)+air87.x*.12)+cos(lane.y*1.2));
+  }
+  col+=vec3(1.,.86,.48)*beam*.036*smoothstep(.7,7.,distance(p,eye))*(1.-air87.z);
+ }
  float opacity=1.;
- if(clearView85.w>.5 && p.y>.12 && kind>=5.){
+ if(clearView85.w>.5 && p.y>.12 && kind>=5. && kind<=7.){
   vec3 toActor=clearView85.xyz-eye;
   float len=max(.1,length(toActor)); vec3 dir85=toActor/len;
   float at=dot(p-eye,dir85);
@@ -118,8 +159,8 @@ void main(){
  vec3 warmth=vec3(.56,.39,.18)*glow*(1.-tint.r);
  gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
-const mats=[0,1,2,3,4,5,6,7].map((n)=>{
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
+const mats=[0,1,2,3,4,5,6,7,8,9].map((n)=>{
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
  m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;
@@ -132,7 +173,7 @@ async function get(key){
  const res=await B.SceneLoader.ImportMeshAsync('', '',src,scene,null,'.glb');
  let root=res.meshes[0];root.name=key+' root';
  const meshes=res.meshes.filter(m=>m.getTotalVertices()>0);
- const style=/Tree/.test(key)?4:/Boxwood|Turnip/.test(key)?1:key==="Cottage"?5:/Fence|Beds/.test(key)?2:key=='Vale'?3:0;
+ const style=/Grass|Poppy|Marigold|Turnip/.test(key)?8:/Tree/.test(key)?4:/Boxwood|Turnip/.test(key)?1:key==="Cottage"?5:/Fence|Beds/.test(key)?2:key=='Vale'?3:0;
  for(const m of meshes){m.hasVertexAlpha=false;m.material=mats[style];m.isPickable=false;m.receiveShadows=false}
  const clips=res.animationGroups;
  clips.forEach(a=>a.stop());

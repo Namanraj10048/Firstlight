@@ -79,7 +79,7 @@ function move(dt){
  if(inWater()){walk(0);return}
  walk(distance>.00001?run?2:1:0);
  stepDistance+=distance;
- if(stepDistance>(run?.94:.72)){sound.step(run?.9:.65);stepDistance=0}
+ if(stepDistance>(run?.94:.72)){step87(run?.9:.65);sound.step(run?.54:.35);stepDistance=0}
 }
 function titleCamera(){
  const ratio=innerWidth/innerHeight;

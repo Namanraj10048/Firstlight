@@ -7,7 +7,7 @@ async function meadow(){
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 p;void main(){p=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
  fragmentSource:`precision highp float;
  ${lanternShader}
- varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform float shadowWeight; uniform float light;uniform vec3 tint;
+ varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform vec4 season87;uniform vec4 paws87;uniform float shadowWeight; uniform float light;uniform vec3 tint;
  float shadow(vec2 p,vec2 center,vec2 size){vec2 a=(p-center)/size;return exp(-dot(a,a));}
  float footprint(vec2 p,vec2 point,float w){
  vec2 s=p-point;
@@ -35,23 +35,56 @@ async function meadow(){
  ao+=footprint(u,vec2(-5.44,-1.74),1.)+.6*shadow(u,vec2(20.,6.08),vec2(1.9,1.17));
  float canopy=shadow(u,vec2(-9.72,-3.048),vec2(2.23,1.73))+shadow(u,vec2(10.3,-4.22),vec2(2.,1.86));
  g*=1.-.28*canopy*(.74+.26*sin(u.x*12.+sin(14.*u.y))*cos(8.*u.y));
- g*=vec3(.99,1.034,.97);
+ float time=season87.x;
+ vec2 shadowDir=season87.yz;
+ ao+=.62*shadow(u,paws87.xy,vec2(.33,.38))+.62*shadow(u,paws87.zw,vec2(.33,.38));
+ vec2 sunAxis=normalize(shadowDir);
+ vec2 v=u-hero.xz;
+ vec2 q=vec2(dot(v,sunAxis),dot(v,vec2(-sunAxis.y,sunAxis.x)));
+ float reach=length(shadowDir);
+ ao+=.57*shadow(q,vec2(.59*reach,0.),vec2(.56*reach,.21));
+ ao+=.43*shadow(q,vec2(1.13*reach,0.),vec2(.21,.19));
+ float breeze=.5+.5*sin(u.x*.45+u.y*.24+time*.31+sin(u.y*.37-time*.15));
+ float dapple=sin(u.x*6.+sin(u.y*5.+time))+sin(u.y*7.3+time*.7);
+ g*=vec3(.99,1.034,.97)*(.95+.07*breeze+.044*dapple*canopy);
+ g=mix(g,g*vec3(.74,.81,.87)+vec3(.038,.054,.072)*breeze,season87.w);
  g*=1.-.21*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
  g*=1.-.17*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-shadowWeight*min(1.,ao)*vec3(.703,.615,.35);
  vec3 glow=vec3(.51,.33,.13)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
  gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,vec3(.837,.919,.898),1.-exp(-.05*max(0.,length(p-eye)-8.))),1.);
- }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','shadowWeight','light','tint'],samplers:['field','lanternMap']});
+ }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','season87','paws87','shadowWeight','light','tint'],samplers:['field','lanternMap']});
  terrain.backFaceCulling=false;terrain.setTexture('field',tex);ground.material=terrain;
  const sky=B.MeshBuilder.CreateSphere('Spring sky',{diameter:198,segments:10},scene);
  const skyMat=new B.ShaderMaterial('Blue hour',scene,{
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 d;void main(){d=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
- fragmentSource:`precision highp float;varying vec3 d;uniform vec3 tint;uniform float gold;
+ fragmentSource:`precision highp float;varying vec3 d;uniform vec3 tint;uniform float gold;uniform vec4 air87;
+ float cloudHash(vec2 p){return fract(sin(dot(p,vec2(17.13,63.79)))*43758.54);}
+ float clouds(vec2 p){
+  vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(cloudHash(a),cloudHash(a+vec2(1.,0.)),f.x),mix(cloudHash(a+vec2(0.,1.)),cloudHash(a+1.),f.x),f.y);
+ }
  void main(){vec3 n=normalize(d);
  vec3 c=mix(vec3(.998,.942,.742),vec3(.248,.694,.949),smoothstep(-.09,.411,n.y));
  c+=vec3(.24,.156,.04)*pow(max(dot(n,normalize(vec3(-.58,.44,-1.))),0.),8.);
  c=mix(c*tint*tint,vec3(1.,.58,.32),gold*.83*(1.-smoothstep(.0,.4,n.y)));
- gl_FragColor=vec4(c,1.);}`},{attributes:['position'],uniforms:['worldViewProjection','tint','gold']});
+ float night=1.-smoothstep(.48,.88,tint.r);
+ vec3 solar=normalize(vec3(cos(air87.y),sin(air87.y),-.46));
+ float r=distance(n,solar);
+ c=mix(c,vec3(.035,.068,.19)+vec3(.14,.16,.21)*(1.-smoothstep(.0,.38,n.y)),night);
+ vec2 star=n.xz/max(.15,n.y+.28)*122.;
+ float seed=cloudHash(floor(star));
+ c+=night*step(.989,seed)*(1.-smoothstep(.015,.16,length(fract(star)-.5)))*(.68+.31*sin(air87.x*2.+seed*1435.));
+ c+=vec3(1.,.76,.42)*(exp(-r*10.)*.67+1.-smoothstep(.036,.04,r));
+ float moon=distance(n,-solar);
+ c+=vec3(.84,.88,1.)*night*(.25*exp(-moon*9.)+1.-smoothstep(.029,.032,moon));
+ vec2 uv=n.xz/(max(.08,n.y)+.17)*1.6+vec2(air87.x*.016,0.);
+ float v=.61*clouds(uv)+.26*clouds(uv*2.37)+.13*clouds(uv*5.1);
+ float amount=smoothstep(.5,.69,v+.17*air87.z)*smoothstep(.01,.21,n.y);
+ vec3 wool=mix(vec3(.84,.88,.95),vec3(1.,.99,.91),smoothstep(.55,.74,v))*tint;
+ c=mix(c,wool*(1.-.64*night),amount*.88);
+ c=mix(c,vec3(.56,.63,.7)*tint,air87.z*.47);
+ gl_FragColor=vec4(c,1.);}`},{attributes:['position'],uniforms:['worldViewProjection','tint','gold','air87']});
  skyLight=skyMat;
  skyMat.backFaceCulling=false;sky.material=skyMat;
 }
@@ -176,7 +209,7 @@ function attach(k){
 function walk(m){
  if(mode===m)return;
  const a=lib.Newcomer;
- a.clips[mode].stop();
+ transition87(a.clips[mode]);a.clips[mode].stop();
  for(const obj of a.clips[mode].targetedAnimations){
   if(obj.animation.targetProperty==='rotationQuaternion'&&obj.target.rotationQuaternion)obj.target.rotationQuaternion.set(0,0,0,1);
   if(obj.animation.targetProperty==='scaling')obj.target.scaling.setAll(1)

@@ -22,7 +22,7 @@ function refreshDay(){
  const angle=(d.index+phase-.5)*Math.PI/2;
  const sun=playing?-Math.cos(2*Math.PI*d.fraction)+.15*Math.sin(angle):1;
  const day=clamp((sun+.26)*2.16,0,1),gold=Math.max(0,1-Math.abs(sun-.04)*3.3);
- const light=[day.toFixed(4),gold.toFixed(4),prefs.light].join('/');
+ const light=[day.toFixed(4),gold.toFixed(4),prefs.light,indoors].join('/');
  if(light===previousLight||!terrain)return;
  previousLight=light;
  by('phase').setAttribute('href',day<.38?'#moon':'#sun');

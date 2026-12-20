@@ -31,9 +31,10 @@ const sound={
     last=.945*last+.055*(Math.random()*2-1);
     data[i]=last*(.6+.23*Math.sin(i/26738)+.09*Math.sin(i/4456));
    }
+   this.valley87=init87(c);
    for(const key of ['ambience','music']){
     const source=c.createBufferSource();source.buffer=key==='music'?prelude(c):noise;
-    source.loop=true;source.connect(this[key]);source.start()
+    source.loop=true;source.connect(key==='music'?this.valley87.pre:this[key]);source.start()
    }
    this.mix()
   }catch{by('save').textContent='Audio unavailable'}
@@ -41,7 +42,7 @@ const sound={
  mix(){
   by('mute').setAttribute('aria-pressed',String(prefs.muted));
   if(!this.ctx)return;
-  this.river(true);
+  this.river(true);this.valley87?.env.gain.setTargetAtTime(prefs.muted?0:prefs.ambience/100,this.ctx.currentTime,.035);
   for(const k of ['music','sfx'])
    this[k]?.gain.setTargetAtTime(prefs.muted?0:prefs[k]/100*(k==='music' ? .5 : 1),this.ctx.currentTime,.035)
  },

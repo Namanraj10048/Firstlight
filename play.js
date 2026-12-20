@@ -74,6 +74,7 @@ function murmur(id,text){
 }
 const motes=[];
 function splash(p,c='ba723b'){
+ if(pond(p.x,p.z))ripple87(p);
  if(['74ddea','85d8ea','83d5dc','92e1ef','67d6f4'].includes(c))water83(c==='83d5dc'||c==='92e1ef');
  const w=workshop();
  for(let i=0;i<11;i++)w.ball(Math.sin(i*4)*.27,i*.022,Math.cos(i*4)*.26,.055,.08,.055,c);
