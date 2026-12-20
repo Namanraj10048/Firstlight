@@ -4,6 +4,7 @@ const sections={
  control:[['distance','Distance',' m'],['sensitivity','Sensitivity','%'],['showTime','Show time of day']]
 };
 function configure(tab){
+ listen85="";
  for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',String(el.dataset.tab===tab));
  const container=by('fields');container.replaceChildren();
  for(const [key,title,items] of sections[tab]){
@@ -41,6 +42,7 @@ function configure(tab){
   };
   container.appendChild(row)
  }
+ if(tab==='control')controlPage85(container);
  if(tab==='sound')container.insertAdjacentHTML('beforeend','<div class="help">Prelude in C major · J. S. Bach, BWV 846<br>Opening excerpt · Adapted from the 1866 Kroll edition</div>')
 }
 document.onfullscreenchange=()=>{if(by('full'))by('full').checked=!!document.fullscreenElement};
@@ -58,6 +60,7 @@ function showCheckpoint(){
  by('savePlace').textContent=place+'   ·   '+calendarText()
 }
 function openMenu(name){
+ listen85='';
  if(fitting81&&name!=='counter')clearMirror81();
  stopQuantity?.();
  resetStride();screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();ptr.clear();

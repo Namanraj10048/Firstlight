@@ -1,18 +1,22 @@
 // Second garden plot. Independent of the turnip tutorial and chapter gates.
 const deepX=-8.99,deepZ=12;
+function extension85(){return {shed85:0,turnSoil:false,deepSoil:false,beet:0,beetSeed:0,radish:0,radishSeed:0,onion:0,onionSeed:0}}
 const roots={
+ radish:{name:'Radishes',single:'radish',minutes:145,count:8,price:3,cost:3},
+ beet:{name:'Beetroot',single:'beetroot',minutes:270,count:8,price:6,cost:5},
+ onion:{name:'Onions',single:'onion',minutes:205,count:8,price:4,cost:4},
  carrot:{name:'Carrots',single:'carrot',minutes:240,count:8,price:5,cost:4},
  potato:{name:'Potatoes',single:'potato',minutes:320,count:6,price:8,cost:6}
 };
-const gardenDefaults=()=>({dug:false,rootKind:'',rootDue:0,rootWater:false,carrot:0,potato:0,carrotSeed:0,potatoSeed:0});
+const gardenDefaults=()=>({...extension85(),dug:false,rootKind:'',rootDue:0,rootWater:false,carrot:0,potato:0,carrotSeed:0,potatoSeed:0});
 function validGarden(f,time){
  const crop=Object.hasOwn(roots,f.rootKind)?roots[f.rootKind]:null;
- return ['carrot','potato','carrotSeed','potatoSeed'].every(k=>f[k]<=24)&&
+ return Object.keys(roots).flatMap(k=>[k,k+'Seed']).every(k=>f[k]<=24)&&
  (!f.dug||!!f.gift)&&(!f.rootKind?!f.rootDue&&!f.rootWater:
  !!crop&&f.dug&&f.rootDue>0&&f.rootDue<=time+crop.minutes*GAME_MINUTE+1)
 }
 function gardenLabel(){
- if(!farm.dug)return 'Dig a deep bed';
+ if(!farm.dug||farm.deepSoil)return 'Dig the deep bed';
  const crop=roots[farm.rootKind];
  if(!crop)return 'Plant a root crop';
  return (clock.elapsed>=farm.rootDue?'Harvest ':'Tend ')+crop.name.toLowerCase()
@@ -26,7 +30,8 @@ function deepField(){
  const title='KITCHEN GARDEN   /   DEEP BED';
  const tell=(name,line)=>{refreshRoots();say(name,line)};
  if(!farm.gift)return say('Deep bed','Help Elias with the soup to borrow his wooden shovel and get two starter packets.');
- if(!farm.dug)return panel(title,'Break the ground','Dig once with your shovel. He left a packet each of carrot and potato seeds for you.',[
+ if(farm.deepSoil)return till85('deepSoil',deepX,deepZ);
+ if(!farm.dug)return panel(title,'Break the ground','Dig before each planting. He left a packet each of carrot and potato seeds for you.',[
   ['Dig with '+toolName('shovel')+' · '+duration83('shovel')+' s',()=>activity83('shovel',deepX,deepZ,()=>{farm.dug=true;farm.carrotSeed++;farm.potatoSeed++;tell('Deep bed prepared','You loosen the soil below the timber rim. Plant carrots or potatoes here while your turnips grow next door.')}),'digBed']]);
  const k=farm.rootKind,r=roots[k];
  if(!r)return panel(title,'Choose a crop','One packet fills the bed. Martha sells more seeds at the east market.',Object.entries(roots).map(([id,c])=>{
@@ -47,7 +52,7 @@ function deepField(){
  }
  if(farm[k]+r.count>24)return say('Storage full','Sell '+(farm[k]+r.count-24)+' more at Martha’s stall. The crop will wait here.');
  return activity83('harvest',deepX,deepZ,()=>{
- specialHarvest(farm.rootWater);farm[k]+=r.count;farm.rootKind='';farm.rootDue=0;farm.rootWater=false;
+ specialHarvest(farm.rootWater);farm.deepSoil=true;farm[k]+=r.count;farm.rootKind='';farm.rootDue=0;farm.rootWater=false;
  const dry=farm.stage>=9&&farm[k+'Seed']<24;
  if(dry)farm[k+'Seed']++;
  tell('Harvest · '+r.name,'You store '+r.count+' '+r.name.toLowerCase()+'.'+(dry?' Your drying rack saved one packet for replanting.':''))})
@@ -64,7 +69,7 @@ function buildRoots(){
  w.box(deepX+.72,.19,deepZ-.66,.075,1.02,.07,w.oak);
  w.box(deepX+.72,1.02,deepZ-.66,1.13,.31,.08,w.pine);
  w.finish('Root garden');
- for(const kind of ['rough','soil','carrot','potato']){
+ for(const kind of ['rough','soil',...Object.keys(roots)]){
   const max=roots[kind]?3:1;
   for(let phase=0;phase<max;phase++){
    const m=workshop(),size=[.32,.68,1][phase],orange=kind==='carrot',cols=kind==='potato'?3:4;
@@ -74,7 +79,11 @@ function buildRoots(){
     if(kind==='rough'){m.ball(x+.08,.21,z,.16,.1,.13,'bbac92');continue}
     if(kind==='soil')continue;
     if(phase===2){
-     if(orange)m.solid(x,.14,z,.25,.38,.25,'ff791e',[[0,.24],[.7,1],[.9,.86],[1,.46]],true);
+     if(['radish','beet','onion'].includes(kind)){
+      const color={radish:'ed2341',beet:'8c1239',onion:'f1ad41'}[kind];
+      m.ball(x,.17,z,.34,.31,.34,color);m.ball(x,.37,z,.21,.13,.21,kind==='radish'?'fff4ed':color);
+      for(const s of [-1,1])m.ball(x+.048*s,.44,z,.063,kind==='onion'?.46:.21,.065,'73ae32')
+     }else if(orange)m.solid(x,.14,z,.25,.38,.25,'ff791e',[[0,.24],[.7,1],[.9,.86],[1,.46]],true);
      else for(const sign of [-1,1])m.ball(x+sign*.108,.226,z+.04*sign,.25,.19,.22,'d7a051')
     }
     const y=phase===2&&orange?.5:.22;
@@ -94,7 +103,7 @@ function buildRoots(){
 let lastRoot='';
 function refreshRoots(){
  const k=farm.rootKind,left=farm.rootDue-clock.elapsed;
- const id=!k?(farm.dug?'soil0':'rough0'):k+(left<=0?2:left<roots[k].minutes*GAME_MINUTE/2?1:0);
+ const id=!k?(farm.dug&&!farm.deepSoil?'soil0':'rough0'):k+(left<=0?2:left<roots[k].minutes*GAME_MINUTE/2?1:0);
  if(id===lastRoot||!gardenMeshes.size)return;
  gardenMeshes.get(lastRoot)?.setEnabled(false);gardenMeshes.get(id).setEnabled(true);lastRoot=id
 }

@@ -11,21 +11,22 @@ function greenGround(x,z){
 function townPoints(){
  townBase=points.length;
  for(const [i,x] of homeX.entries())points.push([villagerNames[i]+'’s house',x,30.6,1.65,'Visit '+villagerNames[i]]);
- points.push(['Lantern Row',4,23,2.1,'Check today’s gathering'],['Bench',7,25,1.58,'Sit and watch'],['Apple tree',10,19,2.32,'Pick apples'],['Glasshouse',14,24,2.4,'Inspect glasshouse'],['Barn',18,21,2.4,'Visit the barn'],['Extra field',8,22,1.55,'Tend the extra field'],['Pond',-5.1,18.95,1.55,'Skip a stone']);
+ points.push(['Lantern Row',4,23,2.1,'Check today’s gathering'],['Bench',7,25,1.58,'Sit and watch'],['Apple tree',10,19,2.32,'Pick apples'],['Greenhouse',14,24,2.4,'Enter greenhouse'],['Barn',18,21,2.4,'Enter barn'],['Extra field',8,22,1.55,'Tend the extra field'],['Pond',-5.1,18.95,1.55,'Skip a stone']);
  for(const [name,x,z] of treasures)points.push([name,x,z,1.12,'Investigate'])
 }
-function townTalk(n){
+function townTalk(n,inside=false){
  if(n<4){
   if(!n&&day69()%6===4&&farm.eventDay!==day69())return localEvent();
   return changeHouse(n+1)
  }
  if(n===4)return localEvent();
  if(n===5&&day69()%6===5&&farm.eventDay!==day69())return localEvent();
- if(n===5)return restView('A quiet seat');
+ if(n===5)return bench85();
  if(n===10){return activity83('skip',-5.1,22.7,()=>{markLife(8);hintLife('Four skips!')})}
  if(n>10)return discover(n-11);
  const [upgrade,key]=[[1,'fruitDay'],[0,'berriesDay'],[2,'swingDay'],[7,'pondDay']][n-6];
  if(!bought(upgrade))return project82(upgrade);
+ if((n===7||n===8)&&!inside)return shedDoor85(n);
  if(farm[key]===day69())return say(upgrades[upgrade],'Back tomorrow for more.');
  if(n===8&&farm.milk>22||n===9&&farm.wheat>20)return say('Storage full','Come back after making space.');
  if(n===6)energy=Math.min(100,energy+25);
@@ -198,7 +199,7 @@ function buildTown(){
    const x=j===0?14:18,z=j===0?24:21;
    g.box(x,0,z,2.45,1.91,2.34,j?w.red:'91ccc6');
    g.box(x,0,z-1.17,1,1.67,.15,w.oak);
-   for(let k=0;k<6;k++)g.box(x,1.9+k*.14,z,2.91-.41*k,.158,2.73-.34*k,j?w.timber:'649a9a');
+   for(let k=0;k<6;k++)g.box(x,1.9+k*.115,z,2.7-.39*k,.125,2.7-.34*k,j?w.timber:'649a9a');
    for(const s of [-1,1])g.box(x+s*.89,.97,z-1.19,.49,.54,.14,w.cream)
   }
   if(j===0||j===2){
@@ -215,6 +216,7 @@ function buildTown(){
    g.box(x,1.72,z-1.2,2.62,.12,.2,w.cream);
    g.ball(x,2.02,z-1.31,.33,.33,.09,w.gold)
   }
+  facade85(g,j);
   projects.push([g.finish('Farm improvement'),[0,1,2,7][j]])
  }
  updateTown();buildRides()

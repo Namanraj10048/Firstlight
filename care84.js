@@ -1,6 +1,6 @@
 let sheep84,swimming84=false,stroke84=0,waterHead84;
 function plates84(){
- for(const [name,x,z,i,c] of [['Barn',18,21,2,'773221'],['Glasshouse',14,24,0,'155853']]){
+ for(const [name,x,z,i,c] of [['Barn',18,21,2,'773221'],['Greenhouse',14,24,0,'155853']]){
   const board=sign8(name,x,1.75,z-1.37,1.52,c);
   signList8.pop();board.billboardMode=B.Mesh.BILLBOARDMODE_NONE;
   board.rotation.y=Math.PI;projects.push([board,i]);board.setEnabled(bought(i))

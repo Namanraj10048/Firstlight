@@ -25,7 +25,7 @@ function fieldPlay(dt){
  if(jumping>=.74||wet||indoors)jumping=0;
  const jump=jumping?Math.sin(jumping/.74*Math.PI)*.73:0;
  const swim=wet&&ride!=='boat';
- player.position.y=jump+(swim?-.81+.05*Math.sin(gameTime*5):ride==='horse'?.65:ride==='boat'?.08:0);
+ player.position.y=jump+(swim?-.81+.05*Math.sin(gameTime*5):ride==='horse'?.78:ride==='boat'?.08:0);
  if(!swimRig){
   swimRig=['ArmL','ArmR','ThighL','ThighR'].map(name=>{
    const n=player.getDescendants().find(m=>m.name===name);
@@ -39,6 +39,7 @@ function fieldPlay(dt){
   n.rotation.y=0;
   n.rotation.z=swim&&j<2?(j?-.81:.81)*Math.cos(phase):0
  });
+ for(const [leg,sign] of gait85)leg.rotation.x=ride==='horse'&&mode?sign*.52*Math.sin(gameTime*11):0;
  for(const [id,m] of [['horse',horse],['boat',boat]]){
   m.setEnabled(ride===id);
   if(ride===id){
@@ -187,26 +188,14 @@ function outdoorGame(dt){
 function buildRides(){
  const w=workshop();
  w.box(0,0,0,.58,.06,.065,w.oak);stick=w.finish('Fetch');
- const h=workshop();
- h.ball(0,.74,0,.74,.79,1.6,w.oak);
- h.ball(0,1.06,.64,.47,.83,.46,w.oak);
- h.ball(0,1.39,.85,.51,.49,.78,w.oak);
- h.ball(0,1.33,1.12,.43,.31,.39,w.cream);
- h.ball(0,1,0,.81,.21,.73,w.timber);
- h.ball(0,.51,-.76,.17,.68,.21,w.dark);
- for(const s of [-1,1]){
-  h.ball(s*.18,1.59,.73,.12,.25,.12,w.timber);
-  h.ball(s*.225,1.58,.95,.067,.065,.067,w.dark);
-  for(const a of [-1,1])h.disc(s*.21,0,a*.49,.17,.88,.18,w.timber)
- }
- horse=h.finish('Chestnut');
+ horse=chestnut85();
 
  const g=workshop();
  g.disc(0,.07,0,1.42,.29,2.52,w.oak);g.disc(0,.36,0,1.27,.03,2.33,w.timber);g.box(0,.4,0,1.39,.1,.52,w.cream);boat=g.finish('Skiff');
  for(const m of [stick,boat,horse])m.setEnabled(false)
 }
 function peopleFree(x,z){
- if(!free(x,z)||!indoors&&!inWater()&&pond(x,z))return false;
+ if(!free(x,z)||!indoors&&inWater()!==pond(x,z))return false;
  const apart=(a,b,r)=>Math.hypot(x-a,z-b)>=r||Math.hypot(x-a,z-b)>Math.hypot(player.position.x-a,player.position.z-b);
  if(!indoors&&farm.region===1)return people8.every(m=>apart(m.position.x,m.position.z,.62));
  return indoors?!farm.home||apart(.84,-1.21,.62):towns.every(({actor:{root}})=>!root.isEnabled()||apart(root.position.x,root.position.z,.69))

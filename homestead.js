@@ -169,7 +169,7 @@ function grainPlot(j){
   if(!farm[wet])action=()=>{actionDust("water");farm[wet]=true;farm[timer]=Math.max(Math.ceil(clock.elapsed),farm[timer]-75*GAME_MINUTE);return 'Watered the wheat.'}
  }else{
   type='harvest';label='Harvest '+qty+' wheat';cost=4;
-  action=()=>{specialHarvest(farm[wet]);farm.wheat+=qty;farm[timer]=0;farm[wet]=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
+  action=()=>{specialHarvest(farm[wet]);farm.wheat+=qty;farm[plot]=1;farm[timer]=0;farm[wet]=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
  }
  farmPanel(name,(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
   [label+(workTimes83[type]?' · '+duration83(type)+' s':'')+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{

@@ -1,38 +1,45 @@
-// Six independent walks. Each lane has its own phase and its own passing side.
+// Keep each walker on a continuous loop away from the cafe tables.
 const walks81=[
- [-1,4.75,96,5.7,.22], [1,5.3,104,4.7,.23],
- [-1,7.35,101,6.6,.25], [1,7.85,99,6.1,.23],
- [-1,5.25,106,4.6,.19], [1,4.95,95,4.1,.24]
+ [-1,4.12,96,4.35,.22],[1,4.34,104,4.38,.23],
+ [-1,7.36,101,6.6,.25],[1,7.85,99,6.1,.23],
+ [-1,5.36,104.5,4.04,.19],[1,5.5,95.6,3.95,.24]
 ];
 let speaker81=-1,angle81=-1;
 function stroll81(i,m,dt,mins){
- const [side,lane,center,len,speed]=walks81[i],p=player.position,q=m.position;
- const speaking=!by('bubble').hidden&&speaker81===i;
+ const [side,lane,center,len,speed]=walks81[i],p=player.position,q=m.position,h=m.metadata;
  if(by('bubble').hidden)speaker81=-1;
- const night=mins>=1140||mins<420;
- const path=m.metadata;
- if(path.phase===undefined)path.phase=1.2+i*2.39;
- if(!speaking&&!suspended&&screen==='play')path.phase+=dt*speed;
- const t=path.phase;
- const targetX=side*(lane+.9*Math.cos(t)),targetZ=night?105+i+1.65*Math.sin(t):center+len*Math.sin(t);
- if(!q.z)q.set(targetX,0,targetZ);
- const dx=targetX-q.x,dz=targetZ-q.z,dist=Math.hypot(dx,dz);
- let moving=false;
- if(speaking)m.rotation.y+=shortArc(Math.atan2(p.x-q.x,p.z-q.z)-m.rotation.y)*(1-Math.exp(-dt*12));
- else if(!suspended&&screen==='play'&&dist>.012){
-  const yaw=Math.atan2(dx,dz),step=Math.min(dist,dt*(i===2?1.84:1.58));
-  const edge=Math.sign(Math.cos(yaw)*(q.x-p.x)-Math.sin(yaw)*(q.z-p.z))||side;
-  for(const offset of [0,.49,.95,1.45,1.91,2.4,-.7,-1.4,-2.1]){
-   const a=yaw+edge*offset,x=q.x+step*Math.sin(a),z=q.z+step*Math.cos(a);
-   if(!portFree(x,z,1)||Math.abs(x)>8.67)continue;
-   const tooNear=(u,v,r)=>Math.hypot(x-u,z-v)<Math.min(r,Math.hypot(q.x-u,q.z-v)+.00001);
-   if(tooNear(p.x,p.z,1.14)||people8.some(b=>b!==m&&tooNear(b.position.x,b.position.z,.87)))continue;
-   q.x=x;q.z=z;moving=true;
-   m.rotation.y+=shortArc(a-m.rotation.y)*(1-Math.exp(-dt*8));break
+ const speaking=speaker81===i,active=!suspended&&screen==='play',night=mins>=1140||mins<420;
+ h.phase??=1.2+i*2.39;h.stride??=0;h.rest??=+night;h.vx??=0;h.vz??=0;
+ if(active&&!speaking){h.phase+=dt*speed;h.rest+=(Number(night)-h.rest)*(1-Math.exp(-dt*.36))}
+ const t=h.phase;
+ let x=side*(lane+.81*Math.cos(t)),z=center+len*Math.sin(t);
+ z+=h.rest*(102+i+1.33*Math.sin(t)-z);
+ if(!q.z)q.set(x,0,z);
+ if(active){
+  const blend=1-Math.exp(-dt*7),dx=x-q.x,dz=z-q.z;
+  let vx=dx*3,vz=dz*3;
+  for(const obj of [p,...people8.filter(b=>b!==m).map(b=>b.position)]){
+   const a=q.x-obj.x,b=q.z-obj.z,d=Math.max(.001,Math.hypot(a,b)),limit=obj===p?1.29:.96;
+   const strength=Math.max(0,limit+.24-d);
+   vx+=strength*(a/d*4.7+b/d*1.35);vz+=strength*(b/d*4.7-a/d*1.35)
+  }
+  const scale=speaking?0:Math.min(1,1.58/Math.max(.001,Math.hypot(vx,vz)));
+  h.vx+=(vx*scale-h.vx)*blend;h.vz+=(vz*scale-h.vz)*blend;
+  const nx=q.x+h.vx*dt,nz=q.z+h.vz*dt;
+  const pass=(a,b)=>portFree(a,b,1)&&Math.abs(a)<8.75&&Math.hypot(a-p.x,b-p.z)>=Math.min(1,Math.hypot(q.x-p.x,q.z-p.z));
+  const beforeX=q.x,beforeZ=q.z;
+  if(pass(nx,nz)){q.x=nx;q.z=nz}
+  else if(pass(nx,q.z))q.x=nx;else if(pass(q.x,nz))q.z=nz;
+  const dist=Math.hypot(q.x-beforeX,q.z-beforeZ);
+  h.stride+=dist*5.65;h.walk=((h.walk||0)*(1-blend)+Math.min(1,dist/Math.max(dt,.001)*1.25)*blend);
+  if(speaking||Math.hypot(h.vx,h.vz)>.12){
+   const yaw=speaking?Math.atan2(p.x-q.x,p.z-q.z):Math.atan2(h.vx,h.vz);
+   m.rotation.y+=clamp(shortArc(yaw-m.rotation.y),-1,1)*(1-Math.exp(-dt*5))
   }
  }
- q.y=moving?.025*Math.abs(Math.sin(gameTime*5+i)):0;
- talkPose8(m,speaking,moving);
+ q.y=.016*(h.walk||0)*(1-Math.cos(h.stride*2));
+ talkPose8(m,speaking,false);
+ h.legs.forEach((n,j)=>n.rotation.x=.34*(h.walk||0)*Math.sin(h.stride+j*Math.PI));
  const pt=points[first8+9+i];pt[1]=q.x;pt[2]=q.z
 }
 function directions81(){

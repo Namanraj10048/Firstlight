@@ -13,11 +13,11 @@ function swim8(){
   p.x=-5.1+(p.x+5.1)*.78;p.z=22.7+(p.z-22.7)*.78;
   splash(p,'85d8ea');soundCue(410);prompt()
  };
- if(bought(6)||nearest()===townBase+10)farmPanel('Lantern Pond','Walk back onto the bank to leave the water.',[
+ farmPanel('Lantern Pond','At the water’s edge, interact again to leave.',[
   ['Swim',()=>enter(false),'swimNow'],
   ...(bought(6)?[['Launch boat',()=>enter(true),'launchBoat']]:[]),
   ['Skip stones',()=>townTalk(10),'stones8']
- ]);else enter(false)
+ ]);
 }
 function callHorse(){
  if(indoors||!by('bubble').hidden||inWater())return;
@@ -220,6 +220,7 @@ function squareTick(dt){
 function shopFree8(x,z){return Math.abs(x)<3.94&&z>-.29&&z<2.83&&Math.hypot(Math.abs(x)-2.1,z-.25)>.52}
 function insideShop(){
  for(const m of inside8)m.dispose();inside8.length=0;
+ if(playing&&farm.shed85)return shed85();
  if(!farm.shop||!playing)return;
  const i=farm.shop-1,[title,name,,,c]=shops8[i],w=workshop(),mask=0x40000000;
  camera.layerMask=mask;for(const m of player.getChildMeshes())m.layerMask|=mask;

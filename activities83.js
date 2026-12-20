@@ -54,7 +54,7 @@ function activity83(kind,x,z,finish){
 function end83(done){
  const a=activityNow83;if(!a)return;
  if(a.care){if(a.care.head)a.care.head.rotation.x=0;else a.care.root.rotation.x=0}
- activityNow83=null;by('job83').hidden=true;
+ by('cancel83').textContent='Cancel';activityNow83=null;by('job83').hidden=true;
  for(const m of a.props)m.dispose();
  for(const item of a.dogs||[])if(item){item.d.root.position.copyFrom(item.start);item.d.root.rotation.y=item.yaw;item.d.head.rotation.x=0;for(const [leg] of item.d.legs)leg.rotation.x=0}
  player.position.copyFrom(a.origin);player.rotation.set(0,done?a.angle:a.yaw,0);
@@ -76,6 +76,7 @@ function tick83(dt){
  by('work83').value=u;by('seconds83').textContent=Math.max(0,timeLeft)+' s';
  const arms=swimRig;
  player.rotation.y=y;
+ if(k==='bench'){sit85(a,u);if(u>=1)end83(true);return}
  if(a.care){careFrame84(a,u);if(u>=1)end83(true);return}
  if(k==='picnic'){
   const bite=hit*fade;
@@ -147,7 +148,7 @@ function landmarks83(){
    ['Marigold Cottage',points[3][1],3.75,points[3][2]],['Kitchen Garden',-5.8,1.15,4.8],['Turnip Row',points[7][1],1,points[7][2]],
    ['Deep Bed',deepX,1.12,deepZ],['Eastern Market',18.6,3.6,9.78],['Willow Bend',33,2.7,10.64],
    ['Pip’s Crossroads',.68,3.3,11.7],['Lantern Pond',-5.1,1.16,22.7],
-   ['Lantern Row · Noticeboard',4,2.4,23],['Orchard',10,4.38,19,1],['Glasshouse',14,3.08,24,0],
+   ['Lantern Row · Noticeboard',4,2.4,23],['Orchard · Apple tree',10,4.38,19,1],['Greenhouse',14,3.08,24,0],
    ['Barn',18,3.08,21,2],['Extra field',8,1.05,22,7],['Rest bench',7,1,25],['Corn field',5.8,1.9,4.8],['East gate',points[11][1],2.6,points[11][2]],['Willow grove',points[12][1],2.4,points[12][2]],
    ['Western Market',0,3,88,null,1],['Wishing Fountain',0,2.85,101,null,1],['Clock Tower',0,6,114,null,1],
    ['Whispering Woods',0,3,88,null,2],['Ancient ruins',0,5.8,114,null,2],['Azure Coast',0,3,88,null,3],

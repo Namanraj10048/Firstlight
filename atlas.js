@@ -20,6 +20,7 @@ function portFree(x,z,r){
  if(!r||Math.abs(x)>13.8||z<87||z>113)return false;
  if(r===1&&Math.abs(Math.abs(x)-6)<1.42&&(Math.abs(z-90)<1||Math.abs(z-110)<1))return false;
  if(z<87.6&&Math.abs(Math.abs(x)-1.58)<.43)return false;
+ if(r===3&&Math.abs(z-105.74)<.7&&[-12,-6,5,12].some(t=>Math.hypot(x-t,z-105.74)<.62))return false;
  if(r===3&&z>106&&Math.abs(x)>1.48)return false;
  if(r===1&&Math.hypot(x-3.2,z-101)<.7)return false;
  if(r===1&&Math.hypot(x,z-101)<2.48)return false;
@@ -152,7 +153,7 @@ function setPort(){
  disposeSquare();portMesh?.dispose();token7?.dispose();portMesh=token7=null;
  camera.layerMask=indoors?0x10000000:r?portMask:0x0fffffff;
  roadSky.position.z=r?100:0;
- for(const m of [...player.getChildMeshes(),...companions.flatMap(d=>d.root.getChildMeshes()),horse,boat,stick])m.layerMask|=portMask;
+ for(const m of [...player.getChildMeshes(),...companions.flatMap(d=>d.root.getChildMeshes()),horse,...horse.getChildMeshes(),boat,stick])m.layerMask|=portMask;
  for(const [i,d] of companions.entries())d.root.setEnabled(playing&&!indoors&&(!r||!resting(i)));
  lastPaw=null;
  if(!r)return;
@@ -224,7 +225,7 @@ function setPort(){
   for(let j=0;j<24;j++)w.disc(3.1*Math.sin(j*.262),.01,101+3.1*Math.cos(j*.262),.73,.035,.7,'f1d7aa')
  }
  w.ball(6,.15,104,.37,.43,.37,w.gold);w.flowers(6.4,0,104);
- if(r===1)square8(w);portMesh=w.finish(atlas[r+2][0]);portMesh.layerMask=portMask;
+ if(r===1)square8(w);else region85(w,r);portMesh=w.finish(atlas[r+2][0]);portMesh.layerMask=portMask;
  const t=workshop();t.ball(0,0,0,.21,.24,.17,w.gold);token7=t.finish('Glimmer');token7.layerMask=portMask
 }
 function regional7(dt){

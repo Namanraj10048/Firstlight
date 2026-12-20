@@ -39,7 +39,7 @@ function nearest(){
  return selected
 }
 function prompt(){
- const next=farm.shop?(player.position.z>1.87?0:player.position.z<1?1:-1):indoors?roomNear():shore8()?-2:nearest();
+ const next=farm.shed85?shedNear85():farm.shop?(player.position.z>1.87?0:player.position.z<1?1:-1):indoors?roomNear():shoreExit85()?-3:shore8()?-2:nearest();
  if(focusRoad>=0&&!indoors&&!farm.region&&(next===focusRoad||focusRoad===townBase+10&&shore8()))focusRoad=-1;
  if(!indoors){
   for(const [index,bit] of [[0,1],[5,2],[10,8]]){
@@ -52,10 +52,10 @@ function prompt(){
   points[4][4]=farm.berries||player.position.x>0?'Inspect the beds':'Pick berries';
   points[6][4]=farm.stage===17&&!(farm.guests&4)?'Greet Martha':farm.stage===13&&farm.route==='crew'?'Ask about ropes':farm.stage===1?'Discuss the price':farm.lesson?'Trade with Martha':'Meet Martha';
   points[deepId][4]=farm.gift?gardenLabel():"Inspect deep bed";
-  points[7][4]=!farm.lesson?'Inspect the soil':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
+  points[7][4]=!farm.lesson?'Inspect the soil':farm.turnSoil?'Shovel the turnip row':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
  }
- const label=next===-2?(bought(6)?'Swim or launch boat':'Swim') :next<0?'':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
- if(next!==-1&&(next!==near||by('prompt').dataset.label!==label)){const el=by('prompt');el.dataset.label=label;el.innerHTML='<kbd>E</kbd>'+el.dataset.label}
+ const label=next===-3?'Exit pond':next===-2?(bought(6)?'Swim or launch boat':'Swim') :next<0?'':farm.shed85?next?(farm.shed85===7?'Collect wild seed':'Collect milk'):'Go outside':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
+ if(next!==-1&&(next!==near||by('prompt').dataset.label!==label)){const el=by('prompt');el.dataset.label=label;el.innerHTML='<kbd>'+binding85('KeyE')+'</kbd>'+el.dataset.label}
  near=next;
  by('map7').hidden=indoors||!by('bubble').hidden;by('dogs').hidden=indoors||!by('bubble').hidden||next>=0||mode!==0;
  const hidePrompt=near===-1||!by('bubble').hidden;
@@ -71,7 +71,8 @@ function frameScene(a,b,r){
 function closeTalk(){if(storyView){goal.splice(3,3,...storyView);storyView=null}by('bubble').hidden=true;pad.clear();if(playing)canvas.focus();if(playing&&screen==='play'&&farm.opened<chapter())chapterPage()}
 function talk(){
  if(!by('bubble').hidden){closeTalk();return}
- if(screen!=='play')return;if(farm.shop){prompt();return near===0?door8(-1):near===1?counter8():undefined}if(indoors)return roomTalk();
+ if(screen!=='play')return;if(farm.shed85){const n=shedNear85();return n===0?shedDoor85(0):n===1?townTalk(farm.shed85,true):undefined}if(farm.shop){prompt();return near===0?door8(-1):near===1?counter8():undefined}if(indoors)return roomTalk();
+ if(shoreExit85())return farmPanel('Lantern Pond','Step out onto the bank?',[['Exit pond',bank85,'exit85'],['Stay in the water',()=>{},'stay85']]);
  if(shore8())return swim8();const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
  if(i>=treeStart8)return fell8(i-treeStart8);
  if(i>=first8)return squareTalk(i-first8);
@@ -125,7 +126,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M8.4 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M8.5 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

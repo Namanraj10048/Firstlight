@@ -33,7 +33,7 @@ function drawSlots(){
   keys8.forEach((k,j)=>{
    const b=document.createElement('button');b.style.setProperty('--material','#'+['e3a962','a7adb5','e1e7ed','49edd4'][farm[k]]);
    b.title=toolName(k);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',farm.slot8===j+1);
-   b.innerHTML='<b>'+(j+1)+'</b><svg viewBox="0 0 48 48" stroke="#352a27" stroke-width="1.6" fill="#'+['e3a962','a7adb5','e1e7ed','49edd4'][farm[k]]+'"><g transform="rotate(28 24 24)">'+glyphs8[j]+'</g></svg><small>'+farmTools[k]+'</small>';
+   b.innerHTML='<b>'+binding85('Digit'+(j+1))+'</b><svg viewBox="0 0 48 48" stroke="#352a27" stroke-width="1.6" fill="#'+['e3a962','a7adb5','e1e7ed','49edd4'][farm[k]]+'"><g transform="rotate(28 24 24)">'+glyphs8[j]+'</g></svg><small>'+farmTools[k]+'</small>';
    b.onclick=()=>select8(j);el.append(b)
   })
  }
@@ -50,8 +50,7 @@ function tree8(x,z,i){
  const w=workshop(),base=workshop();
  base.disc(0,0,0,1.09,.49,1.09,w.timber);base.disc(0,.488,0,.96,.025,.96,w.edge);base.disc(0,.511,0,.63,.012,.63,w.oak);
  const stump=base.finish('Root '+i);stump.layerMask=portMask;stump.position.set(x,0,z);
- w.disc(0,0,0,.98,5.36,.98,w.timber);
- for(let j=0;j<3;j++)w.ball(0,2.5+j*1.43,0,4.8-j,4.1,4.8-j,['285946','39795a','619652'][j]);
+ pine85(w,i);
  const trunk=w.finish('Forest pine '+i);trunk.position.set(x,.5,z);trunk.layerMask=portMask;
  layers8.push(stump,trunk);forest8.push({trunk,x,z,hits:0,t:-1});
  trunk.setEnabled(farm['pine'+i]<=day69())
