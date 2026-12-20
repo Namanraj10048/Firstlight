@@ -215,7 +215,8 @@ function preparePetRig(){
  }
  return [wrap('Chest'),wrap('Harvest hat',new V(0,.67,0)),wrap('ArmR'),wrap('ThighL'),wrap('ThighR'),wrap('KneeL'),wrap('KneeR')]
 }
-function startPet(i){
+function startPet(i,ready=false){
+ if(!ready&&!inWater()&&!ride&&!jumping){begin86('pet',0,0,()=>startPet(i,true));if(activityNow83)activityNow83.dog=i;return}
  if(inWater()||ride||jumping)return say(companions[i].name,'Let’s cuddle on foot on dry ground.');
  const dog=companions[i],p=player.position,q=dog.root.position;
  let yaw=Math.atan2(q.x-p.x,q.z-p.z),dest;

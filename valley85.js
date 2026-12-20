@@ -9,7 +9,9 @@ try{
 function binding85(k){return display85(layout85[keys85.indexOf(k)])}
 function controlPage85(container){
  const box=document.createElement('div');box.id='remap85';
- const note=document.createElement('small');note.textContent='Select a control, then press a letter, number, Space, Home or left Shift. Used keys swap. Esc cancels.';container.append(note,box);
+ const note=document.createElement('small');note.textContent='Select a control, then press a letter, number, Space, Home or left Shift. Used keys swap. Esc cancels.';const easy=document.createElement('button');easy.id='gentle86';
+ const show=()=>easy.textContent='Activity timing · '+(gentle86?'Relaxed':'Standard');
+ easy.onclick=()=>{gentle86=!gentle86;try{localStorage.setItem(keyName+'.gentle',gentle86?'1':'0')}catch{}show()};show();container.append(easy,note,box);
  keys85.forEach((k,i)=>{
   const b=document.createElement('button');b.id='bind'+k;b.textContent=actions85[k]+' · '+display85(layout85[i]);
   b.onclick=()=>{for(const el of box.children)el.classList.remove('primary');listen85=k;b.classList.add('primary');note.textContent='Press a key for '+actions85[k]+' · Esc to cancel'};box.append(b)
@@ -153,7 +155,7 @@ function facade85(g,j){
 function till85(key,x,z){
  const cost=8-farm.shovel;
  farmPanel('Prepare the soil','Turn the soil after each harvest before planting again.',[
-  [toolName('shovel')+' · '+duration83('shovel')+' s · '+staminaCost(cost)+' stamina',()=>{
+  [toolName('shovel')+' · '+range86('shovel')+' · '+staminaCost(cost)+' stamina',()=>{
    if(canWork(cost))activity83('shovel',x,z,()=>{farm[key]=false;refreshRoots();farmDone('Soil prepared','Use the plot again to sow.',cost)})
   },'till85']
  ])

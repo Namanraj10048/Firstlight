@@ -51,7 +51,7 @@ function tree8(x,z,i){
  base.disc(0,0,0,1.09,.49,1.09,w.timber);base.disc(0,.488,0,.96,.025,.96,w.edge);base.disc(0,.511,0,.63,.012,.63,w.oak);
  const stump=base.finish('Root '+i);stump.layerMask=portMask;stump.position.set(x,0,z);
  pine85(w,i);
- const trunk=w.finish('Forest pine '+i);trunk.position.set(x,.5,z);trunk.layerMask=portMask;
+ const trunk=w.finish('Forest pine '+i);trunk.material=mats[6];trunk.position.set(x,.5,z);trunk.layerMask=portMask;
  layers8.push(stump,trunk);forest8.push({trunk,x,z,hits:0,t:-1});
  trunk.setEnabled(farm['pine'+i]<=day69())
 }
@@ -63,7 +63,7 @@ function forestNear(){
  });
  if(id>=0){
   const i=id-treeStart8;
-  points[id][4]=farm['pine'+i]>day69()?'Inspect stump':farm.slot8!==3?'Choose axe · 3':'Chop tree · '+(forest8[i].hits+1)+' / '+Math.max(1,3-farm.axe)
+  points[id][4]=farm['pine'+i]>day69()?'Inspect stump':farm.slot8!==3?'Choose axe · 3':'Chop tree · '+(100-(farm['cut86_'+i]||0))+' HP'
  }
  return id
 }
@@ -75,13 +75,11 @@ function fell8(i){
  if(ride)return hintLife('Press R to dismount first.');
  if(farm.wood>=24)return hintLife('Wood storage is full. Sell a stack to Martha.');
  if(gameTime<(a.next||0)||!canWork(2))return;
- a.next=gameTime+.58;energy-=staminaCost(2);
- player.rotation.y=Math.atan2(a.x-p.x,a.z-p.z);useTool('axe');soundCue(98,.22,.075,.08,'triangle');
- if(++a.hits>=Math.max(1,3-farm.axe)){
+ activity83('axe',a.x,a.z,()=>{
+  energy=Math.max(0,energy-staminaCost(2));
   a.t=0;a.angle=player.rotation.y;
   const n=Math.min(24-farm.wood,3+farm.axe);farm.wood+=n;farm[k]=day69()+3;markLife(8);hintLife('+'+n+' wood · Replanting takes three days.');task()
- }
- save()
+ });
 }
 function fallFrame8(dt){
  if(farm.region!==2||screen!=='play'||suspended)return;

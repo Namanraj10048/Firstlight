@@ -22,14 +22,14 @@ function townTalk(n,inside=false){
  if(n===4)return localEvent();
  if(n===5&&day69()%6===5&&farm.eventDay!==day69())return localEvent();
  if(n===5)return bench85();
- if(n===10){return activity83('skip',-5.1,22.7,()=>{markLife(8);hintLife('Four skips!')})}
+ if(n===10){return activity83('skip',-5.1,22.7,()=>{markLife(8);hintLife(skips86+' skips!')})}
  if(n>10)return discover(n-11);
  const [upgrade,key]=[[1,'fruitDay'],[0,'berriesDay'],[2,'swingDay'],[7,'pondDay']][n-6];
  if(!bought(upgrade))return project82(upgrade);
  if((n===7||n===8)&&!inside)return shedDoor85(n);
  if(farm[key]===day69())return say(upgrades[upgrade],'Back tomorrow for more.');
  if(n===8&&farm.milk>22||n===9&&farm.wheat>20)return say('Storage full','Come back after making space.');
- if(n===6)energy=Math.min(100,energy+25);
+ if(n===6)return begin86('apple',10,19,()=>{energy=Math.min(capacity86(),energy+25);farm[key]=day69();markLife(1);say('Orchard','A crisp apple restores up to 25 stamina.')});
  if(n===7)farm.seedMagic++;
  if(n===8)farm.milk+=2;
  if(n===9)farm.wheat+=4;
@@ -57,7 +57,7 @@ function roomHost(){
   if(prev>=25)response=['Let’s stay for tea. I saved you the seat by the window.','Leave the watering to me today. I know how much work that garden takes.','I kept some special seed behind the counter for you.','I put aside your share of the repair money.'][n];
   if(farm[like]>=25&&farm['favours'+id]!==day69()){
    farm['favours'+id]=day69();
-   if(n===0)energy=Math.min(100,energy+25);
+   if(n===0)energy=Math.min(capacity86(),energy+25);
    if(n===1)waterPlots(true);
    if(n===2)farm.seedMagic++;
    if(n===3)farm.coins+=6;
@@ -217,7 +217,7 @@ function buildTown(){
    g.ball(x,2.02,z-1.31,.33,.33,.09,w.gold)
   }
   facade85(g,j);
-  projects.push([g.finish('Farm improvement'),[0,1,2,7][j]])
+  const improvement=g.finish('Farm improvement');if(j!==3)improvement.material=mats[7];projects.push([improvement,[0,1,2,7][j]])
  }
  updateTown();buildRides()
 }

@@ -1,5 +1,12 @@
 // Second garden plot. Independent of the turnip tutorial and chapter gates.
 const deepX=-8.99,deepZ=12;
+// Work sessions commit tool progress at impact. Only completed jobs grant produce.
+function defaults86(){
+ const f={effort86:0,perfect86:0,combo86:0,catch86:0};
+ for(let i=0;i<18;i++)f['cut86_'+i]=0;
+ for(let i=0;i<8;i++)f['bed86_'+i]=0;
+ return f
+}
 function extension85(){return {shed85:0,turnSoil:false,deepSoil:false,beet:0,beetSeed:0,radish:0,radishSeed:0,onion:0,onionSeed:0}}
 const roots={
  radish:{name:'Radishes',single:'radish',minutes:145,count:8,price:3,cost:3},
@@ -8,7 +15,7 @@ const roots={
  carrot:{name:'Carrots',single:'carrot',minutes:240,count:8,price:5,cost:4},
  potato:{name:'Potatoes',single:'potato',minutes:320,count:6,price:8,cost:6}
 };
-const gardenDefaults=()=>({...extension85(),dug:false,rootKind:'',rootDue:0,rootWater:false,carrot:0,potato:0,carrotSeed:0,potatoSeed:0});
+const gardenDefaults=()=>({...extension85(),...defaults86(),dug:false,rootKind:'',rootDue:0,rootWater:false,carrot:0,potato:0,carrotSeed:0,potatoSeed:0});
 function validGarden(f,time){
  const crop=Object.hasOwn(roots,f.rootKind)?roots[f.rootKind]:null;
  return Object.keys(roots).flatMap(k=>[k,k+'Seed']).every(k=>f[k]<=24)&&
@@ -32,7 +39,7 @@ function deepField(){
  if(!farm.gift)return say('Deep bed','Help Elias with the soup to borrow his wooden shovel and get two starter packets.');
  if(farm.deepSoil)return till85('deepSoil',deepX,deepZ);
  if(!farm.dug)return panel(title,'Break the ground','Dig before each planting. He left a packet each of carrot and potato seeds for you.',[
-  ['Dig with '+toolName('shovel')+' · '+duration83('shovel')+' s',()=>activity83('shovel',deepX,deepZ,()=>{farm.dug=true;farm.carrotSeed++;farm.potatoSeed++;tell('Deep bed prepared','You loosen the soil below the timber rim. Plant carrots or potatoes here while your turnips grow next door.')}),'digBed']]);
+  ['Dig with '+toolName('shovel')+' · '+range86('shovel')+'',()=>activity83('shovel',deepX,deepZ,()=>{farm.dug=true;farm.carrotSeed++;farm.potatoSeed++;tell('Deep bed prepared','You loosen the soil below the timber rim. Plant carrots or potatoes here while your turnips grow next door.')}),'digBed']]);
  const k=farm.rootKind,r=roots[k];
  if(!r)return panel(title,'Choose a crop','One packet fills the bed. Martha sells more seeds at the east market.',Object.entries(roots).map(([id,c])=>{
   const seed=id+'Seed';
@@ -45,10 +52,10 @@ function deepField(){
  if(left>0){
   const amount=Math.min(left,Math.round(r.minutes*(1-.1*farm.shovel)/4));
   return panel(title,r.name,left+' game minutes left. Harvest yields '+r.count+'.',[
-   [farm.rootWater?'Already watered':'Water · Save '+amount+' min',farm.rootWater?null:()=>{
+   [farm.rootWater?'Already watered':'Water · Save '+amount+' min',farm.rootWater?null:()=>activity83("water",deepX,deepZ,()=>{
     actionDust("water");farm.rootWater=true;farm.rootDue=Math.max(clock.elapsed,farm.rootDue-amount*GAME_MINUTE);
     tell(r.name,farm.rootDue<=clock.elapsed?'Ready to harvest.':'Water soaks into the soil. '+(left-amount)+' game minutes left.')
-   },'waterRoots']])
+   }),'waterRoots']])
  }
  if(farm[k]+r.count>24)return say('Storage full','Sell '+(farm[k]+r.count-24)+' more at Martha’s stall. The crop will wait here.');
  return activity83('harvest',deepX,deepZ,()=>{

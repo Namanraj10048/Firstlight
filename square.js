@@ -9,13 +9,14 @@ function swim8(){
  const enter=boatRide=>{
   if(!shore8())return;
   const p=player.position;
-  ride=boatRide?'boat':'';jumping=0;
+  ride=boatRide?'boat':'';rowSide86=0;row86=0;if(boatRide)hintLife('Alternate ← and → to row faster');jumping=0;
   p.x=-5.1+(p.x+5.1)*.78;p.z=22.7+(p.z-22.7)*.78;
   splash(p,'85d8ea');soundCue(410);prompt()
  };
  farmPanel('Lantern Pond','At the water’s edge, interact again to leave.',[
+  ['Fish from the bank',()=>begin86('fish',-5.1,22.7,()=>{farm.catch86++;energy=Math.min(capacity86(),energy+8);say('Lantern Pond','Catch and release · '+farm.catch86+' fish caught. +8 stamina.') }),'fish86'],
   ['Swim',()=>enter(false),'swimNow'],
-  ...(bought(6)?[['Launch boat',()=>enter(true),'launchBoat']]:[]),
+  ...(bought(6)?[['Launch boat · alternate ← and → to row',()=>enter(true),'launchBoat']]:[]),
   ['Skip stones',()=>townTalk(10),'stones8']
  ]);
 }
@@ -26,7 +27,7 @@ function callHorse(){
 }
 function picnic8(){
  return activity83('picnic',0,0,()=>{
- farm.rolls--;energy=Math.min(100,energy+20);
+ farm.rolls--;energy=Math.min(capacity86(),energy+20);
  companions.forEach((d,i)=>{if(!resting(i))earnBond(i,3)});markLife(8);restView('A picnic together')})
 }
 function guideRow(){

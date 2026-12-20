@@ -1,6 +1,6 @@
 // Temporary motions never enter a save. Commit the effect only after the last beat.
 let activityNow83=null;
-const workTimes83={pickaxe:[18,12,8,4],shovel:[22,16,10,6]};
+const workTimes83={axe:[10,8,6,5],pickaxe:[18,12,8,4],shovel:[22,16,10,6]};
 const duration83=k=>workTimes83[k]?.[farm[k]]??({sow:3.4,harvest:4.1,picnic:7,skip:2.7}[k]||1);
 function noise83(freq,len,level,delay=0){
  const c=sound.ctx;if(!c||!sound.sfx)return;
@@ -16,9 +16,9 @@ function water83(light=false){
  noise83(550,.33,.13);
  for(let j=0;j<4;j++)soundCue(350+Math.random()*740,.09,.015,j*.047)
 }
-function activity83(kind,x,z,finish){
+function activity83(kind,x,z,finish,base=false){
  if(activityNow83)return;
- if(kind==='water')return finish();
+ if(!base&&!['picnic','bench'].includes(kind))return begin86(kind,x,z,finish);
  if(ride||jumping||inWater())return say('On foot','Stand on dry ground first.');
  stopGame();walk(0);
  if(!petRig)petRig=preparePetRig();
@@ -53,6 +53,7 @@ function activity83(kind,x,z,finish){
 }
 function end83(done){
  const a=activityNow83;if(!a)return;
+ if(a.job86){if(a.tool&&a.score>=100)done=true;cleanup86(a)}
  if(a.care){if(a.care.head)a.care.head.rotation.x=0;else a.care.root.rotation.x=0}
  by('cancel83').textContent='Cancel';activityNow83=null;by('job83').hidden=true;
  for(const m of a.props)m.dispose();
@@ -62,11 +63,12 @@ function end83(done){
  if(farmArm){farmArm.rotation.setAll(0);farmGrip.rotation.setAll(0)}
  if(a.tool){heldTool?.dispose();heldTool=null}
  openMenu('play');
- if(done){a.finish();save()}
+ if(done)a.finish();if(done||a.job86)save()
 }
 by('cancel83').onclick=()=>end83(false);
 function tick83(dt){
  const a=activityNow83;if(!a||suspended)return;
+ if(a.job86)return frame86(a,dt);
  const {kind:k,angle:y,origin:p,tool}=a,t=a.time+=dt,u=Math.min(1,t/a.duration),sn=Math.sin(y),cs=Math.cos(y);
  const pos=(x,h,z)=>new V(p.x+x*cs+z*sn,h,p.z-x*sn+z*cs);
  const fade=Math.min(1,t*3,(1-u)*a.duration*3);

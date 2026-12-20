@@ -225,6 +225,7 @@ function setPort(){
   for(let j=0;j<24;j++)w.disc(3.1*Math.sin(j*.262),.01,101+3.1*Math.cos(j*.262),.73,.035,.7,'f1d7aa')
  }
  w.ball(6,.15,104,.37,.43,.37,w.gold);w.flowers(6.4,0,104);
+ if(r===2)birds86();
  if(r===1)square8(w);else region85(w,r);portMesh=w.finish(atlas[r+2][0]);portMesh.layerMask=portMask;
  const t=workshop();t.ball(0,0,0,.21,.24,.17,w.gold);token7=t.finish('Glimmer');token7.layerMask=portMask
 }

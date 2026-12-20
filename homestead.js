@@ -66,17 +66,17 @@ function tendAnimal(index){
     if(farm[care]===3)farm[timer]=dueAfter(minutes);
     refreshFarm();save();tendAnimal(index)
     };
-    if(bit===1)care84(index,false,give);else give()
+    if(bit===1)care84(index,false,give);else begin86('water',0,0,give)
    },bit===1?'giveFeed':'giveWater'])
   }
  }else if(!left){
   buttons.push([verb+' · +'+qty,()=>{
    if(farm[k]+qty>24)return say('Storage full','Make space for '+qty+' '+k+'. Your produce will wait.');
    if(!canWork(3))return;
-   if(tool)useTool(tool);
+   begin86(tool==='bucket'?'milk':tool?'shear':'eggs',0,0,()=>{if(tool)useTool(tool);
    farm[k]+=qty;farm[care]=farm[timer]=0;
    farmDone(name,'You collect '+qty+' '+k+'. Feed and water '+name+' again to begin another cycle.',3)
-  },'collectGoods'])
+  })},'collectGoods'])
  }
  if(!index)buttons.push(['Brush Buttercup',()=>care84(0,true,()=>tendAnimal(0)),'brush84']);
  farmPanel(name,careLabel(k)+'  ·  '+farm[k]+' / 24 '+k+' stored\n'+
@@ -88,7 +88,7 @@ function farmBook(){
  farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
  '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the lane from the corn are three Northern Fields.'+
  (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
-  ['Food · '+Math.round(energy)+' / 100 stamina',pantry,'pantry'],
+  ['Food · '+Math.round(energy)+' / '+capacity86()+' stamina',pantry,'pantry'],
   ['Farm workshop',ready?toolShop:null,'tools'],
   ['Northern Fields · 3 plots',fields83,'fields83'],
   ['Stores & field guide',fieldGuide,'stores'],
@@ -114,9 +114,9 @@ function toolShop(){
 }
 function pantry(){
  const eat=[['rolls','Bread roll',15],['pies','Farm pie',30],['stew','Root stew',45],['carrot','Carrot',8],['milk','Milk',12]];
- farmPanel('Lunch basket',Math.round(energy)+' / 100 stamina. Rest in the cottage or eat from your basket.',[
-  ...eat.map(([k,name,value])=>[name+' × '+farm[k]+' · +'+value,farm[k]&&energy<99.5?()=>{
-   const before=energy;farm[k]--;energy=Math.min(100,energy+value);
+ farmPanel('Lunch basket',Math.round(energy)+' / '+capacity86()+' stamina. 10 work actions or 5 perfect tool strikes add 1 permanent point, up to 250. Three perfect hits in a row restore 3. Rest or eat to refill.',[
+  ...eat.map(([k,name,value])=>[name+' × '+farm[k]+' · +'+value,farm[k]&&energy<capacity86()-.5?()=>{
+   const before=energy;farm[k]--;energy=Math.min(capacity86(),energy+value);
    farmDone(name,'Restored '+(energy-before).toFixed(1)+' stamina.')
   }:null,'eat'+k]),
   ['Cook a meal',kitchen,'cook'],['Picnic · 1 roll',!indoors&&farm.rolls?picnic8:null,'picnic']
@@ -127,8 +127,8 @@ function kitchen(){
  farmPanel('Farm kitchen','Each recipe uses one of each ingredient.\n'+['wheat','milk','eggs','potato','carrot'].map(k=>k+' × '+farm[k]).join('  ·  '),recipes.map(([item,label,recipe])=>{
   const keys=Object.keys(recipe);
   return [label+' · '+keys.join(' + '),farm[item]<24&&keys.every(k=>farm[k]>0)?()=>{
-   for(const k of keys)farm[k]--;
-   farm[item]++;save();pantry()
+   begin86('cook',0,0,()=>{for(const k of keys)farm[k]--;
+   farm[item]++;pantry()})
   }:null,'make'+item]
  }),pantry)
 }
@@ -151,7 +151,7 @@ function fields83(){
   const status=!farm.gift?'Help Elias with soup':stage===0?'Break rocks':stage===1?'Turn soil':!farm[key]?'Ready to sow':left?left+' min'+(farm['wateredGrain'+s]?' · Watered':' · Needs water'):'Ready to harvest';
   return [farmSites[i+1][0]+' · '+status,!indoors&&!farm.region?()=>track82(farmStart+1+i):null,'bed83'+i]
  });
- book82('Northern Fields',(!indoors&&!farm.region?'Choose a plot to track it. Press E beside its timber rim.':'Return to the farm to track a plot.')+'\n\n'+toolName('pickaxe')+' · '+duration83('pickaxe')+' s to clear\n'+toolName('shovel')+' · '+duration83('shovel')+' s to dig\nSow for free. Water to save up to 75 game minutes. Harvest at gold.',rows,farmBook)
+ book82('Northern Fields',(!indoors&&!farm.region?'Choose a plot to track it. Press E beside its timber rim.':'Return to the farm to track a plot.')+'\n\n'+toolName('pickaxe')+' · '+range86('pickaxe')+' to clear\n'+toolName('shovel')+' · '+range86('shovel')+' to dig\nSow for free. Water to save up to 75 game minutes. Harvest at gold.',rows,farmBook)
 }
 function grainPlot(j){
  const [name,x,z]=farmSites[j],suffix=plots83[j-1],plot='plot'+suffix,timer='grainTime'+suffix,wet='wateredGrain'+suffix;
@@ -172,9 +172,9 @@ function grainPlot(j){
   action=()=>{specialHarvest(farm[wet]);farm.wheat+=qty;farm[plot]=1;farm[timer]=0;farm[wet]=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
  }
  farmPanel(name,(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
-  [label+(workTimes83[type]?' · '+duration83(type)+' s':'')+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{
+  [label+(workTimes83[type]?' · '+range86(type)+'':'')+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{
    if(farm[timer]&&!left&&farm.wheat+qty>24)return say('Storage full','Use or sell wheat first. The grain will wait.');
-   if(canWork(cost))activity83(type,x,z,()=>farmDone(name,action(),cost))
+   if(canWork(cost))activity83(type==="harvest"?"reap":type,x,z,()=>farmDone(name,action(),cost))
   }:null,'grainAction']
  ])
 }
@@ -258,8 +258,8 @@ function buildFarm(){
 let farmStamp='';
 function refreshFarm(){
  const n=Math.round(energy);
- if(by('strength').value!==n||!by('strengthLabel').textContent){
-  by('strength').value=n;by('strengthLabel').textContent='Stamina '+n+'%'
+ if(by('strength').max!==capacity86()||by('strength').value!==n||!by('strengthLabel').textContent){
+  by('strength').max=capacity86();by('strength').value=n;by('strengthLabel').textContent='Stamina '+n+' / '+capacity86()
  }
  const stamp=[farm.projects,...plots83.flatMap(s=>[farm["plot"+s],farm["grainTime"+s],dueIn("grainTime"+s)>0]),...farmTimers.map(k=>Number(farm[k]>0)+Number(farm[k]>clock.elapsed))].join('/');
  if(stamp===farmStamp)return;

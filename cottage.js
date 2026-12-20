@@ -124,9 +124,9 @@ function sleepMenu(){
  const d=clock.read(),rises=[360,300,390,450];
  const tomorrow=d.day===calendarConfig.seasonDays?(d.index+1)%4:d.index;
  const morning=d.minute<rises[d.index]?rises[d.index]:1440+rises[tomorrow];
- const duration=Math.max(1,Math.ceil((100-energy)/12.5));
+ const duration=Math.max(1,Math.ceil((capacity86()-energy)*8/capacity86()));
  const fmt=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
- by('restInfo').textContent=fmt(d.minute)+'  ·  Energy '+Math.round(energy)+'%';
+ by('restInfo').textContent=fmt(d.minute)+'  ·  Energy '+Math.round(energy)+' / '+capacity86();
  const until=m=>m+(m<=d.minute?1440:0);
  function sleep(target){
   if(screen!=='rest')return;
@@ -134,7 +134,7 @@ function sleepMenu(){
   passage(()=>{
    const delta=target-d.fraction*1440;
    clock.advance(delta*calendarConfig.dayMs/1440);
-   energy=Math.min(100,energy+delta*12.5/60);
+   energy=Math.min(capacity86(),energy+delta*capacity86()/480);
    settle(-1.19,-1.21,.4)
   },true)
  }

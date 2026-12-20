@@ -78,7 +78,7 @@ void main(){
    }
    base*=mix(vec3(.61,.721,.74),vec3(1.13,1.08,.92),smoothstep(1.6,4.4,height));
  }
- if(kind==2.){
+ if(kind==2.||kind==5.){
    base*=.93+.104*hash(floor((p.xy+p.zy*.75)*55.));
    if(p.y>1.9&&p.y<2.88)base*=1.-.27*smoothstep(2.15,2.88,p.y);
    if(p.y<.7)base*=.89;
@@ -100,12 +100,15 @@ void main(){
  if(market)col=clamp(mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.24)*1.06,0.,1.);
  if(kind==3.&&c.r>.87)fog=.14;
  float opacity=1.;
- if(clearView85.w>.5 && p.y>.12 && kind!=3.){
+ if(clearView85.w>.5 && p.y>.12 && kind>=5.){
   vec3 toActor=clearView85.xyz-eye;
   float len=max(.1,length(toActor)); vec3 dir85=toActor/len;
   float at=dot(p-eye,dir85);
   float side=length((p-eye)-dir85*at);
-  float weight=(1.-smoothstep(.38,.97,side))*smoothstep(.54,1.08,len-at);
+  // Projected width as a fraction of screen height, restricted to large scenery.
+  float span=kind==6.?(p.y<2.6?1.:3.2):kind==5.?6.:2.5;
+  float coverage=span/max(.1,at*.9);
+  float weight=smoothstep(.34,.55,coverage)*(1.-smoothstep(.38,.97,side))*smoothstep(.54,1.08,len-at);
   if(at>0. && weight*.94>fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
  }
  #ifdef TREE_FADE
@@ -115,7 +118,7 @@ void main(){
  vec3 warmth=vec3(.56,.39,.18)*glow*(1.-tint.r);
  gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
-const mats=[0,1,2,3,4].map((n)=>{
+const mats=[0,1,2,3,4,5,6,7].map((n)=>{
  const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
@@ -129,7 +132,7 @@ async function get(key){
  const res=await B.SceneLoader.ImportMeshAsync('', '',src,scene,null,'.glb');
  let root=res.meshes[0];root.name=key+' root';
  const meshes=res.meshes.filter(m=>m.getTotalVertices()>0);
- const style=/Tree/.test(key)?4:/Boxwood|Turnip/.test(key)?1:/Cottage|Fence|Beds/.test(key)?2:key=='Vale'?3:0;
+ const style=/Tree/.test(key)?4:/Boxwood|Turnip/.test(key)?1:key==="Cottage"?5:/Fence|Beds/.test(key)?2:key=='Vale'?3:0;
  for(const m of meshes){m.hasVertexAlpha=false;m.material=mats[style];m.isPickable=false;m.receiveShadows=false}
  const clips=res.animationGroups;
  clips.forEach(a=>a.stop());

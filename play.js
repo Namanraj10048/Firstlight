@@ -12,7 +12,7 @@ function hop(){
 }
 function travelSpeed(dt,run,walking){
  const fast=ride==='horse'?6.05:run?worldRules.run:worldRules.walk;
- const speed=indoors?worldRules.walk:inWater()?ride==='boat'?3.2:1.57:fast;
+ const speed=indoors?worldRules.walk:inWater()?ride==='boat'?(row86>gameTime?4.8:3.2):1.57:fast;
  pace=walking?Math.min(speed,pace+dt*14):0;
  return pace
 }
@@ -37,6 +37,7 @@ function fieldPlay(dt){
   const phase=gameTime*5+(j%2)*Math.PI;
   n.rotation.x=swim?(j<2?-1.3+Math.sin(phase):.46*Math.cos(phase)):ride?(j<2?-.98:-.95):-.48*jump;
   n.rotation.y=0;
+  if(ride==="boat"&&row86>gameTime&&j<2)n.rotation.x+=(j?1:-1)*rowSide86*.7*Math.sin((row86-gameTime)*7.85);
   n.rotation.z=swim&&j<2?(j?-.81:.81)*Math.cos(phase):0
  });
  for(const [leg,sign] of gait85)leg.rotation.x=ride==='horse'&&mode?sign*.52*Math.sin(gameTime*11):0;
@@ -95,7 +96,7 @@ function tickDust(dt){
 function dogGames(i){
  const d=companions[i],lv=rank(i);
  farmPanel(d.name+' · Play',i?'Evee follows scents and spots hidden tracks.':'Pompy loves chasing a stick and digging up treasures.',[
-  ['Throw a stick',()=>startGame(i,'fetch'),'fetch'],
+  ['Throw a stick',()=>begin86('fetch',0,0,(aim,power)=>startGame(i,'fetch',aim,power)),'fetch'],
   ['Hide and seek',()=>startGame(i,'hide'),'hideSeek'],
   ['Race together',()=>startGame(i,'race'),'race'],
   ['Roll over · Lv. 2',lv>=2?()=>startGame(i,'roll'):null,'roll'],
@@ -106,13 +107,14 @@ function dogGames(i){
 function earnBond(i,n){
  const k=bondKey(i);farm[k]=Math.min(100,farm[k]+n);markLife(2)
 }
-function startGame(i,kind){
+function startGame(i,kind,aim=.5,power=.55){
+ const distance=kind==="fetch"?2.1+power*3.8:4.2;
  if(outing||resting(i))return;
  const dog=companions[i],q=dog.root.position,p=player.position;
  let dest=null;
  for(let j=0;j<18;j++){
-  const a=goal[3]+Math.PI+(j%2?-1:1)*Math.ceil(j/2)*.35;
-  const t=new V(p.x+Math.sin(a)*4.2,0,p.z+Math.cos(a)*4.2);
+  const a=goal[3]+Math.PI+(aim-.5)*1.8+(j%2?-1:1)*Math.ceil(j/2)*.35;
+  const t=new V(p.x+Math.sin(a)*distance,0,p.z+Math.cos(a)*distance);
   if(clearPath(q,t)&&clearPath(p,t)){dest=t;break}
  }
  if(!dest&&['fetch','hunt'].includes(kind))return say(dog.name,'Let’s try the open grass near the pond.');

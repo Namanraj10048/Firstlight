@@ -93,14 +93,20 @@ function blocksPlayer(t,eye,hero){
  const cos=Math.cos(angle)/k,sin=Math.sin(angle)/k;
  const steps=Math.ceil((Math.hypot(dx,dz,eye.y)+2)*13/k);
  const inv=1/Math.max(.01,Math.hypot(dx,dz));
+ let mask=0,count=0;
  for(let i=0;i<=steps;i++){
   const u=i/steps,rx=eye.x+u*dx-x,rz=eye.z+u*dz-z;
-  for(const side of [0,-.28,.28]){
+  for(let col=0;col<5;col++){
+   const side=(col-2)*(.23+.095/inv);
    const X=rx+side*u*dz*inv,Z=rz-side*u*dx*inv;
    const localX=X*cos-Z*sin,localZ=X*sin+Z*cos;
    if(Math.abs(localX)>2.5||Math.abs(localZ)>2.5)continue;
    const low=(eye.y*(1-u)+.14*u-y)/k,high=low+1.66*u/k;
-   for(let h=low;h<high+.04;h+=.1)if(treeGrid[gridCell(localX,h,localZ)])return true
+   for(let row=0;row<5;row++){
+    const bit=1<<(col*5+row);if(mask&bit)continue;
+    const h=(eye.y+(1+hero.y-eye.y+(row-2)*(.23+.075/inv))*u-y)/k;
+    if(treeGrid[gridCell(localX,h,localZ)]){mask|=bit;count++;if(count>=10&&(mask&14336))return true}
+   }
   }
  }
  return false

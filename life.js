@@ -45,16 +45,19 @@ function notesMenu(){
  farmPanel('Collected memories','Rare crops · '+(changes.filter((_,i)=>farm.mutations&(1<<i)).join(', ')||'None yet')+'\nWild seeds · '+farm.seedMagic+'\nFinds · '+(treasures.filter((_,i)=>farm.discover&(1<<i)).map(t=>t[0]).join(', ')||'Explore off the paths')+'\nWater crops for higher quality. Harvest at dawn, by moonlight or after sun showers for unusual varieties. A wild seed is used on your next harvest.',[],journal)
 }
 function restView(text){
- markLife(8);frameScene(goal[3]+1.45,.08,4.1);energy=Math.min(100,energy+3);
+ markLife(8);frameScene(goal[3]+1.45,.08,4.1);energy=Math.min(capacity86(),energy+3);
  say(text,clock.read().minute>1140?'Above the roofs a scatter of stars glimmers. Stay as long as you like.':'The leaves rustle above the lane. For a moment there’s nowhere you have to be.')
 }
 function photoMode(){
- by('hud').hidden=true;by('lens').hidden=false;pad.clear();walk(0)
+ by('hud').hidden=true;by('lens').hidden=false;by('shutter').textContent=farm.region===2?'Focus & save · look for kingfishers':'Save photo';pad.clear();walk(0)
 }
 function closeLens(){
  by('lens').hidden=true;by('hud').hidden=false
 }
 by('shutter').onclick=()=>{
+ if(farm.region===2){closeLens();begin86('photo',0,0,savePicture86)}else savePicture86()
+};
+function savePicture86(){
  closeLens();scene.render();
  canvas.toBlob(blob=>{
   if(!blob)return;
