@@ -1,7 +1,9 @@
 // Farm economy is optional. The existing chapter errands always take priority.
 const farmSites=[
  ['Woolly',8.16,-2.3,1.85,'Care for Woolly'],
- ['Grain plot',3.25,13.65,2.05,'Tend wheat']
+ ['Northern field · Centre',3.25,13.65,2.05,'Tend wheat'],
+ ['Northern field · West',.05,13.65,2.05,'Tend wheat'],
+ ['Northern field · East',6.45,13.65,2.05,'Tend wheat']
 ];
 const livestock=[
  ['Buttercup','milk','bucket','Milk',180,8],
@@ -12,8 +14,14 @@ const tiers=['Wooden','Stone','Iron','Diamond'];
 const farmTools={shovel:'Shovel',pickaxe:'Pickaxe',axe:'Axe',bucket:'Bucket',shears:'Shears'};
 const goods={milk:8,eggs:5,wool:14,wheat:4,wood:2};
 const farmTimers=['grainTime','milkTime','eggsTime','woolTime'];
+const plots83=['','West','East'];
+function newPlots83(){
+ const f={};
+ for(const suffix of plots83.slice(1))Object.assign(f,{['plot'+suffix]:0,['grainTime'+suffix]:0,['wateredGrain'+suffix]:false});
+ return f
+}
 function farmDefaults(){
- const f={plot:0,wateredGrain:false,rolls:2,pies:0,stew:0};
+ const f={...newPlots83(),plot:0,wateredGrain:false,rolls:2,pies:0,stew:0};
  for(const k of [...Object.keys(farmTools),...Object.keys(goods),...farmTimers,'milkCare','eggsCare','woolCare'])f[k]=0;
  return f
 }
@@ -21,11 +29,11 @@ function validHomestead(f,t){
  return Object.keys(farmTools).every(k=>f[k]<=3)&&f.plot<=2&&
  [...Object.keys(goods),'rolls','pies','stew'].every(k=>f[k]<=24)&&
  farmTimers.every(k=>f[k]<=t+360*GAME_MINUTE+1)&&
- (!f.grainTime? !f.wateredGrain:f.plot===2)&&
+ plots83.every(s=>f["plot"+s]<=2&&f["grainTime"+s]<=t+360*GAME_MINUTE+1&&(f["grainTime"+s]?f["plot"+s]===2:!f["wateredGrain"+s]))&&
  livestock.every(([,k])=>f[k+'Care']<=3&&!!f[k+'Time']===(f[k+'Care']===3))
 }
 function siteBlocked(x,z){
- return farmSites.some(([,a,b],j)=>j===1?Math.abs(x-a)<1.47&&Math.abs(z-b)<.99:Math.hypot(x-a,z-b)<(j===0?.89:.81))
+ return farmSites.some(([,a,b],j)=>j>0?Math.abs(x-a)<1.47&&Math.abs(z-b)<.99:Math.hypot(x-a,z-b)<(j===0?.89:.81))
 }
 const dueIn=key=>Math.max(0,Math.ceil((farm[key]-clock.elapsed)/GAME_MINUTE));
 const dueAfter=minutes=>Math.ceil(clock.elapsed+minutes*GAME_MINUTE);
@@ -74,10 +82,11 @@ function farmBook(){
  if(screen!=='play'||!by('bubble').hidden)return;
  const ready=farm.gift;
  farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
- '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the market lane from the corn, find the wheat plot.'+
- (ready?'':' Help Elias with the soup to open the workshop and grain plot.'),[
+ '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the lane from the corn are three Northern Fields.'+
+ (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
   ['Food · '+Math.round(energy)+' / 100 stamina',pantry,'pantry'],
   ['Farm workshop',ready?toolShop:null,'tools'],
+  ['Northern Fields · 3 plots',fields83,'fields83'],
   ['Stores & field guide',fieldGuide,'stores'],
   ['Farm improvements · Barn & extra field',buildMenu,'improve8'],
   ['Game guide & unlocks',guide82,'guide82'],
@@ -130,28 +139,38 @@ function farmTrade(){
 function farmAction(j){
  if(!j)return tendAnimal(2);
  if(!farm.gift)return say(farmSites[j][0],'Help Elias with the soup first. He’ll lend you his tools.');
- return grainPlot()
+ return grainPlot(j)
 }
-function grainPlot(){
- const left=dueIn('grainTime'),qty=6+farm.shovel;
+function fields83(){
+ const rows=plots83.map((s,i)=>{
+  const stage=farm['plot'+s],key='grainTime'+s,left=dueIn(key);
+  const status=!farm.gift?'Help Elias with soup':stage===0?'Break rocks':stage===1?'Turn soil':!farm[key]?'Ready to sow':left?left+' min'+(farm['wateredGrain'+s]?' · Watered':' · Needs water'):'Ready to harvest';
+  return [farmSites[i+1][0]+' · '+status,!indoors&&!farm.region?()=>track82(farmStart+1+i):null,'bed83'+i]
+ });
+ book82('Northern Fields',(!indoors&&!farm.region?'Choose a plot to track it. Press E beside its timber rim.':'Return to the farm to track a plot.')+'\n\n'+toolName('pickaxe')+' · '+duration83('pickaxe')+' s to clear\n'+toolName('shovel')+' · '+duration83('shovel')+' s to dig\nSow for free. Water to save up to 75 game minutes. Harvest at gold.',rows,farmBook)
+}
+function grainPlot(j){
+ const [name,x,z]=farmSites[j],suffix=plots83[j-1],plot='plot'+suffix,timer='grainTime'+suffix,wet='wateredGrain'+suffix;
+ let type='water';
+ const left=dueIn(timer),qty=6+farm.shovel;
  let label,cost=0,action;
- if(farm.plot<2){
-  const k=farm.plot?'shovel':'pickaxe';cost=8-farm[k];
-  label=(farm.plot?'Dig soil':'Break rocks')+' · '+toolName(k);
-  action=()=>{useTool(k);farm.plot++;return farm.plot===1?'The rocks are gone. Dig the soil next.':'The ground is ready for wheat.'}
- }else if(!farm.grainTime){
-  label='Sow wheat';cost=4;action=()=>{farm.grainTime=dueAfter(300);return 'Wheat ripens in five game hours.'}
+ if(farm[plot]<2){
+  const k=farm[plot]?'shovel':'pickaxe';cost=8-farm[k];type=k;
+  label=(farm[plot]?'Dig soil':'Break rocks')+' · '+toolName(k);
+  action=()=>{farm[plot]++;return farm[plot]===1?'The rocks are gone. Dig the soil next.':'The ground is ready for wheat.'}
+ }else if(!farm[timer]){
+  type='sow';label='Sow wheat';cost=4;action=()=>{farm[timer]=dueAfter(300);return 'Wheat ripens in five game hours.'}
  }else if(left){
-  label=farm.wateredGrain?'Watered':'Water once · save up to 75 min';
-  if(!farm.wateredGrain)action=()=>{actionDust("water");farm.wateredGrain=true;farm.grainTime=Math.max(Math.ceil(clock.elapsed),farm.grainTime-75*GAME_MINUTE);return 'Watered the wheat.'}
+  label=farm[wet]?'Watered':'Water once · save up to 75 min';
+  if(!farm[wet])action=()=>{actionDust("water");farm[wet]=true;farm[timer]=Math.max(Math.ceil(clock.elapsed),farm[timer]-75*GAME_MINUTE);return 'Watered the wheat.'}
  }else{
-  label='Harvest '+qty+' wheat';cost=4;
-  action=()=>{specialHarvest(farm.wateredGrain);farm.wheat+=qty;farm.grainTime=0;farm.wateredGrain=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
+  type='harvest';label='Harvest '+qty+' wheat';cost=4;
+  action=()=>{specialHarvest(farm[wet]);farm.wheat+=qty;farm[timer]=0;farm[wet]=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
  }
- farmPanel('Grain plot',(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
-  [label+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{
-   if(farm.grainTime&&!left&&farm.wheat+qty>24)return say('Storage full','Use or sell wheat first. The grain will wait.');
-   if(canWork(cost))farmDone('Grain plot',action(),cost)
+ farmPanel(name,(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
+  [label+(workTimes83[type]?' · '+duration83(type)+' s':'')+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{
+   if(farm[timer]&&!left&&farm.wheat+qty>24)return say('Storage full','Use or sell wheat first. The grain will wait.');
+   if(canWork(cost))activity83(type,x,z,()=>farmDone(name,action(),cost))
   }:null,'grainAction']
  ])
 }
@@ -198,19 +217,29 @@ function buildFarm(){
    w.disc(0,h-.086,0,.085,.12,.085,w.gold)
   },()=>farm[k+'Care']===3&&!dueIn(k+'Time'))
  }
- prop('North field',3.25,13.65,w=>{
+ for(const [i,suffix] of plots83.entries()){
+ const [,cx,cz]=farmSites[i+1],timer='grainTime'+suffix;
+ prop('Sprinklers',cx,cz,w=>{
+  w.box(0,.22,.68,2.4,.07,.07,'197c87');
+  for(const a of [-1,1]){
+   w.disc(a,.23,.68,.085,.42,.085,'197c87');
+   w.disc(a,.65,.68,.18,.06,.18,w.gold);
+   for(let j=0;j<8;j++)w.ball(a-a*j*.065,.68+j*.07-j*j*.017,.64-j*.123,.044,.07,.046,'54dcff')
+  }
+ },()=>bought(3));
+ prop('North field',cx,cz,w=>{
   w.box(0,.015,0,2.44,.13,1.38,'633121');
   for(const s of [-1,1]){
    w.box(0,0,s*.7,2.53,.22,.09,w.oak);w.box(s*1.22,0,0,.1,.22,1.4,w.edge)
   }
  });
- prop('Packed soil',3.25,13.65,w=>{
+ prop('Packed soil',cx,cz,w=>{
   for(let j=0;j<7;j++)w.ball(-.96+j*.32,.13,0,.35,.13,1.28,'ab6843')
- },()=>farm.plot<2);
- prop('Field stones',3.25,13.65,w=>{
+ },()=>farm['plot'+suffix]<2);
+ prop('Field stones',cx,cz,w=>{
   for(let j=0;j<9;j++)w.ball(-1+j*.245,.135,Math.sin(j*5)*.34,.38,.35,.4,'857f81')
- },()=>farm.plot===0);
- for(const ripe of [false,true])prop(ripe?'Golden wheat':'Young wheat',3.25,13.65,w=>{
+ },()=>farm['plot'+suffix]===0);
+ for(const ripe of [false,true])prop(ripe?'Golden wheat':'Young wheat',cx,cz,w=>{
   for(let j=0;j<48;j++){
    const x=(j%12-5.5)*.19,z=(Math.floor(j/12)-1.5)*.29+.044*Math.sin(j);
    const h=(ripe?.7:.33)+.076*Math.cos(j*5);
@@ -218,21 +247,23 @@ function buildFarm(){
    for(const s of [-1,1])w.ball(x+.04*s,.4*h+.12,z,.076,.4*h,.07,ripe?'d59d26':'7fa437');
    w.ball(x,h+.07,z,.104,.235,.108,ripe?'ffd34d':'b0ce48')
   }
- },()=>!!farm.grainTime&&ripe===!dueIn('grainTime'));
+ },()=>!!farm[timer]&&ripe===!dueIn(timer));
+ }
  refreshFarm()
 }
 let farmStamp='';
 function refreshFarm(){
  const n=Math.round(energy);
  if(by('strength').value!==n||!by('strengthLabel').textContent){
-  by('strength').value=n;by('strengthLabel').textContent='Stamina '+n+'% · F'
+  by('strength').value=n;by('strengthLabel').textContent='Stamina '+n+'%'
  }
- const stamp=[farm.plot,farm.grainTime,...farmTimers.map(k=>Number(farm[k]>0)+Number(farm[k]>clock.elapsed))].join('/');
+ const stamp=[farm.projects,...plots83.flatMap(s=>[farm["plot"+s],farm["grainTime"+s],dueIn("grainTime"+s)>0]),...farmTimers.map(k=>Number(farm[k]>0)+Number(farm[k]>clock.elapsed))].join('/');
  if(stamp===farmStamp)return;
  farmStamp=stamp;
  for(const [m,test] of farmArt)m.setEnabled(!!test())
 }
-by('farmBook').onclick=farmBook;
+by('almanac83').onclick=by('farmBook').onclick=farmBook;
+by('upgrades83').onclick=()=>{openMenu('play');buildMenu(journal)};
 
 
 // Draw the current tool at the hand only during a successful work stroke.
@@ -246,7 +277,7 @@ function useTool(kind,idle=false){if(!idle){farm.slot8=keys8.indexOf(kind)+1;act
   farmGrip=new B.TransformNode('Tool grip',scene);farmGrip.parent=arm;
   farmGrip.position.set(-.065,-.36,.03);
   scene.onBeforeRenderObservable.add(()=>{
-   if(!heldTool)return;
+   if(!heldTool||activityNow83)return;
    const t=Math.min(1,(performance.now()-workAt)/1250);
    if(!playing||indoors||!farm.slot8||screen==='petting'){
     heldTool.dispose();heldTool=null;farmArm.rotation.x=0;return

@@ -25,8 +25,9 @@ function callHorse(){
  mount('horse')
 }
 function picnic8(){
+ return activity83('picnic',0,0,()=>{
  farm.rolls--;energy=Math.min(100,energy+20);
- companions.forEach((d,i)=>{if(!resting(i))earnBond(i,3)});markLife(8);restView('A picnic together')
+ companions.forEach((d,i)=>{if(!resting(i))earnBond(i,3)});markLife(8);restView('A picnic together')})
 }
 function guideRow(){
  if(farm.region)return;

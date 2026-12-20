@@ -48,11 +48,11 @@ function resumeFarm(s){
 function task(){
  step=goalIndex();
  const c=chapter(),entry=objective();
- by('task').textContent=farm.quiet?'Journal   J':farm.finished?'Free play  ·  Journal   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
+ by('task').textContent=farm.quiet?'Farm Journal and Upgrades   J':farm.finished?'Free play  ·  Farm Journal and Upgrades   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
  document.querySelector('.coin').textContent=farm.coins;
  by('bag').hidden=!farm.lesson||screen!=='play';
  by('bag').textContent=farm.gift?'Seeds  '+(farm.seeds+farm.carrotSeed+farm.potatoSeed)+'    ·    Produce  '+(farm.turnips+farm.carrot+farm.potato+farm.wheat+farm.milk+farm.eggs+farm.wool)+'    I':'Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
- by('journal').querySelector('small').textContent='CHAPTER '+c+' OF 6   /   FARM JOURNAL';
+ by('journal').querySelector('small').textContent='Farm Journal and Upgrades · '+c+' / 6';
  by('journal').querySelector('h2').textContent=chapters[c];
  const past=c===1?['Pip welcomed me.','Elias left the key under the pot.','I met my neighbour Elias.','I picked a basket of berries.','I met Martha at the market.'].filter((_,i)=>farm[arrival[i][0]]):
  ['We lit the lanterns for the Firstlight Gathering.',farm.lesson?'Elias shared his turnip seeds.':'',farm.harvests?'My first crop went into storage.':'',farm.sales?'Martha bought my first harvest.':'',farm.gift==='root'?'I gave Elias a turnip for the village soup.':farm.gift==='bread'?'I paid for bread to go with the village soup.':''].filter(Boolean);
@@ -138,8 +138,9 @@ function field(){
  if(!farm.lesson)return say('Turnip bed',farm.welcome?'Elias has a few seeds to share.':'Fresh soil, ready for a first crop. Elias will show you how to sow after the lantern lighting.');
  if(!farm.readyAt){
   if(!farm.seeds)return say('Turnip bed','Get seeds at Martha’s stall. If you have nothing left, ask Elias for a spare.');
+  return activity83('sow',points[7][1],points[7][2],()=>{
   farm.seeds--;farm.tended=false;farm.readyAt=clock.elapsed+GROW;showCrop();
-  return say('Sown  ·  Early turnips','You pat the soil into eight small mounds. Harvest in 3 h 20 min. Water once for free, wait, or sleep in the cottage.')
+  return say('Sown  ·  Early turnips','You pat the soil into eight small mounds. Harvest in 3 h 20 min. Water once for free, wait, or sleep in the cottage.')})
  }
  if(clock.elapsed<farm.readyAt){
   const left=()=>Math.ceil((farm.readyAt-clock.elapsed)/GAME_MINUTE);
@@ -157,8 +158,9 @@ function field(){
  }
  if(farm.turnips>16)return say('Storage full','The row is safe here. Sell '+(farm.turnips-16)+' more turnips to make room for eight.');
  const dried=farm.stage>=9&&farm.seeds<24;
+ return activity83('harvest',points[7][1],points[7][2],()=>{
  specialHarvest(farm.tended);farm.turnips+=8;if(dried)farm.seeds++;farm.harvests++;farm.readyAt=0;farm.tended=false;showCrop();
- say('Harvest  ·  +8 turnips'+(dried?'  ·  +1 seed packet':''),'You brush the soil from eight roots and stack them in farm storage. Martha buys fresh turnips at the striped stall.')
+ say('Harvest  ·  +8 turnips'+(dried?'  ·  +1 seed packet':''),'You brush the soil from eight roots and stack them in farm storage. Martha buys fresh turnips at the striped stall.')})
 }
 function bag(){
  if(screen==='counter'){openMenu('play');return}

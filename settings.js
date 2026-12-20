@@ -81,6 +81,7 @@ function openMenu(name){
  lastTime=performance.now()
 }
 function back(){
+ if(activityNow83)return end83(false);
  if(fitting81||screen==='counter'&&by('counter').querySelector('.pages82'))return by('counter').lastElementChild.click();
  if(screen==='counter'&&(by('confirmTrade')||by('selectturnip')))by('counter').lastElementChild.click();else if(screen==='counter'||screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
  else if(screen==='pause')openMenu('play');

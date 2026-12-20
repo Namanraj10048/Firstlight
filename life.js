@@ -112,5 +112,7 @@ function waterPlots(force=false){
  if(!force&&!rainy(weather())&&!bought(3))return;
  if(farm.readyAt>clock.elapsed&&!farm.tended){farm.tended=true;farm.readyAt=Math.max(clock.elapsed,farm.readyAt-FREE_CARE)}
  if(farm.rootDue>clock.elapsed&&!farm.rootWater){farm.rootWater=true;farm.rootDue=Math.max(clock.elapsed,farm.rootDue-roots[farm.rootKind].minutes*GAME_MINUTE*.25)}
- if(farm.grainTime>clock.elapsed&&!farm.wateredGrain){farm.wateredGrain=true;farm.grainTime=Math.max(Math.ceil(clock.elapsed),farm.grainTime-75*GAME_MINUTE)}
+ for(const suffix of plots83){
+  if(farm['grainTime'+suffix]>clock.elapsed&&!farm['wateredGrain'+suffix]){farm['wateredGrain'+suffix]=true;farm['grainTime'+suffix]=Math.max(Math.ceil(clock.elapsed),farm['grainTime'+suffix]-75*GAME_MINUTE)}
+ }
 }

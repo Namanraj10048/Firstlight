@@ -101,6 +101,7 @@ function sitDog(d,on){
  }
 }
 function dogTick(dt){
+ if(activityNow83)return;
  if(screen==='petting')return;
  const active=playing&&!indoors&&['play','travel','opening','chapter','journal','counter','pause','options','homecoming'].includes(screen)&&!meetingActive;
  if(!active){stopGame();

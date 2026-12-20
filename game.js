@@ -107,7 +107,7 @@ by('start').onclick=()=>{
 window.onresize=()=>{quality();if(!playing)goal=titleCamera()};
 function tick(){
  if(document.hidden)return;
- const now=performance.now(),dt=clamp((now-lastTime)*.001,0,.062);lastTime=now;
+ const now=performance.now(),elapsed83=(now-lastTime)*.001,dt=clamp(elapsed83,0,.062);lastTime=now;
  syncClock(now);refreshDay();refreshFarm();sound.river();updateLights();
  if(screen==='play'&&!suspended){
   move(dt);goal[0]=player.position.x;goal[2]=player.position.z;
@@ -118,14 +118,14 @@ function tick(){
  scene.animationsEnabled=!playing||(screen==='play'||screen==='passage'||screen==='raising'||screen==='supper'||screen==='homecoming'||inCinema())&&!suspended;
  const ease=1-Math.exp(-dt*9);
  for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
- animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera();if(!indoors&&!farm.region)trees(false);wayfinding();
+ animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera();if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
- engine._drawCalls.fetchNewFrame();scene.render();
+ engine._drawCalls.fetchNewFrame();scene.render();landmarks83();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M8.2.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M8.3 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

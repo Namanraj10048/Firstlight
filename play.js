@@ -71,6 +71,7 @@ function murmur(id,text){
 }
 const motes=[];
 function splash(p,c='ba723b'){
+ if(['74ddea','85d8ea','83d5dc','92e1ef','67d6f4'].includes(c))water83(c==='83d5dc'||c==='92e1ef');
  const w=workshop();
  for(let i=0;i<11;i++)w.ball(Math.sin(i*4)*.27,i*.022,Math.cos(i*4)*.26,.055,.08,.055,c);
  const mesh=w.finish('Scatter');if(farm.region)mesh.layerMask=portMask;mesh.position.set(p.x,.08,p.z);motes.push({mesh,t:0})
@@ -118,6 +119,7 @@ function startGame(i,kind){
 }
 function stopGame(){
  if(outing){
+  if(outing.kind==='fetch'){stick.rotation.setAll(0);if(swimRig)swimRig[1].rotation.setAll(0)}
   const d=companions[outing.i];d.root.rotation.z=0;d.root.position.y=0;if(outing.kind!=='race')d.path.length=0;
   d.head.rotation.x=0;stick.setEnabled(false);outing=null
  }
@@ -137,16 +139,42 @@ function outdoorGame(dt){
  }else if(kind==='roll'){
   end=2;r.rotation.z=2*Math.PI*smoothWeight(t/end);r.position.y=.29*Math.sin(t/end*Math.PI)
  }else{
-  const back=t>1.9,amount=smoothWeight(back?(t-1.9)/1.4:(t-.35)/1.4);
+  const fetch=kind==='fetch',turn=fetch?2.45:1.9,back=t>turn,amount=smoothWeight(back?(t-turn)/1.4:(t-(fetch?.75:.35))/1.4);
+  if(fetch)end=4.1;
   V.LerpToRef(back?dest:from,back?from:dest,amount,r.position);
-  r.rotation.y=Math.atan2(dest.x-from.x,dest.z-from.z)+(back?Math.PI:0);
+  r.rotation.y=Math.atan2(dest.x-from.x,dest.z-from.z)+Math.PI*smoothWeight((t-turn+.19)/.42);
   if(inWater(r.position))r.position.y=-.32;
   for(const [leg,sign] of d.legs)leg.rotation.x=.49*sign*Math.sin(t*18);
   if(kind==='fetch'){
    stick.setEnabled(true);
-   if(t<1.9){
-    const a=Math.min(1,t/.85);V.LerpToRef(start,dest,a,stick.position);stick.position.y=.15+(1-a)*.8+1.4*Math.sin(Math.PI*a)
-   }else stick.position.set(r.position.x+.57*Math.sin(r.rotation.y),r.position.y+.61,r.position.z+.57*Math.cos(r.rotation.y))
+   const yaw=Math.atan2(dest.x-start.x,dest.z-start.z),sn=Math.sin(yaw),cs=Math.cos(yaw);
+   const lift=smoothWeight(t/.38),release=smoothWeight((t-.38)/.32),rest=smoothWeight((t-.7)/.52);
+   if(t<1.2){
+    player.rotation.y+=shortArc(yaw-player.rotation.y)*Math.min(1,dt*13);
+    swimRig[1].rotation.x=(1.14*lift-3.07*release)*(1-rest);
+    swimRig[1].rotation.z=-.67*lift*(1-rest);heldTool?.setEnabled(false)
+   }
+   if(t<.68){
+    const reach=-.43*lift+.87*release;
+    stick.position.set(start.x-.32*cs+sn*reach,.67+.46*lift,start.z+.32*sn+cs*reach);
+    stick.rotation.y=yaw
+   }else if(t<2.06){
+    if(!o.thrown){o.thrown=true;noise83(1200,.29,.11)}
+    const f=Math.min(1,(t-.68)/1.22);
+    V.LerpToRef(new V(start.x-.32*cs+.44*sn,0,start.z+.32*sn+.44*cs),dest,f,stick.position);
+    stick.position.y=.09+(1-f)*1.04+1.42*Math.sin(Math.PI*f);
+    stick.rotation.y=yaw+Math.PI*2*f
+   }
+   d.tail.rotation.y=.59*Math.sin(t*15);
+   d.head.rotation.x=.83*Math.max(0,1-Math.abs(t-2.26)/.31);
+   if(t>=2.06){
+    const f=smoothWeight((t-2.06)/.36);
+    V.LerpToRef(new V(dest.x,.09,dest.z),new V(r.position.x+.67*Math.sin(r.rotation.y),r.position.y+.66-.48*d.head.rotation.x,r.position.z+.67*Math.cos(r.rotation.y)),f,stick.position);
+    stick.rotation.y=r.rotation.y;
+    if(!o.caught){o.caught=true;noise83(750,.19,.1)}
+   }
+   if(!inWater(r.position))r.position.y=.066*Math.abs(Math.sin(t*12))*Math.sin(amount*Math.PI);
+   for(const [leg,sign] of d.legs)leg.rotation.x=.65*sign*Math.sin(t*18)*Math.sin(amount*Math.PI)
   }else d.head.rotation.x=.61
  }
  if(t>=end){

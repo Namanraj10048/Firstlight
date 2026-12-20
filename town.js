@@ -22,7 +22,7 @@ function townTalk(n){
  if(n===4)return localEvent();
  if(n===5&&day69()%6===5&&farm.eventDay!==day69())return localEvent();
  if(n===5)return restView('A quiet seat');
- if(n===10){for(let j=1;j<5;j++)setTimeout(()=>{splash(new V(-5.1,0,19+j*.85),'92e1ef');soundCue(250+j*120)},j*195);markLife(8);hintLife('Four skips!');return}
+ if(n===10){return activity83('skip',-5.1,22.7,()=>{markLife(8);hintLife('Four skips!')})}
  if(n>10)return discover(n-11);
  const [upgrade,key]=[[1,'fruitDay'],[0,'berriesDay'],[2,'swingDay'],[7,'pondDay']][n-6];
  if(!bought(upgrade))return project82(upgrade);
@@ -200,6 +200,20 @@ function buildTown(){
    g.box(x,0,z-1.17,1,1.67,.15,w.oak);
    for(let k=0;k<6;k++)g.box(x,1.9+k*.14,z,2.91-.41*k,.158,2.73-.34*k,j?w.timber:'649a9a');
    for(const s of [-1,1])g.box(x+s*.89,.97,z-1.19,.49,.54,.14,w.cream)
+  }
+  if(j===0||j===2){
+   const x=j?18:14,z=j?21:24;
+   for(const a of [-1,1]){
+    g.box(x+a*1.18,0,z-1.18,.12,1.92,.15,w.cream);
+    g.box(x+a*.53,0,z-1.24,.08,1.74,.1,w.cream);
+    g.box(x+a*.89,1,z-1.27,.42,.46,.04,j?'ffc143':'33b9d2');
+    g.box(x+a*.89,1,z-1.31,.045,.46,.04,w.cream);
+    g.box(x+a*.89,1.2,z-1.31,.42,.045,.04,w.cream);
+    g.flowers(x+a*.91,0,z-1.49);
+    for(let k=0;k<10;k++)g.box(x+a*(.43-.095*k),.15+k*.14,z-1.27,.13,.156,.055,w.cream)
+   }
+   g.box(x,1.72,z-1.2,2.62,.12,.2,w.cream);
+   g.ball(x,2.02,z-1.31,.33,.33,.09,w.gold)
   }
   projects.push([g.finish('Farm improvement'),[0,1,2,7][j]])
  }

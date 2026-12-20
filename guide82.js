@@ -43,7 +43,8 @@ function buildMenu(back=farmBook){
  book82('Grow your farm',n+' / 7 owned   ·   '+(farm.luckEnd>clock.elapsed?'Fountain discount active':'One-time purchases')+'\nSelect a project to see how it works and where to go.',[
   ...order82.map(i=>[upgrades[i]+'\n'+plans82[i][1]+'\n'+status82(i),()=>project82(i,back),'project'+i]),
   ['Earn coins\nSelling guide',()=>money82(()=>buildMenu(back)),'earn82']
- ],back,true)
+ ],back,true);
+ for(const i of order82)photo83(by('project'+i),i)
 }
 function project82(i,back=farmBook){
  const [offset,,info]=plans82[i],cost=price8(prices[i]),own=bought(i);
@@ -58,7 +59,7 @@ function project82(i,back=farmBook){
  if(own&&offset!==null)actions.push(route82(townBase+offset));
  if(own&&i===5&&!indoors&&!inWater())actions.push([ride==='horse'?'Dismount':'Call horse',callHorse,'ride82']);
  const stock=i===2?'Milk '+farm.milk+'/24':i===7?'Wheat '+farm.wheat+'/24':'';
- book82(upgrades[i],status82(i)+'\n\n'+info+(stock?'\n'+stock:'')+(!own?'\n\nNo story or materials required. Unlock once to keep it.':''),actions,()=>buildMenu(back))
+ book82(upgrades[i],status82(i)+'\n\n'+info+(stock?'\n'+stock:'')+(!own?'\n\nNo story or materials required. Unlock once to keep it.':''),actions,()=>buildMenu(back));photo83(by("counter").querySelector("p"),i)
 }
 function money82(back){
  const piles=Object.entries(goods).filter(([k])=>farm[k]>0);
@@ -71,7 +72,7 @@ function guide82(){
   ['Grow your farm\nBarn, extra field & more',()=>buildMenu(guide82),'grow82'],
   ['Earn coins\nPrices & directions',()=>money82(guide82),'guideMoney82'],
   ['First steps\nControls & story',()=>book82('First steps','WASD to walk · Shift to run · Drag to look · Home to reset the view. Press E when a prompt appears.\n\nJ opens your journal. Follow the compass for your next task. Use My path in the journal for alternate errands.\n\n'+(farm.finished?next:lessons8[c]+'\n\nNext · '+next),[['Open journal',journal,'read82']],guide82),'steps82'],
-  ['Farming\nTools, food & animals',()=>book82('Farm routine',(farm.gift?'Workshop and grain plot open.':'First help Elias with the soup to open the workshop and grain plot.')+'\n\nUse E at the turnip row to plant, water and harvest. Across the market lane from the corn, clear the grain plot with the pickaxe, dig with the shovel and plant free wheat.\n\nSelect tools with 1–5 or tap a slot. Use E near a target. Use the bucket for milk and shears for wool. Cut trees with 3 in Whispering Woods.\n\nPress F for animal care times, tool upgrades and food. Eat or rest to regain stamina.',[['Open farm almanac',farmBook,'almanac82']],guide82),'farm82'],
+  ['Farming\nTools, food & animals',()=>book82('Farm routine',(farm.gift?'Workshop and grain plot open.':'First help Elias with the soup to open the workshop and grain plot.')+'\n\nUse E at the turnip row to plant, water and harvest. The Northern Fields have three independent wheat plots. After the soup, stand at a timber rim and press E to clear rocks, dig, then sow. Tools equip automatically. Water once and return when the wheat turns gold.\n\nClearing and digging together take 40 seconds with wooden tools, 28 with stone, 18 with iron or 10 with diamond. Cancel stops the current step without cost.\n\nSelect tools with 1–5 or tap a slot. Use E near a target. Use the bucket for milk and shears for wool. Cut trees with 3 in Whispering Woods.\n\nPress F for animal care times, tool upgrades and food. Eat or rest to regain stamina.',[...farmSites.slice(1).map(([name],j)=>[name,!indoors&&!farm.region?()=>track82(farmStart+1+j):null,'plotGuide'+j]),['Open farm almanac',farmBook,'almanac82']],guide82),'farm82'],
   ['Travel\nRoutes & fees',()=>book82('Explore the valley',atlas.slice(3).map(([name,,,stage,fee,tip],j)=>name+' · '+(farm.travel&1<<(j+3)?'Open · free travel':fee+' coins · '+(farm.stage<stage?'Story pending':farm.coins>=fee?'Ready to unlock':(fee-farm.coins)+' more needed'))+'\n'+tip).join('\n\n'),[[indoors?'Go outside to use G':'Open map · G',indoors?null:map7,'map82']],guide82),'travel82'],
   ['Companions\nDogs & outfits',()=>book82('Pompy and Evee','Open B to manage your dogs. Pet them and play together to build friendship and improve finds. At the pond press E to swim.\n\nVisit Western Market between 07:00 and 20:00. Press E at the pet shop or tailor, then E at the counter. Choose Try on, rotate and compare looks. Only Buy & wear spends coins.',[],guide82),'pets82'],
   ...(focusRoad>=0?[['Stop tracking',()=>{focusRoad=-1;task()},'clear82']]:[])

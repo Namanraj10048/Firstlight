@@ -27,14 +27,14 @@ function deepField(){
  const tell=(name,line)=>{refreshRoots();say(name,line)};
  if(!farm.gift)return say('Deep bed','Help Elias with the soup to borrow his wooden shovel and get two starter packets.');
  if(!farm.dug)return panel(title,'Break the ground','Dig once with your shovel. He left a packet each of carrot and potato seeds for you.',[
-  ['Dig with '+toolName('shovel'),()=>{useTool('shovel');farm.dug=true;farm.carrotSeed++;farm.potatoSeed++;tell('Deep bed prepared','You loosen the soil below the timber rim. Plant carrots or potatoes here while your turnips grow next door.')},'digBed']]);
+  ['Dig with '+toolName('shovel')+' · '+duration83('shovel')+' s',()=>activity83('shovel',deepX,deepZ,()=>{farm.dug=true;farm.carrotSeed++;farm.potatoSeed++;tell('Deep bed prepared','You loosen the soil below the timber rim. Plant carrots or potatoes here while your turnips grow next door.')}),'digBed']]);
  const k=farm.rootKind,r=roots[k];
  if(!r)return panel(title,'Choose a crop','One packet fills the bed. Martha sells more seeds at the east market.',Object.entries(roots).map(([id,c])=>{
   const seed=id+'Seed';
-  return [c.name+' · '+Math.round(c.minutes*(1-.1*farm.shovel))+' min · '+farm[seed]+(farm[seed]===1?' packet':' packets'),farm[seed]?()=>{
+  return [c.name+' · '+Math.round(c.minutes*(1-.1*farm.shovel))+' min · '+farm[seed]+(farm[seed]===1?' packet':' packets'),farm[seed]?()=>activity83('sow',deepX,deepZ,()=>{
    farm[seed]--;farm.rootKind=id;farm.rootDue=clock.elapsed+c.minutes*(1-.1*farm.shovel)*GAME_MINUTE;farm.rootWater=false;
    tell(c.name+' planted','Expect '+c.count+' in '+Math.round(c.minutes*(1-.1*farm.shovel))+' game minutes. Water once to save a quarter of the growing time.')
-  }:null,'sow'+id]
+  }):null,'sow'+id]
  }));
  const left=Math.ceil((farm.rootDue-clock.elapsed)/GAME_MINUTE);
  if(left>0){
@@ -46,10 +46,11 @@ function deepField(){
    },'waterRoots']])
  }
  if(farm[k]+r.count>24)return say('Storage full','Sell '+(farm[k]+r.count-24)+' more at Martha’s stall. The crop will wait here.');
+ return activity83('harvest',deepX,deepZ,()=>{
  specialHarvest(farm.rootWater);farm[k]+=r.count;farm.rootKind='';farm.rootDue=0;farm.rootWater=false;
  const dry=farm.stage>=9&&farm[k+'Seed']<24;
  if(dry)farm[k+'Seed']++;
- tell('Harvest · '+r.name,'You store '+r.count+' '+r.name.toLowerCase()+'.'+(dry?' Your drying rack saved one packet for replanting.':''))
+ tell('Harvest · '+r.name,'You store '+r.count+' '+r.name.toLowerCase()+'.'+(dry?' Your drying rack saved one packet for replanting.':''))})
 }
 const gardenMeshes=new Map();
 function buildRoots(){
