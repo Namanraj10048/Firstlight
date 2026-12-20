@@ -1,6 +1,6 @@
 // Movement, companion play and field actions. Temporary activities never change a story stage.
 let jumping=0,ride='',pace=0,gameTime=0,outing=null,stick,boat,horse,swimRig,playNote=0;
-const pond=(x,z)=>((x+5.1)/4.5)**2+((z-22.7)/3.65)**2<1;
+const pond=(x,z)=>z>=80?pool9(x,z)<1:((x+5.1)/4.5)**2+((z-22.7)/3.65)**2<1;
 function inWater(p=player.position){return !indoors&&pond(p.x,p.z)}
 function hintLife(line){
  by('news').textContent=line;by('news').hidden=false;playNote=5

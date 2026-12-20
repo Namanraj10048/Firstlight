@@ -23,7 +23,7 @@ function newPlots83(){
  return f
 }
 function farmDefaults(){
- const f={...newPlots83(),...additions88(),plot:0,wateredGrain:false,rolls:2,pies:0,stew:0};
+ const f={...newPlots83(),...additions88(),...defaults9(),plot:0,wateredGrain:false,rolls:2,pies:0,stew:0};
  for(const k of [...Object.keys(farmTools),...Object.keys(goods),...farmTimers,'milkCare','eggsCare','woolCare'])f[k]=0;
  return f
 }
@@ -92,6 +92,8 @@ function farmBook(){
  (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
   [(farm.postDay88===day69()?'Read again · ':'✉ Letter from ')+villagerNames[mail88()[0]],letter88,'mail88'],
   ['Food · '+Math.round(energy)+' / '+capacity86()+' stamina',pantry,'pantry'],
+  ['Mastery '+level9()+' · Farm kitchen & stall',()=>mastery9(),'mastery9'],
+  ['Whispering Woods · Field notes',notes9,'notes9'],
   ['Farm workshop',ready?toolShop:null,'tools'],
   ['Fields · 3 north + extra',fields83,'fields83'],
   ['Stores & field guide',fieldGuide,'stores'],
@@ -320,5 +322,5 @@ function useTool(kind,idle=false){if(!idle){farm.slot8=keys8.indexOf(kind)+1;act
   }else if(kind==='axe')w.box(0,-.63,.066,.12,.235,.26,metal);
   else w.solid(0,-.77,0,.253,.26,.057,metal,[[0,.16],[.28,.92],[.96,1],[1,.6]])
  }
- heldTool=w.finish(kind);heldTool.parent=farmGrip;heldTool.layerMask=0x2fffffff;workAt=performance.now()-(idle?1300:0)
+ heldTool=w.finish(kind);if(farm[kind+'9']||kind==='pickaxe'&&farm.fortune9)heldTool.material=mats[10];heldTool.parent=farmGrip;heldTool.layerMask=0x2fffffff;workAt=performance.now()-(idle?1300:0)
 }

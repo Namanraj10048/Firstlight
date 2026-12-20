@@ -38,14 +38,14 @@ restore()
 }
 let bodies,barriers;
 function onFarm(x,z,stage){
- if(z>15.3&&(x<=11.14||z>16.85))return greenGround(x,z);
+ if(z>15.3&&(x<14.86||z>16.85))return greenGround(x,z);
  if(x< -11.14)return x>=-20.48&&Math.abs(z-10.26)<1.38;
  if(x>25.24){
   if(stage<10||x>38.9||Math.abs(z-10.64)>(x<32.85 ? .8 : 1.94))return false;
   return stage>=11||Math.hypot(x-38.2,z-10.64)>.53
  }
  if(x>11.14){
-  if(x<14.86)return z>=8.78&&z<=11.82;
+  if(x<14.86)return z>=8.78&&z<=11.82||x>=11.98&&z>11.82;
   if(z<4.06||z>16.85)return false;
   if(stage>=1&&stage<5&&Math.abs(x-15.88)<.72&&Math.abs(z-15.14)<.64)return false
  }else{

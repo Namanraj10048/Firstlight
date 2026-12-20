@@ -206,13 +206,17 @@ function attach(k){
  if(k==='Beds')lib.Beds.root.scaling.set(mapScale,1,mapScale);
  loadProgress(8+Math.floor(84*Object.keys(lib).length/17));
 }
+let standing9;
 function walk(m){
  if(mode===m)return;
- const a=lib.Newcomer;
- transition87(a.clips[mode]);a.clips[mode].stop();
- for(const obj of a.clips[mode].targetedAnimations){
-  if(obj.animation.targetProperty==='rotationQuaternion'&&obj.target.rotationQuaternion)obj.target.rotationQuaternion.set(0,0,0,1);
-  if(obj.animation.targetProperty==='scaling')obj.target.scaling.setAll(1)
- }
- mode=m;a.clips[m].start(true);if(m)a.clips[m].speedRatio=1.3125;
+ const clips=lib.Newcomer.clips;
+ if(!mode)standing9=clips.flatMap(c=>c.targetedAnimations.flatMap(({target:t,animation})=>{
+  const k=animation.targetProperty;
+  return t[k]?.clone?[[t,k,t[k].clone()]]:[]
+ }));
+ transition87(clips[mode]);clips[mode].stop();
+ // Detach from the clip's cached key values before blending back to rest.
+ for(const [t,k,v] of standing9||[])t[k]=v.clone();
+ mode=m;clips[m].start(true);clips[m].speedRatio=m?1.3125:1;
+ if(!m)blend87=null
 }

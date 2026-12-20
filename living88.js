@@ -106,7 +106,7 @@ glass88.onpointermove=e=>{
  if(a.distance88<clamp(innerHeight*.095,38,86))return;
  a.distance88=0;a.heart88=time87+.66;
  if(a.direct==='pet'){a.score++;soundCue(494+a.score*68,.16,.036);return}
- if(a.direct==='shear')noise83(3000,.1,.09);
+ if(a.direct==='shear'){noise83(3000,.1,.09);fleece9(a.contact88)}
  beat86(a);a.length=.31
 };
 glass88.onpointerup=glass88.onpointercancel=glass88.onlostpointercapture=e=>{
@@ -176,6 +176,7 @@ function memory88(n){
 let morning88=0;
 const interests88=[0,0];
 function living88(dt){
+ fallWool9(dt);
  if(!playing||indoors||screen!=='play'||suspended||!by('bubble').hidden||meetingActive||outing)return;
  const day=day69(),p=player.position;
  if(!farm.region&&morning88!==day&&playNote<=0&&farm.pip){
@@ -236,4 +237,23 @@ function decorate88(){
 }
 function refresh88(){
  for(const [mesh,index,choice] of keeps88)mesh.setEnabled((farm.stories88>>(index*2)&3)===choice)
+}
+
+const tufts9=[];
+function fleece9(p){
+ if(!p)return;
+ for(let i=0;i<6;i++){
+  const w=workshop(),c=i%2?'fff6d8':'eadcbf';
+  for(let j=0;j<3;j++)w.ball(.022*j,.018*(j%2),0,.056,.052,.045,c);
+  const m=w.finish('Wool curl');m.position.copyFrom(p);
+  tufts9.push({m,t:0,v:new V(Math.sin(i*4)*.63,.55+Math.random(),.36+Math.random()*.63)})
+ }
+}
+function fallWool9(dt){
+ for(let i=tufts9.length-1;i>=0;i--){
+  const a=tufts9[i],m=a.m;a.t+=dt;
+  if(a.t>=1.25||!playing||indoors||farm.region){m.dispose();tufts9.splice(i,1);continue}
+  if(m.position.y>.03){a.v.y-=4*dt;m.position.addInPlace(a.v.scale(dt));m.position.y=Math.max(.03,m.position.y);m.rotation.z+=dt*6}
+  m.scaling.setAll(Math.min(1,(1.25-a.t)*3))
+ }
 }

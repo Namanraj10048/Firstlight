@@ -138,6 +138,11 @@ function farmCamera(){
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);
  let lift=0;
+ if(farm.region===2&&Math.abs(x)<3&&z>156&&z<162){
+  let t=1;
+  while(t>.16&&(Math.abs(x+dx*t)>2.84||z+dz*t>161.7||z+dz*t<156.3))t-=.04;
+  camera.position.set(x+dx*t,Math.min(2.62,y+1.16),z+dz*t);camera.setTarget(new V(x,y,z));return
+ }
  if(x< -10&&z>8&&z<12&&Math.abs(dz)>1.2)lift=3.4;
  if(farm.region===1&&Math.abs(x)<9.95&&Math.abs(x+dx)>9.45){
   const k=clamp((Math.sign(x+dx)*9.45-x)/dx,.1,1);

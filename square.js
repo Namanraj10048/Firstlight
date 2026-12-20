@@ -1,11 +1,13 @@
 // Shoreline entry is an action, exiting only requires walking.
 function shore8(){
  const p=player.position;
+ if(farm.region===2)return !inWater()&&pool9(p.x,p.z)<1.24;
  if(indoors||farm.region||inWater())return false;
  const r=Math.hypot((p.x+5.1)/4.5,(p.z-22.7)/3.65);
  return r<=1.23
 }
 function swim8(){
+ if(farm.region===2)return swim9();
  const enter=boatRide=>{
   if(!shore8())return;
   const p=player.position;
@@ -57,6 +59,7 @@ function locations8(){
  for(const name of locals8)points.push([name,0,0,1.59,'Talk to '+name]);
  treeStart8=points.length;
  for(const [x,z] of portObstacles(2))points.push(['Pine',x,z,1.97,'Chop tree'])
+ start9=points.length;points.push(...sites9)
 }
 function nearest8(){
  let chosen=-1,min=1;

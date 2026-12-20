@@ -52,7 +52,11 @@ function project82(i,back=farmBook){
  const actions=[];
  if(!own&&farm.coins>=cost)actions.push(['Unlock for '+cost+' coins',()=>{
   if(!bought(i)&&price8(prices[i])===cost&&farm.coins>=cost){
-   farm.coins-=cost;farm.projects|=1<<i;if(i===7&&!farm.region&&!indoors&&Math.abs(player.position.x-8)<1.48&&Math.abs(player.position.z-22)<1)settle(8,20.75,0);updateTown();task();save();soundCue(660,.2)
+   farm.coins-=cost;farm.projects|=1<<i;
+   if(i<=2&&!farm.region&&!indoors&&!free(player.position.x,player.position.z,false)){
+    const [x,z]=[[14,22],[10,17],[18,19]][i];settle(x,z,0)
+   }
+   if(i===7&&!farm.region&&!indoors&&Math.abs(player.position.x-8)<1.48&&Math.abs(player.position.z-22)<1)settle(8,20.75,0);updateTown();task();save();soundCue(660,.2)
   }
   project82(i,back)
  },'unlock82']);

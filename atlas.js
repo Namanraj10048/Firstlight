@@ -17,7 +17,7 @@ function validRoad(f,t){
 let roadStart,portMesh,token7,trip7,focusRoad=-1,roadSky,ambience7=0;
 const portMask=0x20000000;
 function portFree(x,z,r){
- if(!r||Math.abs(x)>13.8||z<87||z>113)return false;
+ if(!r||(r===2?!clear9(x,z):Math.abs(x)>13.8||z<87||z>113))return false;
  if(r===1&&Math.abs(Math.abs(x)-6)<1.42&&(Math.abs(z-90)<1||Math.abs(z-110)<1))return false;
  if(z<87.6&&Math.abs(Math.abs(x)-1.58)<.43)return false;
  if(r===3&&Math.abs(z-105.74)<.7&&[-12,-6,5,12].some(t=>Math.hypot(x-t,z-105.74)<.62))return false;
@@ -108,7 +108,7 @@ function depart7(i,pay,returning=false){
  if(farm.region){goal[3]=Math.PI;look=goal.slice()}
  save();
  if(blocked&&pay){farm=previous;settle(old.x,old.z,yaw);return say('Travel cancelled',blocked+'. Your coins are safe.')}
- trip7={i,first:pay,time:0,duration:pay?i===3?23:14:1.05};
+ trip7={i,first:pay,time:0,duration:pay?i===3?23:i===4?45:14:1.05};
  openMenu('travel');by('hud').hidden=true;
  by('roadScene').hidden=false;by('roadTitle').textContent=returning&&from===1?'Marigold Farm':atlas[farm.region?i:returning?from===2?2:1:i][0];
  by('roadSub').textContent=pay?trails[i-3]:'On the road';by('skip7').hidden=!pay;
@@ -128,6 +128,17 @@ function film7(dt){
  const distance=goal[5]*Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const z=92-distance*Math.cos(goal[4]);
  const y=1.04+distance*Math.sin(goal[4]);
+ if(r===2){
+  const path=[[0,3,136,0,1,145,"Rowan’s crossing"],[0,2,148,1.85,1.5,155,"Hazel · Forest ranger"],[0,2,105,2.4,1.3,110,"Fern · Keeper of the arch"],[-15,4,110,-18,2,120,'Veil Falls'],[0,3,108,0,3,115,'The ancient ruins'],[9,2,114,10,1.6,120,'The white stag'],[.5,2,89,-2.35,1.3,94,'Oliver · Field photographer'],[0,y,z,0,1.04,92,'Whispering Woods']];
+  const n=Math.min(6,Math.floor(k*7)),a=path[n],b=path[n+1],u=smoothWeight(k*7-n),q=j=>a[j]+(b[j]-a[j])*u;
+  // Hide long moves through the canopy with a short dissolve between shots.
+  if(n<6){
+   const v=k*7-n,shot=v<.5?a:b,drift=(v<.5?v:v-1)*1.3;
+   by('shade7').style.opacity=Math.max(0,1-t/.64,1-Math.abs(v-.5)*11);
+   by('roadSub').textContent=shot[6];camera.position.set(shot[0]+drift,shot[1],shot[2]+drift);camera.setTarget(new V(shot[3],shot[4],shot[5]));return
+  }
+  by('roadSub').textContent=(u<.5?a:b)[6];camera.position.set(q(0),q(1),q(2));camera.setTarget(new V(q(3),q(4),q(5)));return
+ }
  const side=r===2 ? .64:r===3?5:-5.2;
  camera.position.set(side*(1-v),y+(r===2?3.2:6.5)*(1-v),z+((r===3?101:r===2?96:95)-z)*(1-v));
  camera.setTarget(new V((r===3?-4:r===2?-1:1.35)*(1-end),1.04+(r===3?2.9:1)*(1-end),92+(r===3?16:r===2?15:9)*(1-end)))
@@ -188,7 +199,7 @@ function setPort(){
  }
  for(let j=0;j<50;j++){
   const a=j*.126;
-  if(coast&&Math.cos(a)>.28)continue;
+  if(wood||coast&&Math.cos(a)>.28)continue;
   const x=20*Math.sin(a),z=100+20*Math.cos(a);
   w.ball(x,-1,z,6,5+Math.sin(j*7)*2,6,wood?'305945':coast?'aa9573':'79a055')
  }
@@ -225,7 +236,7 @@ function setPort(){
   for(let j=0;j<24;j++)w.disc(3.1*Math.sin(j*.262),.01,101+3.1*Math.cos(j*.262),.73,.035,.7,'f1d7aa')
  }
  w.ball(6,.15,104,.37,.43,.37,w.gold);w.flowers(6.4,0,104);
- if(r===2)birds86();
+ if(r===2){birds86();build9(w)}
  if(r===1)square8(w);else region85(w,r);portMesh=w.finish(atlas[r+2][0]);portMesh.layerMask=portMask;
  const t=workshop();t.ball(0,0,0,.21,.24,.17,w.gold);token7=t.finish('Glimmer');token7.layerMask=portMask
 }

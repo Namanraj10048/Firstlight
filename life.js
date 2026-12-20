@@ -63,7 +63,7 @@ function savePicture86(){
   if(!blob)return;
   const a=document.createElement('a');a.download='Firstlight-'+Date.now()+'.png';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  });
- farm.snapshotCount++;markLife(8);save();soundCue(850,.05)
+ if(farm.region===2)capture9();farm.snapshotCount++;markLife(8);save();soundCue(850,.05)
 };
 by('leaveLens').onclick=closeLens;
 const treasures=[['Blue feather',-10,8.86],['Sunstone',9.8,-4.8],['Willow button',37,9.15],['Moon lily',-10,25.3],['Amber shell',-.46,24.2],['Old brass key',20,29.2],['Storm glass',-8.2,18.6],['Fox tracks',11,22]];
@@ -103,10 +103,10 @@ function specialHarvest(watered){
  const d=clock.read(),w=weather(),magic=farm.seedMagic>0;
  const score=Number(watered)+Number(bought(0))+Number(bought(3))+Number(magic)+Number(w===0);
  const quality=['Ordinary','Fresh','Premium','Perfect','Legendary'][Math.min(score,4)];
- const type=w===5?5:w===6?3:d.minute<480&&d.minute>=300?2:magic&&(d.minute>=1140||d.minute<300)?4:magic?0:score>=3&&Math.random()<.28?1:-1;
- if(magic)farm.seedMagic--;
+ const type=w===5?5:w===6?3:d.minute<480&&d.minute>=300?2:magic&&(d.minute>=1140||d.minute<300)?4:magic?0:score>=3&&Math.random()<(level9()===25?.56:.28)?1:-1;
+ if(magic){farm.seedMagic--;if(farm.exotic9===1)farm.exotic9=2}
  if(type>=0)farm.mutations|=1<<type;
- const premium=2*score+(type>=0?12:0);
+ const premium=(level9()>=15?8:0)+2*score+(type>=0?12:0);
  farm.coins+=premium;
  hintLife(quality+(type>=0?' · '+changes[type]:'')+' harvest · +'+premium+' quality coins');
  actionDust('crop');soundCue(522,.23);soundCue(782,.32,.03,.115)

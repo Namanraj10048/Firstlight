@@ -5,9 +5,9 @@ let townBase,visitingHost=null,lastHour=-1,weatherFX,weatherKind=-1;
 function greenGround(x,z){
  if(bought(7)&&Math.abs(x-8)<1.47&&Math.abs(z-22)<.99)return false;
  if(z>34.8||x< -11.1||x>21.4)return false;
- if(z<17&&x>11&&x<15)return false;
+ if(z<16.04&&Math.abs(x-11.56)<.41)return false;
  for(const u of homeX)if(Math.abs(u-x)<2.76&&z>30.36)return false;
- return !([[4,23,1.15],[18,21,1.45],[10,19,1.4],[14,24,1.3],[7,25,.65]].some(([a,b,r])=>Math.hypot(x-a,z-b)<r))
+ return !([[4,23,1.15],[18,21,bought(2)?1.45:.42],[10,19,bought(1)?.69:.42],[14,24,bought(0)?1.3:.42],[7,25,.65]].some(([a,b,r])=>Math.hypot(x-a,z-b)<r))
 }
 function townPoints(){
  townBase=points.length;

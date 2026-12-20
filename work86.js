@@ -88,6 +88,7 @@ function cleanup86(a){
 }
 
 function result86(a){
+ train9(a);
  if(!a.tool&&!['pet','fish','photo','cook','fetch','skip'].includes(a.kind))earn86();
  if(a.kind==='water')water83(true);
  if(a.kind==='fetch'){const cb=a.finish;a.finish=()=>cb(a.aim,a.result)}
@@ -107,7 +108,7 @@ function press86(a,i=0){
  if(a.mode==='timing'){
   a.result=1-Math.abs(2*a.value-1);
   if(a.tool){
-   a.swing=.001;noise83(760,.2,.055,.24);a.length=({axe:1.08,shovel:1.26,pickaxe:1.12})[k]-.08*farm[k];a.contact=false;
+   a.swing=.001;noise83(760,.2,.055,.24);a.length=({axe:1.08,shovel:1.26,pickaxe:1.12})[k]-.08*farm[k];a.length/=1+(k!=='axe'&&level9()>=10?.2:0)+.15*farm[k+'9'];a.contact=false;
    a.dmg=damage86(farm[k],a.value);return
   }
   if((k==='skip'||k==='fetch')&&!a.stage){a.aim=a.value;a.stage=1;a.mode='hold';a.value=0;a.hint='Hold for power, release in the green';a.buttons=['Power'];render86(a);return}
@@ -209,7 +210,8 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{if(['Space','Enter'].includes(e.code))release86(activityNow83)},true);
 
 function impact86(a){
- const k=a.kind,perfect=a.result>=.88;
+ const k=a.kind,perfect=a.result>=(k!=='axe'&&level9()>=5?.8:.88);
+ if(perfect)a.perfect9=true;
  a.contact=true;a.score=Math.min(100,a.score+a.dmg);farm[a.key]=a.score;
  const msg=earn86(perfect);if(a.score<100)save(a);
  by('note86').textContent=msg+'−'+a.dmg+' · '+(100-a.score)+' HP left';
@@ -222,6 +224,7 @@ function frame86(a,dt){
  if(a.swing)a.swing+=dt;
  const u=a.swing?Math.min(1,a.swing/a.length):0;
  if(!a.swing){
+  if(a.tool&&k!=='axe'&&farm.assist9&&level9()>=20&&a.age>.42){a.value=.35;press86(a)}
   if(a.mode==='timing'){a.phase+=dt*speed*(a.tool?1.65:1.14);a.value=1-Math.abs(a.phase%2-1)}
   if((a.mode==='hold'||a.direct==='feed')&&a.held){
    a.value=Math.min(1,(a.age-a.start)*speed/(k==='feed'?.8:1.5));

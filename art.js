@@ -157,9 +157,10 @@ void main(){
  #endif
  float glow=exp(-.42*dot(p.xz-vec2(10.,3.65),p.xz-vec2(10.,3.65)));
  vec3 warmth=vec3(.56,.39,.18)*glow*(1.-tint.r);
+ if(kind==10.)col=mix(col,vec3(.83,.26,1.45),.43+.24*sin(breeze*4.+p.y*6.));
  gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
-const mats=[0,1,2,3,4,5,6,7,8,9].map((n)=>{
+const mats=[0,1,2,3,4,5,6,7,8,9,10].map((n)=>{
  const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.

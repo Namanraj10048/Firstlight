@@ -183,11 +183,14 @@ function trade(mode,item){
   if(!count)return;
   if(sell){
    farm[stock]-=count;farm.coins+=count*price;farm.sales++;farm.trust++;
-   say('Martha  ·  +'+count*price+' coins',farm.sales===1?'“Four coins a root, as promised.” Martha counts them into your palm. “Elias is making a pot of soup for the helpers. Try the sorrel by the berries for the stock. Then see if you can spare a turnip or buy a loaf.”':'“That’s the lot weighed out. You’re getting the hang of this.”')
   }else{
-   farm.coins-=count*cost;farm[seed]+=count;
-   say('Martha  ·  Seeds purchased',count+' packet'+(count===1?'':'s')+' tucked into your bag. One packet fills a row.')
+   farm.coins-=count*cost;farm[seed]+=count
   }
+  task();save();soundCue(784,.15,.045);
+  const first=sell&&farm.sales===1;
+  trade((sell?sellMax:buyMax)>count?mode:farm.gift?mode:undefined,(sell?sellMax:buyMax)>count?item:undefined);
+  const p=by('counter').querySelector('p');
+  p.textContent=(sell?'Sold '+count+' · +'+count*price:'Bought '+count+' · −'+count*cost)+' coins. '+(first?'Elias needs sorrel by the berries and a turnip or loaf for the soup. ':'')+'\n'+p.textContent
  }
  const heading='EAST MARKET   /   '+farm.coins+' COINS';
  if(farm.gift&&!item){
