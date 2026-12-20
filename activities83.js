@@ -53,6 +53,7 @@ function activity83(kind,x,z,finish){
 }
 function end83(done){
  const a=activityNow83;if(!a)return;
+ if(a.care){if(a.care.head)a.care.head.rotation.x=0;else a.care.root.rotation.x=0}
  activityNow83=null;by('job83').hidden=true;
  for(const m of a.props)m.dispose();
  for(const item of a.dogs||[])if(item){item.d.root.position.copyFrom(item.start);item.d.root.rotation.y=item.yaw;item.d.head.rotation.x=0;for(const [leg] of item.d.legs)leg.rotation.x=0}
@@ -75,6 +76,7 @@ function tick83(dt){
  by('work83').value=u;by('seconds83').textContent=Math.max(0,timeLeft)+' s';
  const arms=swimRig;
  player.rotation.y=y;
+ if(a.care){careFrame84(a,u);if(u>=1)end83(true);return}
  if(k==='picnic'){
   const bite=hit*fade;
   player.position.y=-.43*fade;
@@ -162,15 +164,23 @@ function landmarks83(){
  el.hidden=indoors||screen!=='play'||!by('bubble').hidden||!by('lens').hidden;
  if(el.hidden)return;
  const viewport=camera.viewport.toGlobal(innerWidth,innerHeight),transform=scene.getTransformMatrix(),placed=[];
- for(const o of names83){o.tag.hidden=true;o.distance=V.Distance(o.point,player.position)}
- for(const {n,tag,point,bit,region,distance} of names83.slice().sort((a,b)=>a.distance-b.distance)){
-  if(farm.region!==region||distance>10.8||placed.length>=5)continue;
+ for(const o of names83){o.tag.hidden=true;o.distance=V.Distance(o.point,player.position);o.priority=o.bit===0||o.bit===2}
+ for(const {n,tag,point,bit,region,distance,priority} of names83.slice().sort((a,b)=>Number(b.priority)-Number(a.priority)||a.distance-b.distance)){
+  if(farm.region!==region||distance>(priority?20:10.8)||placed.length>=5)continue;
   const v=V.Project(point,B.Matrix.Identity(),transform,viewport);
+  if(priority&&bought(bit)&&camera.position.z<point.z-1.6&&distance<12){
+   const door=V.Project(new V(point.x,1.75,point.z-1.37),B.Matrix.Identity(),transform,viewport);
+   if(door.z>=0&&door.z<=1&&door.x>85&&door.x<innerWidth-85&&door.y>158&&door.y<innerHeight-125)continue
+  }
+  if(priority&&v.z>=0&&v.z<=1){
+   if(v.x<0||v.x>innerWidth)continue;
+   v.x=clamp(v.x,78,innerWidth-78);v.y=clamp(v.y,innerWidth<720?229:169,innerHeight-129)
+  }
   if(Math.abs(v.x-innerWidth/2)<116&&Math.abs(v.y-innerHeight*.44)<62)v.y=innerHeight*.44-67;
   if(v.z<0||v.z>1||v.y<105||v.y>innerHeight-128||v.x<65||v.x>innerWidth-65)continue;
-  if(v.y<200&&(v.x<212||v.x>innerWidth-280))continue;
+  if(!priority&&v.y<200&&(v.x<212||v.x>innerWidth-280))continue;
   const label=n+(bit!=null&&!bought(bit)?' · Locked':'');
-  const w=label.length*3.65+14;
+  const w=label.length*3.1+10;
   for(let j=0;j<3&&placed.some(([x,y,r])=>Math.abs(x-v.x)<r+w&&Math.abs(y-v.y)<31);j++)v.y-=32;
   if(v.y<105||placed.some(([x,y,r])=>Math.abs(x-v.x)<r+w&&Math.abs(y-v.y)<31))continue;
   placed.push([v.x,v.y,w]);tag.hidden=false;

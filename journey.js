@@ -126,12 +126,12 @@ function playStop(i){
  const finish=(line,name=points[i][0])=>{
   farm.stops++;refreshKeepsakes();sound.step(.56);say(name,line)
  };
- const play=(hint,labels,order,line)=>pattern(s[2],hint,labels,order,()=>finish(line));
+ const play=(hint,labels,order,line)=>pattern(s[2],hint,labels,order,()=>farm.stops===2?care84(0,true,()=>finish(line)):finish(line));
  const pick=(title,hint,choices)=>panel(chapters[chapter()].toUpperCase(),title,hint,
   choices.map(([label,action],k)=>[label,action,'pick'+k]));
  switch(farm.stops){
  case 0:play('The silks turn brown first. Peel the dry husk, then rub the kernels loose.',['Rub kernels','Check silks','Peel husk'],[1,2,0],'Milk beads on a broken kernel. A little beak taps your boot.');break;
- case 1:finish('Clover follows the trail of corn all the way to your palm. Buttercup noses the rustling husks in your pocket.');break;
+ case 1:care84(1,false,()=>finish('Clover follows the trail of corn all the way to your palm. Buttercup noses the rustling husks in your pocket.'));break;
  case 2:play('She lowers her head for the brush. Start at the neck, sweep along the back and finish at the tail.',['Back','Tail','Neck'],[2,0,1],'A scrap of ribbon catches on the brush. There’s a tiny tag on it. “For the lamp outside your new home.”');break;
  case 3:pick('A colour for home','Every cottage has a ribbon. Which colour should people look for when they visit?',[
   ['Marigold gold',()=>{farm.ribbon='gold';finish('A golden bow catches the light. Pip has the other lantern ready for dusk.')}],
@@ -155,7 +155,7 @@ function playStop(i){
   else play('“Take up the slack. One pull, hold, a second pull, then tie off.”',['Pull','Hold','Slack','Tie off'],[2,0,1,0,3],'Everyone found the rhythm. Tie your flowers by the gate before we lift.');break;
  case 19:finish('You knot the flowers with a length of '+ribbonName()+'. The frame is ready to rise.');break;
  case 20:finish('The ribbon has faded a little. You touch a taper to the wick, and the little travelling lantern fills with light. Buttercup calls from the yard.');break;
- case 21:finish('Buttercup takes a mouthful of sweetcorn. Clover dives after every kernel that falls. Behind you, the long lane waits.');break;
+ case 21:care84(0,false,()=>finish('Buttercup takes a mouthful of sweetcorn. Clover dives after every kernel that falls. Behind you, the long lane waits.'));break;
  case 22:play('Shield the flame, touch the wicks together, then lift the glass back into place.',['Touch wicks','Lift glass','Shield'],[2,0,1],'One by one the neighbours pass the flame towards the arch. Pip is waiting near the flowers.');break;
  case 23:pick('Who is the light for?','“The first person to bring a flame gets to name it.” Pip hands you a pencil.',[
   ['Those who made me welcome',()=>{farm.dedication='home';finish('I’ll put their names beside yours. There’s one seat left at the table.')}],

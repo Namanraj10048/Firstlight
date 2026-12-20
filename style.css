@@ -35,7 +35,7 @@ h1{font-size:1em;font-weight:700;text-shadow:0 .035em 0 #947038,0 .07em .12em #2
 .date{padding:10px 18px;gap:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .date svg{color:#df902a;width:28px;height:28px}
 .coin{display:flex;align-items:center;border-left:2px solid #e5d8ac;padding-left:12px;gap:5px}
-.coin:before{content:'';border-radius:50%;width:13px;height:13px;background:#ffcf4d;border:3px solid #ea9b29;box-shadow:inset 1px 2px #ffe994}
+.coin svg{flex-shrink:0}
 #task,#hint,#save:not(:empty),#inspect{background:#1d3d32dd;color:var(--cream);border-radius:24px;padding:9px 17px;box-shadow:0 3px 12px #18302328}
 #task:empty,#time:empty{display:none}
 #task:before{content:'◆';font-size:14px;color:var(--honey);margin-right:10px}

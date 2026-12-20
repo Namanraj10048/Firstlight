@@ -98,7 +98,7 @@ function summer(){
   const t=clamp((performance.now()-start)/1300,0,1),reach=Math.pow(Math.sin(Math.PI*t),2);
   tool.setEnabled(t<1);
   tool.position.set(Math.sign(player.position.x)*.28,.71-.09*reach,.1+.41*reach);tool.rotation.x=-.99+.67*reach;
-  player.rotation.x=.29*reach;
+  if(!activityNow83&&!swimming84)player.rotation.x=.29*reach;
  });
 
 }

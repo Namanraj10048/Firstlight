@@ -49,7 +49,7 @@ function task(){
  step=goalIndex();
  const c=chapter(),entry=objective();
  by('task').textContent=farm.quiet?'Farm Journal and Upgrades   J':farm.finished?'Free play  ·  Farm Journal and Upgrades   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
- document.querySelector('.coin').textContent=farm.coins;
+ by('balance84').textContent=farm.coins;
  by('bag').hidden=!farm.lesson||screen!=='play';
  by('bag').textContent=farm.gift?'Seeds  '+(farm.seeds+farm.carrotSeed+farm.potatoSeed)+'    ·    Produce  '+(farm.turnips+farm.carrot+farm.potato+farm.wheat+farm.milk+farm.eggs+farm.wool)+'    I':'Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
  by('journal').querySelector('small').textContent='Farm Journal and Upgrades · '+c+' / 6';

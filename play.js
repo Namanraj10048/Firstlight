@@ -36,6 +36,7 @@ function fieldPlay(dt){
  swimRig.forEach((n,j)=>{
   const phase=gameTime*5+(j%2)*Math.PI;
   n.rotation.x=swim?(j<2?-1.3+Math.sin(phase):.46*Math.cos(phase)):ride?(j<2?-.98:-.95):-.48*jump;
+  n.rotation.y=0;
   n.rotation.z=swim&&j<2?(j?-.81:.81)*Math.cos(phase):0
  });
  for(const [id,m] of [['horse',horse],['boat',boat]]){
@@ -45,7 +46,7 @@ function fieldPlay(dt){
    m.rotation.y=player.rotation.y
   }
  }
- if(swim&&mode&&Math.floor(gameTime*3)!==Math.floor((gameTime-dt)*3))splash(p,'83d5dc');
+ crawl84(swim,dt);
  if(outing)outdoorGame(dt);
  else if(!indoors)for(const [i,d] of companions.entries()){
   if(!resting(i)&&inWater(d.root.position))d.root.position.y=-.31+.038*Math.sin(gameTime*6+i)

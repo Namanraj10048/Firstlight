@@ -74,6 +74,7 @@ function move(dt){
  player.rotation.y+=Math.atan2(Math.sin(dy),Math.cos(dy))*(1-Math.exp(-dt*18));
  const distance=V.Distance(prev,p);
  if(run)energy=Math.max(0,energy-staminaCost(distance*.16));
+ if(inWater()){walk(0);return}
  walk(distance>.00001?run?2:1:0);
  stepDistance+=distance;
  if(stepDistance>(run?.94:.72)){sound.step(run?.9:.65);stepDistance=0}
@@ -131,6 +132,7 @@ function orbitPose(focus){
 }
 function farmCamera(){
  let [x,y,z,a,b,r]=look;
+ if(swimming84){const s=smoothWeight(stroke84);y-=.38+.22*s;x+=.47*s*Math.sin(player.rotation.y);z+=.47*s*Math.cos(player.rotation.y)}
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);
  let lift=0;

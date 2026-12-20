@@ -61,9 +61,12 @@ function tendAnimal(index){
  if(bits!==3){
   for(const [bit,label] of [[1,k==='eggs'?'Scatter grain':'Offer hay'],[2,'Fill water bowl']]){
    buttons.push([bits&bit?(bit===1?'Fed':'Watered'):label,bits&bit?null:()=>{
+    const give=()=>{
     farm[care]|=bit;
     if(farm[care]===3)farm[timer]=dueAfter(minutes);
     refreshFarm();save();tendAnimal(index)
+    };
+    if(bit===1)care84(index,false,give);else give()
    },bit===1?'giveFeed':'giveWater'])
   }
  }else if(!left){
@@ -75,6 +78,7 @@ function tendAnimal(index){
    farmDone(name,'You collect '+qty+' '+k+'. Feed and water '+name+' again to begin another cycle.',3)
   },'collectGoods'])
  }
+ if(!index)buttons.push(['Brush Buttercup',()=>care84(0,true,()=>tendAnimal(0)),'brush84']);
  farmPanel(name,careLabel(k)+'  ·  '+farm[k]+' / 24 '+k+' stored\n'+
  (tool?toolName(tool)+' · ':'')+qty+' '+k+' per '+minutes+' game minutes. '+(bits===3?'Collection costs '+staminaCost(3)+' stamina.':'Feed and fresh water are free from the farm.'),buttons)
 }
@@ -184,7 +188,7 @@ function buildFarm(){
   return m
  }
  const fleece='fff2cf',face='372331';
- const sheep=prop('Woolly',8.16,-2.3,w=>{
+ const sheep=sheep84=prop('Woolly',8.16,-2.3,w=>{
   for(const side of [-1,1])for(const end of [-1,1]){
    w.disc(.19*side,0,.27*end,.128,.43,.128,face);
    w.disc(.19*side,.08,.27*end,.105,.22,.105,'945644')
