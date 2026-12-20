@@ -25,7 +25,7 @@ function townTalk(n){
  if(n===10){for(let j=1;j<5;j++)setTimeout(()=>{splash(new V(-5.1,0,19+j*.85),'92e1ef');soundCue(250+j*120)},j*195);markLife(8);hintLife('Four skips!');return}
  if(n>10)return discover(n-11);
  const [upgrade,key]=[[1,'fruitDay'],[0,'berriesDay'],[2,'swingDay'],[7,'pondDay']][n-6];
- if(!bought(upgrade))return buildMenu();
+ if(!bought(upgrade))return project82(upgrade);
  if(farm[key]===day69())return say(upgrades[upgrade],'Back tomorrow for more.');
  if(n===8&&farm.milk>22||n===9&&farm.wheat>20)return say('Storage full','Come back after making space.');
  if(n===6)energy=Math.min(100,energy+25);

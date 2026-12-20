@@ -44,11 +44,6 @@ function pathsMenu(){
 function notesMenu(){
  farmPanel('Collected memories','Rare crops · '+(changes.filter((_,i)=>farm.mutations&(1<<i)).join(', ')||'None yet')+'\nWild seeds · '+farm.seedMagic+'\nFinds · '+(treasures.filter((_,i)=>farm.discover&(1<<i)).map(t=>t[0]).join(', ')||'Explore off the paths')+'\nWater crops for higher quality. Harvest at dawn, by moonlight or after sun showers for unusual varieties. A wild seed is used on your next harvest.',[],journal)
 }
-function buildMenu(){
- farmPanel('Grow your farm','G guides you to Lantern Row. H calls your horse. Press E at the pond to swim or launch your boat.',upgrades.map((n,i)=>[n+(bought(i)?' · Owned':' · '+price8(prices[i])+' coins'),!bought(i)&&farm.coins>=price8(prices[i])?()=>{
-  farm.coins-=price8(prices[i]);farm.projects|=1<<i;updateTown();task();save();buildMenu()
- }:null,'project'+i]).filter(Boolean),farmBook)
-}
 function restView(text){
  markLife(8);frameScene(goal[3]+1.45,.08,4.1);energy=Math.min(100,energy+3);
  say(text,clock.read().minute>1140?'Above the roofs a scatter of stars glimmers. Stay as long as you like.':'The leaves rustle above the lane. For a moment there’s nowhere you have to be.')

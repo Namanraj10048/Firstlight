@@ -79,7 +79,8 @@ function farmBook(){
   ['Food · '+Math.round(energy)+' / 100 stamina',pantry,'pantry'],
   ['Farm workshop',ready?toolShop:null,'tools'],
   ['Stores & field guide',fieldGuide,'stores'],
-  ['Farm improvements',buildMenu,'improve8'],
+  ['Farm improvements · Barn & extra field',buildMenu,'improve8'],
+  ['Game guide & unlocks',guide82,'guide82'],
   ...(bought(5)&&!indoors&&!inWater()?[[ride==='horse'?'Dismount':'Call horse · H',callHorse,'horse8']]:[])
  ])
 }

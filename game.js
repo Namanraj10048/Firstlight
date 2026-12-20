@@ -40,7 +40,7 @@ function nearest(){
 }
 function prompt(){
  const next=farm.shop?(player.position.z>1.87?0:player.position.z<1?1:-1):indoors?roomNear():shore8()?-2:nearest();
- if(focusRoad===townBase+4&&next===focusRoad)focusRoad=-1;
+ if(focusRoad>=0&&!indoors&&!farm.region&&(next===focusRoad||focusRoad===townBase+10&&shore8()))focusRoad=-1;
  if(!indoors){
   for(const [index,bit] of [[0,1],[5,2],[10,8]]){
    points[index][4]=(farm.stage===17&&!(farm.guests&bit)?'Greet ':'Talk to ')+points[index][0]
@@ -125,7 +125,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M8.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M8.2 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
