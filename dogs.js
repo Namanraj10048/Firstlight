@@ -176,7 +176,7 @@ function dogTick(dt){
   head.rotation.z=(d.joy?.32:.084)*Math.sin(t*2.2);
   head.rotation.x=-.1+.3*stride+.07*Math.sin(t*2.7);
   tail.rotation.y=(d.joy?.92:.55)*Math.sin(t*(d.joy?15:7));
-  dog87(d,i,t,dt,stride);pos.y=.012*stride*(1-Math.cos(2*d.gait))
+  dog87(d,i,t,dt,stride);character88(d,i,t,stride);pos.y=.012*stride*(1-Math.cos(2*d.gait))
  }
 }
 
@@ -193,7 +193,7 @@ function petDogs(){stopGame();
    [resting(i)?'Follow me':'Stay at farm',()=>dogCommand(farm.stay^(1<<i)),'stay'+i],['Play with '+d.name,resting(i)?null:()=>dogGames(i),'games'+i])
  }
  choices.push(['Both follow',farm.stay?()=>dogCommand(0):null,'bothFollow'],['Both stay',farm.stay!==3?()=>dogCommand(3):null,'bothStay']);
- panel('MARIGOLD FARM   /   COMPANIONS','Pompy & Evee','Pet your dogs to build friendship. Resting dogs wait near the cottage fence.',choices);
+ panel('MARIGOLD FARM   /   COMPANIONS','Pompy & Evee','Stroke your dogs to build friendship. Pompy sniffs out seeds by the orchard or pond. Evee searches the woods and coast for coins. Each can find something once a day.',choices);
  for(const [i,d] of companions.entries()){
   const xp=farm[bondKey(i)],level=rank(i);
   const card=document.createElement('div');card.className='bond';
@@ -215,8 +215,7 @@ function preparePetRig(){
  }
  return [wrap('Chest'),wrap('Harvest hat',new V(0,.67,0)),wrap('ArmR'),wrap('ThighL'),wrap('ThighR'),wrap('KneeL'),wrap('KneeR')]
 }
-function startPet(i,ready=false){
- if(!ready&&!inWater()&&!ride&&!jumping){begin86('pet',0,0,()=>startPet(i,true));if(activityNow83)activityNow83.dog=i;return}
+function startPet(i){
  if(inWater()||ride||jumping)return say(companions[i].name,'Let’s cuddle on foot on dry ground.');
  const dog=companions[i],p=player.position,q=dog.root.position;
  let yaw=Math.atan2(q.x-p.x,q.z-p.z),dest;
@@ -232,13 +231,17 @@ function startPet(i,ready=false){
  if(!petRig)petRig=preparePetRig();
  const eye=camera.position.clone(),focus=new V(p.x,1.04,p.z);
  petScene={i,dog,yaw,dest,from:q.clone(),turn:dog.root.rotation.y,start:player.rotation.y,t:0,eye,focus};
- sitDog(dog,false);openMenu('petting');by('hud').hidden=true
+ sitDog(dog,false);openMenu('petting');by('hud').hidden=true;
+ Object.assign(petScene,{need:3,score:0,stroke88:0});start88(petScene,'pet')
 }
 function petFrame(dt){
  const s=petScene,{dog:d,i,yaw,dest,from}=s,p=player.position;
- if(!suspended)s.t+=dt;
+ if(!suspended){
+  s.t=s.score<3&&!s.aborted?Math.min(1.32,s.t+dt):Math.max(2.88,s.t)+dt;
+  s.ready88=s.t>=1.25&&s.score<3&&!s.aborted
+ }
  const t=s.t,approach=smoothWeight(t/.9),bend=smoothWeight((t-.55)/.65)*smoothWeight((3.6-t)/.62);
- const stroke=Math.sin((t-1.2)*7)*bend;
+ const stroke=Math.sin(s.stroke88)*bend;
  const exit=smoothWeight((t-3.45)/.65);
  const weight=smoothWeight(t/.86)*(1-exit);
  player.rotation.y=s.start+shortArc(yaw+.23-s.start)*approach*(1-exit);
@@ -262,8 +265,9 @@ function petFrame(dt){
  if(resting(i)){
   d.root.position.copyFrom(from);d.root.rotation.y=0;sitDog(d,true)
  }
+ stop88();if(s.aborted){petScene=null;openMenu('play');return}
  markLife(2);const key=bondKey(i),old=rank(i),gain=Math.min(5,100-farm[key]);
  farm[key]+=gain;
- petScene=null;openMenu('play');
+ petScene=null;openMenu('play');save();
  say(d.name+'  ·  '+(old<rank(i)?'Level up!  ':'')+'Friendship '+rank(i)+'/5'+(gain?'  (+'+gain+')':''),i?'Evee lifts a white paw and leans against you.':'Pompy leans into the scratch behind one floppy ear. That tail has a mind of its own!')
 }

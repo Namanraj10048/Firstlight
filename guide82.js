@@ -7,7 +7,7 @@ const plans82=[
  null,
  [null,'Ride on land','Stand outdoors on dry land. Press H to call your horse and H again to dismount. You can also use F to call it.'],
  [10,'Sail on the pond','Go to the bank of Lantern Pond. Press E and choose the boat. Move back onto the bank to leave the water.'],
- [9,'4 wheat per day','Find the second plot between the noticeboard and the apple tree. Press E to gather four wheat. Leave four storage spaces free. No planting needed.','pondDay']
+ [9,'Grow wheat','Beside the noticeboard. Dig with a shovel, tap the soil to sow, water and harvest at gold. Dig again after harvest.']
 ];
 const order82=[2,7,1,0,3,5,6];
 function book82(title,body,choices,back,grid=false){
@@ -33,9 +33,10 @@ function status82(i){
   const cost=price8(prices[i]),short=cost-farm.coins;
   return cost+' coins · '+(short>0?'Need '+short+' more':'Affordable')
  }
+ if(i===7)return farm.plotExtra===1?'Turn the soil':!farm.grainTimeExtra?'Sow wheat':dueIn('grainTimeExtra')?'Growing':'Ready to harvest';
  if(!key)return 'Owned · Active';
  if(farm[key]===day69())return 'Collected · Back tomorrow';
- if(i===2&&farm.milk>22||i===7&&farm.wheat>20)return 'Owned · Storage full';
+ if(i===2&&farm.milk>22)return 'Owned · Storage full';
  return 'Owned · Ready today'
 }
 function buildMenu(back=farmBook){
@@ -51,7 +52,7 @@ function project82(i,back=farmBook){
  const actions=[];
  if(!own&&farm.coins>=cost)actions.push(['Unlock for '+cost+' coins',()=>{
   if(!bought(i)&&price8(prices[i])===cost&&farm.coins>=cost){
-   farm.coins-=cost;farm.projects|=1<<i;updateTown();task();save();soundCue(660,.2)
+   farm.coins-=cost;farm.projects|=1<<i;if(i===7&&!farm.region&&!indoors&&Math.abs(player.position.x-8)<1.48&&Math.abs(player.position.z-22)<1)settle(8,20.75,0);updateTown();task();save();soundCue(660,.2)
   }
   project82(i,back)
  },'unlock82']);

@@ -65,7 +65,7 @@ function end83(done){
  openMenu('play');
  if(done)a.finish();if(done||a.job86)save()
 }
-by('cancel83').onclick=()=>end83(false);
+by('cancel83').onclick=()=>petScene?petScene.aborted=true:end83(false);
 function tick83(dt){
  const a=activityNow83;if(!a||suspended)return;
  if(a.job86)return frame86(a,dt);

@@ -83,12 +83,15 @@ function careFrame84(a,u){
  swimRig[0].rotation.x=-(brush?.43:1.39+.11*wave)*s;
  const held=p.add(new V(.38*Math.sin(turn),.78,.38*Math.cos(turn)));
  V.LerpToRef(held,contact,s,item.position);item.rotation.y=yaw;item.rotation.z=brush?-side*.8:0;
+ if(brush&&a.drag&&a.contact88){
+  item.position.copyFrom(a.contact88);item.position.y+=.052;item.rotation.z=side*.22
+ }
  if(low)item.position.y+=.51*Math.pow(1-u,2)*Math.abs(wave);
  item.scaling.setAll(brush?1:Math.min(1,(1-u)*3));
  if(head)head.rotation.x=s*(brush?.19:low?.55+.48*stroke:.37+.19*stroke);
  else root.rotation.x=.1*s*stroke;
  if(a.beat!==Math.floor(u*5)){a.beat=Math.floor(u*5);noise83(brush?2400:1300,.25,.063)}
- const eye=brush?spot(2.21,-3.13):low?spot(2.78,1.31):spot(-3.22,1.51);
+ const eye=brush?spot(-2.98,1.41):low?spot(2.78,1.31):spot(-3.22,1.51);
  eye.y=low?2.12:2.25;const aim=centre.clone();aim.y=low?.57:.95;
  V.LerpToRef(a.eye,eye,s,camera.position);camera.setTarget(V.Lerp(a.focus,aim,s))
 }

@@ -3,6 +3,7 @@
 const towns=[],roomDecor=[],projects=[],clouds=[];
 let townBase,visitingHost=null,lastHour=-1,weatherFX,weatherKind=-1;
 function greenGround(x,z){
+ if(bought(7)&&Math.abs(x-8)<1.47&&Math.abs(z-22)<.99)return false;
  if(z>34.8||x< -11.1||x>21.4)return false;
  if(z<17&&x>11&&x<15)return false;
  for(const u of homeX)if(Math.abs(u-x)<2.76&&z>30.36)return false;
@@ -11,7 +12,7 @@ function greenGround(x,z){
 function townPoints(){
  townBase=points.length;
  for(const [i,x] of homeX.entries())points.push([villagerNames[i]+'’s house',x,30.6,1.65,'Visit '+villagerNames[i]]);
- points.push(['Lantern Row',4,23,2.1,'Check today’s gathering'],['Bench',7,25,1.58,'Sit and watch'],['Apple tree',10,19,2.32,'Pick apples'],['Greenhouse',14,24,2.4,'Enter greenhouse'],['Barn',18,21,2.4,'Enter barn'],['Extra field',8,22,1.55,'Tend the extra field'],['Pond',-5.1,18.95,1.55,'Skip a stone']);
+ points.push(['Lantern Row',4,23,2.1,'Check today’s gathering'],['Bench',7,25,1.58,'Sit and watch'],['Apple tree',10,19,2.32,'Pick apples'],['Greenhouse',14,24,2.4,'Enter greenhouse'],['Barn',18,21,2.4,'Enter barn'],['Extra field',8,22,2.07,'Tend the extra field'],['Pond',-5.1,18.95,1.55,'Skip a stone']);
  for(const [name,x,z] of treasures)points.push([name,x,z,1.12,'Investigate'])
 }
 function townTalk(n,inside=false){
@@ -26,15 +27,16 @@ function townTalk(n,inside=false){
  if(n>10)return discover(n-11);
  const [upgrade,key]=[[1,'fruitDay'],[0,'berriesDay'],[2,'swingDay'],[7,'pondDay']][n-6];
  if(!bought(upgrade))return project82(upgrade);
+ if(n===9)return grainPlot(4);
  if((n===7||n===8)&&!inside)return shedDoor85(n);
  if(farm[key]===day69())return say(upgrades[upgrade],'Back tomorrow for more.');
- if(n===8&&farm.milk>22||n===9&&farm.wheat>20)return say('Storage full','Come back after making space.');
+ if(n===8&&farm.milk>22)return say('Storage full','Come back after making space.');
  if(n===6)return begin86('apple',10,19,()=>{energy=Math.min(capacity86(),energy+25);farm[key]=day69();markLife(1);say('Orchard','A crisp apple restores up to 25 stamina.')});
  if(n===7)farm.seedMagic++;
  if(n===8)farm.milk+=2;
- if(n===9)farm.wheat+=4;
+
  farm[key]=day69();markLife(1);
- say(upgrades[upgrade],['A crisp apple restores up to 25 stamina.','You saved a wild seed.','Two extra bottles of milk are ready.','The second plot yielded four wheat.'][n-6])
+ say(upgrades[upgrade],['A crisp apple restores up to 25 stamina.','You saved a wild seed.','Two extra bottles of milk are ready.'][n-6])
 }
 function neighbours(){
  farmPanel('Lantern Row','Walk past the turnips and the pond to visit each cottage. Bring gifts or stay for tea.\n\n'+castIds.map((id,i)=>villagerNames[i]+' · '+farm['likes'+id]+'/100 · '+['Roll','Carrot','Eggs','Wood'][i]).join('\n'),[],journal)
@@ -47,7 +49,7 @@ function roomHost(){
   const first=farm[visit]!==day69();farm[visit]=day69();
   if(giving){farm[item]--;farm[gift]=day69()}
   const prev=farm[like];farm[like]=Math.min(100,prev+(first?8:0)+(giving?15:0));
-  const memory=farm[gift]&&!giving?'I still remember what you brought me. ':'';
+  const memory=memory88(n)||(farm[gift]&&!giving?'I still remember what you brought me. ':'');
   let response=[
    'I used to be scared of the dark. That’s why I started hanging lamps along the lane.',
    'My mother planted the first tree here. I’ve never seen two harvests taste the same.',
@@ -66,6 +68,7 @@ function roomHost(){
   murmur(id,response);say(name+' · '+farm[like]+'/100',giving?'Thank you! You remembered my favourite. '+response:memory+response)
  }
  farmPanel(name+'’s home',farm[like]+' / 100 friendship. First chat each day +8. A favourite gift adds 15.',[
+  ...(mail88()[0]===n?[[farm.postDay88===day69()?'About today’s letter':'Answer today’s letter',letter88,'homeMail88']]:[]),
   ['Sit down for a chat',()=>visitFriend(false),'chatHome'],['Give 1 '+item,farm[item]&&farm[gift]!==day69()?()=>visitFriend(true):null,'giveHome']
  ])
 }
@@ -106,27 +109,32 @@ function streetTime(dt){
   if(dist<2.75)continue;
   // Story contacts keep working hours flexible. Others visit the green at dusk.
   const onDuty=(!farm.finished&&player.position.z<16)||objective()[3]===id||farm.stage===15||farm.stage===16;
-  const home=!onDuty&&(hour>=20||hour<6);
-  const outside=!onDuty&&hour>=17&&hour<20;
+  const home=!onDuty&&(hour>=20||hour<6||hour>=17&&rainy(weather()));
+  const outside=!onDuty&&hour>=17&&hour<20&&!rainy(weather());
   let u=x,v=z;
   if(home||outside){
    u=homeX[index];v=29.65;
-   if(outside){u+=1.56*Math.sin(gameTime*.44+index);v=27.4+.62*Math.cos(gameTime*.44+index)}
+   if(outside){
+    const t=gameTime*[.55,.21,.34,.28][index]+index;
+    u+=[2.1,1.12,1.54,1.25][index]*Math.sin(t);v=27.56+[.56,.28,.69,.31][index]*Math.cos(t);
+   }
   }else if(!onDuty&&index<2){
    u+=Math.sin(gameTime*.32+index)*.48;v+=.26*Math.cos(gameTime*.32)
   }
   if(Math.hypot(u-player.position.x,v-player.position.z)<1.15)continue;
   const r=actor.root,dx=u-r.position.x,dz=v-r.position.z;
   if(Math.hypot(dx,dz)>3&&V.Distance(player.position,r.position)<6)continue;
-  actor.home=outside?Math.atan2(1.56*Math.cos(gameTime*.44+index),-.62*Math.sin(gameTime*.44+index)):home?Math.PI:a;
+  actor.home=outside?Math.atan2(dx,dz):home?Math.PI:a;
   points[id][1]=r.position.x=u;points[id][2]=r.position.z=v;
   r.position.y=outside ? .025*Math.abs(Math.sin(gameTime*6)):0
  }
 }
 function updateTown(){
+ refresh88();
  for(const [m,i] of projects)m.setEnabled(bought(i))
 }
 function buildTown(){
+ decorate88();
  for(const id of castIds){
   const actor=speakers.get(id);towns.push({id,actor,x:points[id][1],z:points[id][2],a:actor.home})
  }
@@ -181,11 +189,11 @@ function buildTown(){
  w.box(7,.43,25,1.56,.12,.48,w.edge);w.box(7,.75,25.19,1.56,.24,.08,w.oak);
  for(let j=0;j<86;j++){
   const x=-11+32*((j*47%89)/89),z=17+12*((j*39%83)/83);
-  if(pond(x,z)||Math.abs(z-27)<1||Math.abs(x)<1)continue;
+  if((Math.abs(x-8)<1.6&&Math.abs(z-22)<1.17)||pond(x,z)||Math.abs(z-27)<1||Math.abs(x)<1)continue;
   w.disc(x,0,z,.023,.29,.023,w.pine);w.ball(x,.24,z,.14,.16,.14,[w.gold,w.red,w.cream][j%3])
  }
  for(const [name,x,z] of treasures)w.ball(x,.02,z,.15,.13,.12,'e8cf74');
- for(const [x,z] of [[10,19],[14,24],[18,21],[8,22]]){w.box(x,0,z,.1,.76,.1,w.oak);w.box(x,.54,z,.55,.25,.11,w.timber)}
+ for(const [x,z] of [[10,19],[14,24],[18,21],[9.19,22.66]]){w.box(x,0,z,.1,.76,.1,w.oak);w.box(x,.54,z,.55,.25,.11,w.timber)}
  w.finish('Lantern Row');
  for(let j=0;j<4;j++){
   const g=workshop();
@@ -193,8 +201,7 @@ function buildTown(){
    g.disc(10,0,19,.49,2.5,.53,w.oak);g.ball(10,1.55,19,3.43,2.76,3.22,'639335');
    for(let k=0;k<15;k++)g.ball(10+1.44*Math.sin(k*3),2.35+.71*Math.cos(k*4),19+1.4*Math.cos(k*3),.21,.24,.2,w.red)
   }else if(j===3){
-   g.box(8,.02,22,2,.16,1.6,w.timber);
-   for(let k=0;k<16;k++)g.ball(7.26+k%4*.49,.15,21.41+Math.floor(k/4)*.39,.4,.37,.39,'7cac43')
+   continue
   }else{
    const x=j===0?14:18,z=j===0?24:21;
    g.box(x,0,z,2.45,1.91,2.34,j?w.red:'91ccc6');

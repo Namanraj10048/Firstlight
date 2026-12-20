@@ -205,21 +205,23 @@ function peopleFree(x,z){
 }
 
 by('choosePath').onclick=()=>{openMenu('play');pathsMenu()};
+let weatherTime88=0;
 function weatherTick(dt){
- const c=by('weatherFx'),on=playing&&!indoors&&screen==='play'&&!suspended&&by('lens').hidden;
+ if(playing&&!suspended)weatherTime88+=dt;
+ const c=by('weatherFx'),on=playing&&!indoors&&['play','working','petting','counter','journal','options','pause'].includes(screen)&&!suspended&&by('lens').hidden;
  c.hidden=!on;
  if(indoors)by("news").hidden=true;
  if(!on)return;
  const w=weather(),day=day69();
- if(weatherKind!==w||lastHour!==day){
+ if(screen==='play'&&(weatherKind!==w||lastHour!==day)){
   by('date').title=seasons69[w];
   if(!farm.region&&lastHour!==day)hintLife(!farm.pip?'G · Discover two markets, the woods and Azure Coast':dayEvent()[0]+' · G → Lantern Row');
   else if(w!==weatherKind)hintLife(seasons69[w]+(rainy(w)?' · Growing crops watered':' · Take a break with Pompy and Evee'));
   weatherKind=w;lastHour=day
  }
- waterPlots();
+ if(screen==='play')waterPlots();
  if(!w){c.hidden=true;return}
- const ctx=c.getContext('2d'),t=gameTime;
+ const ctx=c.getContext('2d'),t=weatherTime88;
  ctx.clearRect(0,0,900,540);
  ctx.fillStyle=['','#235b881d','#fff5cf09','#dfedea4a','#213f6040','#ffc56517','#bedfef22'][w];
  ctx.fillRect(0,0,900,540);
