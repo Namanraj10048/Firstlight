@@ -118,7 +118,7 @@ function model8(name,source,color,mask,variant){
  }
  const head=copy.find(m=>m.name===(source==='Pip'?'Head':source));
  const neck=copy.find(m=>m.name===head.name+' gesture')||joint(head);
- if(name==='Rowan'||variant===4||variant===5||name==='Walter'||name==='Rosie'){
+ if(source!=='Elias'&&(variant===4||name==='Rosie')){
   const w=workshop(),cap=name==='Rowan'?'b32d22':variant===5?'255778':name==='Walter'?w.pine:w.cream;
   const top=Math.max(...r.getChildMeshes().filter(m=>m.isEnabled()).map(m=>{m.computeWorldMatrix(true);return m.getBoundingInfo().boundingBox.maximumWorld.y}))/r.scaling.y;
   w.disc(0,top-.147,.052,.71,.048,.73,cap);
@@ -138,6 +138,10 @@ function model8(name,source,color,mask,variant){
   const a=copy.find(m=>m.name==='Packet hinge');if(a)gesture=(w,b)=>a.rotation.x=-w*(.14+b*.08)
  }
  r.metadata={neck,gesture,legs:copy.filter(m=>/^Thigh[RL]$/.test(m.name))};
+ if(source==='Elias'){
+  for(const n of copy)if(/^(Elias_primitive|Eye [RL]|Beard|Curls|Pencil)/.test(n.name))n.setEnabled(false);
+  face81(r,mask,name,variant)
+ }
  return r
 }
 function resident8(name,i,c,mask){
@@ -158,22 +162,13 @@ function talkPose8(m,on,moving){
  m.metadata.legs.forEach((n,i)=>n.rotation.x=moving?.34*Math.sin(t*6+i*Math.PI):0)
 }
 function disposeSquare(){
+ speaker81=-1;gates81.length=0;
  forest8.length=0;for(const m of layers8)m.dispose(false,!!m.material?.emissiveTexture);
  layers8.length=people8.length=hands8.length=0;coin8=toss8=null;
  for(const m of inside8)m.dispose();inside8.length=0
 }
 function square8(w){
- for(const [i,[title,,s,z,c]] of shops8.entries()){
-  const x=s*9.94;
-  w.box(x,0,z,.21,2.05,1.43,w.timber);w.box(x-s*.14,.09,z,.12,1.88,1.19,c);
-  w.ball(x-s*.23,.9,z+.38,.12,.12,.12,w.gold);
-  for(const k of [-1,1]){
-   w.box(x-s*.23,.69,z+k*1.45,.18,1.21,.85,'ffcf74');
-   w.box(x-s*.33,1.22,z+k*1.45,.12,.08,.9,w.timber);
-   w.flowers(x-s*.67,0,z+k*1.59)
-  }
-  sign8(title,s*9.22,2.73,z,2.97,c,portMask)
- }
+ shops8.forEach((row,i)=>facade81(w,i,row));
  for(const x of [-6,6])for(const z of [90,110]){
   w.disc(x,0,z,1.32,.73,1.32,w.timber);w.disc(x,.73,z,1.37,.08,1.37,w.cream);
   w.disc(x,.79,z,.07,1.69,.07,w.timber);
@@ -201,24 +196,17 @@ function squareTick(dt){
  by('luck8').hidden=!active||farm.luckEnd<=clock.elapsed;
  if(!by('luck8').hidden)by('luck8').textContent='15% off · '+dueIn('luckEnd')+' min';
  if(indoors&&farm.shop&&shopkeeper8)talkPose8(shopkeeper8,screen==='counter',false);
- if(!by('roads8').hidden){
-  const direction=Math.cos(look[3])<0?'← East Market　 ·　 Western Market →':'← Western Market　 ·　 East Market →';
-  if(by('roads8').firstChild.nodeValue!==direction)by('roads8').firstChild.nodeValue=direction
- }
+ if(!indoors&&!farm.region)directions81();
  if(farm.region!==1||indoors)return;
  const mins=clock.read().minute;
+ gates81.forEach((door,i)=>{
+  const [,,s,z]=shops8[i],open=Math.hypot(p.x-s*9.92,p.z-z)<2.36;
+  door.rotation.y+=((open?s*1.47:0)-door.rotation.y)*(1-Math.exp(-dt*7))
+ });
  hands8.forEach((m,i)=>m.rotation.z=-2*Math.PI*mins/(i?60:720));
  for(const [i,m] of people8.entries()){
-  const s=i%2?1:-1,t=gameTime*.19+i*2.1;
-  const evening=mins>=1140||mins<420;
-  const z=evening?109+i*.69:100+7.6*Math.sin(t),x=s*(evening?3.8+i*.84:5.93+1.7*Math.cos(t));
-  if(!m.position.z||active&&V.Distance(m.position,p)>1.85){
-   const a=m.position.z?Math.min(1,dt*2):1;
-   m.position.x+=(x-m.position.x)*a;m.position.z+=(z-m.position.z)*a;
-   m.position.y=evening?0:.035*Math.abs(Math.sin(gameTime*5+i));m.rotation.y=evening?Math.PI:Math.atan2(-s*1.7*Math.sin(t),7.6*Math.cos(t));
-  }else if(V.Distance(m.position,p)<1.85)m.rotation.y=Math.atan2(p.x-m.position.x,p.z-m.position.z);
-  talkPose8(m,V.Distance(m.position,p)<1.85&&!by('bubble').hidden,!evening&&active&&V.Distance(m.position,p)>1.85);
-  const pt=points[first8+9+i];pt[1]=m.position.x;pt[2]=m.position.z
+  stroll81(i,m,dt,mins);
+
  }
  if(toss8){
   const k=Math.min(1,toss8.t+=dt*.82);
@@ -254,6 +242,7 @@ function insideShop(){
  }
  w.box(0,0,-.95,3.21,.92,.77,c);w.box(0,.92,-.95,3.34,.1,.87,w.oak);
  w.disc(0,.03,.88,3.62,.025,2.35,c);w.box(0,.03,2.52,1.96,.038,.79,w.pine);
+ decorate81(w,i,c);
  const room=w.finish(title);room.layerMask=mask;
  shopkeeper8=resident8(name,i+6,c,mask);shopkeeper8.position.set(0,0,-1.94);
  inside8.push(room,shopkeeper8)
@@ -287,21 +276,28 @@ function squareTalk(n){
    toss8={t:0,x:player.position.x,z:player.position.z};save()
   },'wish8']])
  }
- const i=n-9;farm.met8|=1<<i;murmur(castIds[i%4],tales8[i]);say(locals8[i],tales8[i])
+ const i=n-9;speaker81=i;farm.met8|=1<<i;murmur(castIds[i%4],tales8[i]);say(locals8[i],tales8[i])
 }
 const wear8=['Sea-blue jacket','Straw boater','Round glasses','Gold chain','Pompy’s red scarf','Evee’s sky scarf','Flower pin'];
 function dress8(){
  for(const m of costume8)m.dispose();costume8.length=0;
+ player.getDescendants().find(m=>m.name==='Harvest hat')?.setEnabled(!(farm.equipped&2));
+ clothing81(farm.equipped,null,-1,costume8)
+}
+function clothing81(bits,model,target,list){
  for(const [i,name] of wear8.entries()){
-  if(!(farm.equipped&1<<i))continue;
+  if(!(bits&1<<i)||model&&((i===4||i===5)?i!==target:target>=0))continue;
   const w=workshop(),pet=i===4||i===5;
-  if(i===0){w.disc(0,.59,0,.57,.55,.43,'2b7094');for(let j=0;j<4;j++)w.ball(0,.64+j*.12,.222,.04,.04,.04,w.gold)}
-  if(i===1){w.disc(0,1.68,0,1.14,.095,1.12,'f5d584');w.disc(0,1.75,0,.79,.21,.8,w.edge);w.disc(0,1.76,0,.81,.08,.82,w.red)}
-  if(i===2){for(const s of [-1,1])for(let j=0;j<18;j++)w.ball(.133*s+.114*Math.cos(j*.349),1.423+.105*Math.sin(j*.349),.328,.034,.036,.04,w.dark);w.box(0,1.44,.328,.08,.03,.03,w.dark)}
-  if(i===3)for(let j=-7;j<=7;j++)w.ball(j*.032,.928+Math.abs(j)*.024,.23,.045,.046,.044,w.gold);
+  if(i===0){w.solid(0,.586,0,.402,.452,.364,'064583',[[0,1],[.11,1],[.45,.91],[.81,1],[.91,.93],[1,.58]],true);
+   w.disc(0,.588,0,.407,.031,.368,'082651');
+   for(let j=0;j<4;j++)w.ball(0,.645+j*.087,.178,.03,.031,.032,w.gold);
+   for(const a of [-1,1])for(let j=0;j<6;j++)w.ball(a*(.022+j*.016),.914+j*.018,.169-j*.012,.05,.04,.035,'ffde85')}
+  if(i===1){w.disc(0,1.488,0,.91,.044,.91,'ffc14e');w.disc(0,1.524,0,.599,.181,.608,'f5b239');w.disc(0,1.536,0,.61,.064,.62,'b81e13')}
+  if(i===2){for(const s of [-1,1])for(let j=0;j<18;j++)w.ball(.106*s+.091*Math.cos(j*.349),1.32+.089*Math.sin(j*.349),.267,.034,.036,.04,w.dark);w.box(0,1.34,.267,.08,.03,.03,w.dark)}
+  if(i===3)for(let j=-7;j<=7;j++)w.ball(j*.022,.876+Math.abs(j)*.021,.198-.0015*j*j,.045,.046,.044,w.gold);
   if(pet){w.disc(0,.573,.326,.48,.115,.478,i===4?w.red:'38badc');w.ball(0,.49,.563,.12,.14,.07,w.gold)}
-  if(i===6)for(let j=0;j<6;j++)w.ball(.154+.061*Math.cos(j),1.02+.06*Math.sin(j),.23,.07,.072,.05,'ff82a2');
-  const m=w.finish(name);m.parent=pet?companions[i-4].root:player;m.layerMask=0x7fffffff;costume8.push(m)
+  if(i===6)for(let j=0;j<6;j++)w.ball(.119+.044*Math.cos(j),.93+.044*Math.sin(j),.182,.07,.072,.05,'ff82a2');
+  const m=w.finish(name);m.parent=model||(pet?companions[i-4].root:player);m.layerMask=model?0x40000000:0x7fffffff;list.push(m)
  }
 }
 function counter8(){
@@ -317,11 +313,7 @@ function counter8(){
   actions.push(['Eat from basket',pantry,'basket8'])
  }
  if(n===1)actions.push(['Upgrade equipment',toolShop,'smith8']);
- for(const i of n===2?[0,1,2,3]:n===4?[4,5]:n===6?[6]:[]){
-  const bit=1<<i,toggle=()=>{farm.equipped^=bit;dress8()};
-  if(farm.apparel&bit)actions.push([(farm.equipped&bit?'Remove ':'Wear ')+wear8[i],()=>{toggle();save();counter8()},'wear'+i]);
-  else sell(wear8[i],[26,18,15,30,14,14,6][i],'wear'+i,true,()=>{farm.apparel|=bit;toggle()})
- }
+ for(const i of n===2?[0,1,2,3]:n===4?[4,5]:n===6?[6]:[])actions.push(['Try on · '+wear8[i]+(farm.apparel&(1<<i)?' · Owned':' · '+price8(tag81[i])+' coins'),()=>fittingRoom81(i),'wear'+i]);
  if(n===4)for(const [i,d] of companions.entries())sell('Treat for '+d.name+' · +5 friendship',4,'treat8'+i,!resting(i)&&rank(i)<5,()=>earnBond(i,5));
  if(n===5){
   const [k,count,pay]=[['wheat',3,24],['milk',2,31],['eggs',3,29],['wool',2,44]][(day69()-1)%4];

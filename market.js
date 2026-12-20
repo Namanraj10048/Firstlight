@@ -67,7 +67,7 @@ function marketScene(){
   plane.position.set(x,y,z);plane.rotation.y=0;
   const mat=new B.StandardMaterial(text,scene);mat.emissiveTexture=tex;mat.opacityTexture=tex;mat.disableLighting=true;mat.backFaceCulling=false;plane.material=mat
  }
- sign('Market →',9.38,1.27,8.138,1.39);sign('Deep bed',deepX+.72,1.175,deepZ-.57,1.08);sign('Turnips',-6.85,.853,11.433,.94);
+ sign('East Market',9.38,1.27,8.138,1.39);sign('Deep bed',deepX+.72,1.175,deepZ-.57,1.08);sign('Turnips',-6.85,.853,11.433,.94);
  const shop=lib.Cottage.root.clone('Market house');setPose(shop,[20,0,1.03,.07,1.03]);
  const lamps=workshop();
  for(const x of [8.48,11.52]){

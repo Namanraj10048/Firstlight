@@ -99,17 +99,17 @@ function depart7(i,pay,returning=false){
  }else if(!returning&&!(farm.travel&1<<i))return;
  stopGame();ride='';jumping=0;focusRoad=-1;by('news').hidden=true;
  farm.region=Math.max(0,i-2);
- const dest=returning?atlas[from+2]:atlas[i];
+ const dest=returning&&from===1?atlas[0]:returning?atlas[from+2]:atlas[i];
  const [a,b]=farm.region?[0,92]:dest.slice(1,3);
  if(!(farm.region?portFree(a,b,farm.region):free(a,b,false))){farm=previous;return say('Road closed','Try again after the gathering.')}
  settle(a,b,farm.region?0:Math.PI);
- if(returning&&from===1){goal[3]=-Math.PI/2;look=goal.slice()}
+ if(returning&&from===1){goal[4]=.155;look=goal.slice()}
  if(farm.region){goal[3]=Math.PI;look=goal.slice()}
  save();
  if(blocked&&pay){farm=previous;settle(old.x,old.z,yaw);return say('Travel cancelled',blocked+'. Your coins are safe.')}
  trip7={i,first:pay,time:0,duration:pay?i===3?23:14:1.05};
  openMenu('travel');by('hud').hidden=true;
- by('roadScene').hidden=false;by('roadTitle').textContent=returning&&from===1?'West Road':atlas[farm.region?i:returning?from===2?2:1:i][0];
+ by('roadScene').hidden=false;by('roadTitle').textContent=returning&&from===1?'Marigold Farm':atlas[farm.region?i:returning?from===2?2:1:i][0];
  by('roadSub').textContent=pay?trails[i-3]:'On the road';by('skip7').hidden=!pay;
  by('shade7').style.opacity=1;setPort();task();soundCue([330,392,440,523,294,659][i],.6)
 }
@@ -177,6 +177,7 @@ function setPort(){
    
    w.flowers(x-.84,0,z);continue
   }
+  if(r===1)continue;
   const c=coast?'287899':z===99?w.red:z===93?w.pine:'9c5638';
   w.box(x,0,z,4,4.72,4.22,coast?'fff6db':'ffdc9e');
   for(let j=0;j<8;j++)w.box(x,4.69+j*.18,z,4.67-j*.48,.21,4.85,c);

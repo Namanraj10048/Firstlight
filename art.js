@@ -49,7 +49,7 @@ varying vec3 p,n,c;varying float height;
 #ifdef TREE_FADE
 varying float fade;
 #endif
-uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
+uniform float marketLight;uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
 float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
  vec3 dir=normalize(eye-p);vec3 N=normalize(n);
@@ -95,7 +95,9 @@ void main(){
    if(c.r>.87)col=mix(vec3(.721,.863,.91),vec3(1.,.98,.893),smoothstep(-1.,.57,N.y));
  }else col*=mix(.70,1.,smoothstep(0.,.32,p.y));
  col=pow(col*(1.+.17*col)/(1.+.336*col),vec3(.4545));
- float fog=1.-exp(-max(0.,length(p-eye)-6.)*.053);
+ bool market=marketLight>.5;
+ float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:6.))*(market?.018:.053));
+ if(market)col=clamp(mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.24)*1.06,0.,1.);
  if(kind==3.&&c.r>.87)fog=.14;
  float opacity=1.;
  #ifdef TREE_FADE
@@ -106,12 +108,12 @@ void main(){
  gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
 const mats=[0,1,2,3,4].map((n)=>{
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
  m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;
 });
-scene.onBeforeRenderObservable.add(()=>mats.forEach(m=>{m.setVector3('eye',camera.position);m.setFloat('breeze',performance.now()*.0016)}));
+scene.onBeforeRenderObservable.add(()=>mats.forEach(m=>{m.setVector3('eye',camera.position);m.setFloat('marketLight',farm?.region===1?1:0);m.setFloat('breeze',performance.now()*.0016)}));
 async function get(key){
  const start=performance.now();
  if(!files[key])await script(key);

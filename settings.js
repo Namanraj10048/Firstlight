@@ -58,6 +58,7 @@ function showCheckpoint(){
  by('savePlace').textContent=place+'   ·   '+calendarText()
 }
 function openMenu(name){
+ if(fitting81&&name!=='counter')clearMirror81();
  stopQuantity?.();
  resetStride();screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();ptr.clear();
  syncClock();refreshDay();
@@ -80,6 +81,7 @@ function openMenu(name){
  lastTime=performance.now()
 }
 function back(){
+ if(fitting81)return by('counter').lastElementChild.click();
  if(screen==='counter'&&(by('confirmTrade')||by('selectturnip')))by('counter').lastElementChild.click();else if(screen==='counter'||screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
  else if(screen==='pause')openMenu('play');
  else if(screen==='play'){
