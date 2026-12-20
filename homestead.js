@@ -35,11 +35,11 @@ function farmPanel(title,body,buttons,back){
  if(back)by('counter').lastElementChild.onclick=()=>{openMenu('play');back()}
 }
 function farmDone(name,line,cost=0){
- energy=Math.max(0,energy-cost);refreshFarm();say(name,line)
+ energy=Math.max(0,energy-staminaCost(cost));refreshFarm();say(name,line)
 }
 function canWork(cost){
- if(energy>=cost)return true;
- say('Time for a break','This task takes '+cost+' stamina. Press F for food, or rest in the cottage. You can always walk home.');
+ if(energy>=staminaCost(cost))return true;
+ say('Time for a break','This task takes '+staminaCost(cost)+' stamina. Press F for food, or rest in the cottage. You can always walk home.');
  return false
 }
 function careLabel(k){
@@ -68,7 +68,7 @@ function tendAnimal(index){
   },'collectGoods'])
  }
  farmPanel(name,careLabel(k)+'  ·  '+farm[k]+' / 24 '+k+' stored\n'+
- (tool?toolName(tool)+' · ':'')+qty+' '+k+' per '+minutes+' game minutes. '+(bits===3?'Collection costs 3 stamina.':'Feed and fresh water are free from the farm.'),buttons)
+ (tool?toolName(tool)+' · ':'')+qty+' '+k+' per '+minutes+' game minutes. '+(bits===3?'Collection costs '+staminaCost(3)+' stamina.':'Feed and fresh water are free from the farm.'),buttons)
 }
 function farmBook(){
  if(screen!=='play'||!by('bubble').hidden)return;
@@ -149,7 +149,7 @@ function grainPlot(){
   action=()=>{specialHarvest(farm.wateredGrain);farm.wheat+=qty;farm.grainTime=0;farm.wateredGrain=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
  }
  farmPanel('Grain plot',(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
-  [label+(cost?' · '+cost+' stamina':''),action?()=>{
+  [label+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{
    if(farm.grainTime&&!left&&farm.wheat+qty>24)return say('Storage full','Use or sell wheat first. The grain will wait.');
    if(canWork(cost))farmDone('Grain plot',action(),cost)
   }:null,'grainAction']

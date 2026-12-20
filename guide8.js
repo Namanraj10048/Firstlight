@@ -76,7 +76,7 @@ function fell8(i){
  if(ride)return hintLife('Press R to dismount first.');
  if(farm.wood>=24)return hintLife('Wood storage is full. Sell a stack to Martha.');
  if(gameTime<(a.next||0)||!canWork(2))return;
- a.next=gameTime+.58;energy-=2;
+ a.next=gameTime+.58;energy-=staminaCost(2);
  player.rotation.y=Math.atan2(a.x-p.x,a.z-p.z);useTool('axe');soundCue(98,.22,.075,.08,'triangle');
  if(++a.hits>=Math.max(1,3-farm.axe)){
   a.t=0;a.angle=player.rotation.y;

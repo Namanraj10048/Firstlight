@@ -1,7 +1,8 @@
 let previousMinute='',previousLight='',suspended=false;
+const staminaCost=base=>base*.5;
 function syncClock(now=performance.now()){
  const before=clock.elapsed;clock.sample(now,playing&&screen==='play'&&!document.hidden&&!suspended);
- energy=Math.max(0,energy-(clock.elapsed-before)*100/calendarConfig.dayMs)
+ energy=Math.max(0,energy-staminaCost((clock.elapsed-before)*100/calendarConfig.dayMs))
 }
 function calendarText(d=clock.read()){
  return d.season+' · Day '+d.day+' · Year '+d.year
