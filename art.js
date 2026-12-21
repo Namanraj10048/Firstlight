@@ -29,11 +29,13 @@ void main(){
  fade=treeOpacity;
 #endif
  vec4 wp=finalWorld*vec4(position,1.);p=wp.xyz;
- if(kind==4. && position.y>1.45){
+ #ifdef TREE_FADE
+ if(position.y>1.45){
    float crown=smoothstep(1.45,4.9,position.y);
    float gust=sin(breeze*.91+p.z*.41+sin(p.x*.7))+.22*sin(breeze*2.8+p.y*2.3);
    wp.xz+=vec2(.083,.031)*crown*gust*actor87.w;p=wp.xyz;
  }
+#endif
  if(kind==8.){
    float tip=smoothstep(.025,.32,position.y);
    vec2 v=p.xz-actor87.xz;
@@ -63,7 +65,7 @@ varying vec3 p,n,c;varying float height;
 #ifdef TREE_FADE
 varying float fade;
 #endif
-uniform vec4 paws87;uniform vec4 air87;uniform vec4 wake87;uniform vec4 actor87;uniform float breeze;uniform vec4 clearView85;uniform float marketLight;uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
+uniform float season16;uniform vec4 paws87;uniform vec4 air87;uniform vec4 wake87;uniform vec4 actor87;uniform float breeze;uniform vec4 clearView85;uniform float marketLight;uniform vec3 eye;uniform float kind; uniform float light;uniform vec3 tint;
 float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
  vec3 dir=normalize(eye-p);vec3 N=normalize(n);
@@ -153,10 +155,21 @@ void main(){
   }
   col+=vec3(1.,.86,.48)*beam*.036*smoothstep(.7,7.,distance(p,eye))*(1.-air87.z);
  }
- if(kind==4.||kind==8.){
+ if(kind==1.||kind==8.){
   float back=max(0.,dot(-dir,sun));
   float rim=smoothstep(.42,1.,back)*(.24+.76*edge);
   col+=vec3(.29,.21,.065)*rim*(1.-air87.z)*smoothstep(.1,.65,height);
+ }
+ if(season16>=0.){
+  bool crown16=(kind==4.||kind==1.)&&height>1.6;
+  if(crown16||kind==8.){
+   float leaf16=sin(p.x*2.1+sin(p.y*4.))+cos(p.z*1.6+p.y);
+   if(season16==0.&&crown16)col=mix(col,vec3(1.,.69,.74),.48*smoothstep(.45,1.95,leaf16));
+   if(season16==1.)col*=vec3(.91,1.075,.86);
+   if(season16==2.)col=mix(col,vec3(.91+.07*leaf16,.41+.15*leaf16,.09)*(.69+.3*col.g),crown16?.75:.37);
+   if(season16==3.)col=mix(col,vec3(.82,.91,.99),clamp(.64+.23*N.y+.1*leaf16,.25,.94));
+  }
+  if(season16==3.&&((kind==5.&&p.y>2.8)||kind==2.)&&N.y>.42)col=mix(col,vec3(.9,.94,.99),.82);
  }
  float opacity=1.;
  if(clearView85.w>.5 && p.y>.12 && kind>=5. && kind<=7.){
@@ -183,7 +196,7 @@ void main(){
  gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
 const mats=[0,1,2,3,4,5,6,7,8,9,10,11].map((n)=>{
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
  m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;

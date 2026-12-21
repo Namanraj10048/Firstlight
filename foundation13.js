@@ -20,7 +20,7 @@
  function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
  function confirm13(title,info,label,act){show(title);add('p',info);btn('Cancel',()=>box.close());btn(label,()=>{box.close();act()}).className='primary'}
  function restore13(k,s){
-  if(!s||s.version!==20||!valid(s))throw Error();
+  migrate16(s);if(!s||s.version!==21||!valid(s))throw Error();
   if(localStorage.getItem(k)||localStorage.getItem(k+'.previous'))throw Error();
   localStorage.setItem(k,JSON.stringify(s));change(slot13)
  }
@@ -37,13 +37,13 @@
   });
   if(!loaded&&!blocked){
    const file=add('input','');file.type='file';file.accept='.json';file.hidden=true;
-   btn('Import a v20 save into farm '+slot13,()=>file.click());
-   file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>200000)throw Error();restore13(keyName,JSON.parse(await f.text()))}catch{error('Choose a valid Firstlight v20 save and an empty farm. No save was replaced.')}}
+   btn('Import a save into farm '+slot13,()=>file.click());
+   file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>200000)throw Error();restore13(keyName,JSON.parse(await f.text()))}catch{error('Choose a valid Firstlight v20 or v21 save and an empty farm. No save was replaced.')}}
   }
   const prior=read(keyName+'.beforeRestart');
   if(prior&&!blocked)btn('Recover pre-restart farm',()=>confirm13('Recover previous farm?','The current save will become your recovery copy.','Recover',()=>{
    try{
-    if(!valid(prior)||localStorage.getItem(keyName)!==lastRaw)throw Error();
+    migrate16(prior);if(!valid(prior)||localStorage.getItem(keyName)!==lastRaw)throw Error();
     if(lastRaw)localStorage.setItem(keyName+'.previous',lastRaw);
     localStorage.setItem(keyName,JSON.stringify(prior));location.reload()
    }catch{error('Unable to recover. Check storage and reload.')}

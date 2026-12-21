@@ -7,7 +7,7 @@ async function meadow(){
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 p;void main(){p=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
  fragmentSource:`precision highp float;
  ${lanternShader}
- varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform vec4 season87;uniform vec4 paws87;uniform float shadowWeight; uniform float light;uniform vec3 tint;
+ varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform float season16;uniform vec4 season87;uniform vec4 paws87;uniform float shadowWeight; uniform float light;uniform vec3 tint;
  float shadow(vec2 p,vec2 center,vec2 size){vec2 a=(p-center)/size;return exp(-dot(a,a));}
  float footprint(vec2 p,vec2 point,float w){
  vec2 s=p-point;
@@ -60,17 +60,23 @@ async function meadow(){
    float ring14=sin(length(fract(u*1.8)-.5)*42.-time*9.);
    g=mix(g,vec3(.44,.61,.68)+.18*sky14+.034*ring14,wet14*.67);
  }
+ if(season16==1.)g*=vec3(1.1,1.02,.87);
+ if(season16==2.)g=mix(g,g*vec3(1.43,.96,.71),smoothstep(-.16,.36,path));
+ if(season16==3.){
+  float snow=smoothstep(-.19,.14,path+.075*grain14);
+  g=mix(g*vec3(.9,.89,.98),vec3(.87,.931,.988)+.025*dapple+.025*grain14,.22+.74*snow);
+ }
  g*=1.-.21*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
  g*=1.-.17*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-shadowWeight*min(1.,ao)*vec3(.703,.615,.35);
  vec3 glow=vec3(.51,.33,.13)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
  gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,vec3(.837,.919,.898),1.-exp(-.05*max(0.,length(p-eye)-8.))),1.);
- }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','season87','paws87','shadowWeight','light','tint'],samplers:['field','lanternMap']});
+ }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','season16','season87','paws87','shadowWeight','light','tint'],samplers:['field','lanternMap']});
  terrain.backFaceCulling=false;terrain.setTexture('field',tex);ground.material=terrain;
  const sky=B.MeshBuilder.CreateSphere('Spring sky',{diameter:198,segments:10},scene);
  const skyMat=new B.ShaderMaterial('Blue hour',scene,{
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 d;void main(){d=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
- fragmentSource:`precision highp float;varying vec3 d;uniform vec3 tint;uniform float gold;uniform vec4 air87;
+ fragmentSource:`precision highp float;varying vec3 d;uniform vec3 tint;uniform float shower16;uniform float gold;uniform vec4 air87;
  float cloudHash(vec2 p){return fract(sin(dot(p,vec2(17.13,63.79)))*43758.54);}
  float clouds(vec2 p){
   vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -99,7 +105,11 @@ async function meadow(){
  c+=vec3(1.,.63,.28)*rim14*exp(-r*2.6)*.49*(1.-night);
  c+=vec3(.3,.134,.044)*gold*exp(-abs(n.y)*6.);
  c=mix(c,vec3(.56,.63,.7)*tint,air87.z*.47);
- gl_FragColor=vec4(c,1.);}`},{attributes:['position'],uniforms:['worldViewProjection','tint','gold','air87']});
+ if(shower16>.5){
+  float arc16=length(vec2(n.x,n.y+.16))-.65;
+  c+=vec3(.13,.11,.15)*(.5+.5*cos(arc16*76.+vec3(0.,2.,4.)))*(1.-smoothstep(.008,.067,abs(arc16)))*smoothstep(.02,.12,n.y);
+ }
+ gl_FragColor=vec4(c,1.);}`},{attributes:['position'],uniforms:['worldViewProjection','tint','gold','shower16','air87']});
  skyLight=skyMat;
  skyMat.backFaceCulling=false;sky.material=skyMat;
 }

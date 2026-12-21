@@ -18,9 +18,8 @@ function refreshDay(){
   previousMinute=key
  }
  // Continuous dawn/dusk tint for the foundation. Day length varies smoothly with season.
- const phase=(d.day-1+d.fraction)/calendarConfig.seasonDays;
- const angle=(d.index+phase-.5)*Math.PI/2;
- const sun=playing?-Math.cos(2*Math.PI*d.fraction)+.15*Math.sin(angle):1;
+
+ const sun=playing?-Math.cos(2*Math.PI*d.fraction)+Math.cos(2*Math.PI*[6,5,6.5,7.5][d.index]/24):1;
  const day=clamp((sun+.26)*2.16,0,1),gold=Math.max(0,1-Math.abs(sun-.04)*3.3);
  const light=[day.toFixed(4),gold.toFixed(4),prefs.light,indoors].join('/');
  if(light===previousLight||!terrain)return;

@@ -13,8 +13,8 @@ function lifeDefaults(){
 function validLife(f){
  return f.projects<=255&&f.home<=4&&f.discover<256&&f.mutations<64&&f.marks<32&&f.markChapter<=6&&f.ownWay<128&&castIds.every(i=>f['likes'+i]<=100)
 }
-function weather(){
- const {dayNumber:n,index:s,minute}=clock.read();
+function weather(date=clock.read()){
+ const {dayNumber:n,index:s,minute}=date;
  // Fixed windows follow the save clock, including when a chore pauses it.
  const block=Math.floor(minute/360),slot=(n*5+block*3)%16;
  const w=[0,2,1,0,3,5,0,2,4,0,1,2,3,0,6,0][slot];
