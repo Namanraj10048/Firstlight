@@ -317,8 +317,14 @@ function pose86(a,u){
   })
  }else{
   const bend=k==='harvest'&&!a.swing?a.value:arc;
-  player.rotation.x=.58*bend;player.position.y=-.2*bend;
+  const gather=k==='harvest'||k==='sow';
+  player.rotation.x=(gather?.49:.58)*bend;player.position.y=-(gather?.246:.2)*bend;
+  if(gather){
+   player.rotation.y=y+.145*bend;
+   if(arms){arms[0].rotation.x=-.76*bend;arms[0].rotation.z=-.21*bend}
+  }
   petRig[3].rotation.x=petRig[4].rotation.x=-.64*bend;petRig[5].rotation.x=petRig[6].rotation.x=1.18*bend;
+  if(gather){petRig[4].rotation.x=-.92*bend;petRig[6].rotation.x=1.63*bend}
   if(arms){arms[1].rotation.x=-.92*bend;arms[1].rotation.z=k==='reap'?Math.sin(u*6.28):.42*bend}
   if(a.bundle){
    const shift=(a.score-.5)/a.need-.5;

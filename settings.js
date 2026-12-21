@@ -65,7 +65,7 @@ function openMenu(name){
  listen85='';
  if(fitting81&&name!=='counter')clearMirror81();
  stopQuantity?.();
- resetStride();screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();endOrbit91();
+ if(name!=='play')pace=0;resetStride();screen=name;by('bag').hidden=name!=='play'||!farm.lesson;pad.clear();endOrbit91();
  syncClock();refreshDay();
  for(const id of ['counter','rest','journal','pause','options','welcome'])by(id).hidden=name!==id;
  by('layer').hidden=!['counter','rest','journal','pause','options'].includes(name);

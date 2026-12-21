@@ -170,6 +170,7 @@ function landmarks83(){
  el.hidden=indoors||screen!=='play'||!by('bubble').hidden||!by('lens').hidden;
  if(el.hidden)return;
  const viewport=camera.viewport.toGlobal(innerWidth,innerHeight),transform=scene.getTransformMatrix(),placed=[];
+ const head15=V.Project(new V(player.position.x,player.position.y+1.39,player.position.z),B.Matrix.Identity(),transform,viewport);
  for(const o of names83){o.tag.hidden=true;o.distance=V.Distance(o.point,player.position);o.priority=o.bit===0||o.bit===2}
  for(const {n,tag,point,bit,region,distance,priority} of names83.slice().sort((a,b)=>Number(b.priority)-Number(a.priority)||a.distance-b.distance)){
   if(farm.region!==region||distance>(priority?20:10.8)||placed.length>=5)continue;
@@ -189,6 +190,9 @@ function landmarks83(){
   const w=label.length*3.1+10;
   for(let j=0;j<3&&placed.some(([x,y,r])=>Math.abs(x-v.x)<r+w&&Math.abs(y-v.y)<31);j++)v.y-=32;
   if(v.y<105||placed.some(([x,y,r])=>Math.abs(x-v.x)<r+w&&Math.abs(y-v.y)<31))continue;
+  // Keep labels clear of the farmer at close zoom.
+
+  if(Math.abs(v.x-head15.x)<w+innerHeight*.13&&Math.abs(v.y-head15.y)<innerHeight*.16)continue;
   placed.push([v.x,v.y,w]);tag.hidden=false;
   if(tag.textContent!==label)tag.textContent=label;
   tag.style.left=v.x+'px';tag.style.top=v.y+'px'

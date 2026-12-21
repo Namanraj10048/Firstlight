@@ -93,7 +93,16 @@ function animateSpeakers(dt){
   const delta=(active?Math.atan2(dx,dz):host?-.32:s.home)-r.rotation.y;
   const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
   if(screen!=='supper'&&screen!=='raising')r.rotation.y+=turn*(1-Math.exp(-dt*(active?10:4.5)));
-  if(!active&&s.blend===0)continue;
+  if(!active&&s.blend===0){
+   if(playing&&!indoors&&!farm.region&&screen==='play'){
+    const interest=1-smoothWeight(clamp((Math.hypot(dx,dz)-1.3)/2.4,0,1));
+    const side=shortArc(Math.atan2(dx,dz)-r.rotation.y);
+    const target=Math.abs(side)<1.36?clamp(side,-.48,.48)*interest:0;
+    s.neck.rotation.y+=(target-s.neck.rotation.y)*(1-Math.exp(-dt*5));
+    s.neck.rotation.x=.022*Math.sin(gameTime*1.86+id)+interest*(id===5?.09:.025)
+   }else s.neck.rotation.setAll(0);
+   continue
+  }
   if(active)s.time+=dt*s.pace;
   s.blend=clamp(s.blend+dt*(active?2.65:-2.25),0,1);
   const w=smoothWeight(s.blend),t=s.time;

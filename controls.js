@@ -86,9 +86,11 @@ canvas.onwheel=e=>{if(screen==='play'){e.preventDefault();if(by('bubble').hidden
 let stepDistance=0;
 function move(dt){
  const forward=input.forward(),right=input.right();
- if((!forward&&!right)||!by('bubble').hidden){pace=0;walk(0);return}
- const run=input.run()&&energy>0,speed=travelSpeed(dt,run,true);
- const a=(indoors?0:goal[3])+Math.atan2(right,-forward),p=player.position,dx=Math.sin(a)*dt*speed,dz=Math.cos(a)*dt*speed;
+ const released=!forward&&!right;
+ if(!by('bubble').hidden||released&&(pace<=.1||indoors||ride||inWater()||jumping)){pace=0;walk(0);return}
+ const run=!released&&input.run()&&energy>0;
+ const speed=released?(pace=Math.max(0,pace-dt*39)):travelSpeed(dt,run,true);
+ const a=released?player.rotation.y:(indoors?0:goal[3])+Math.atan2(right,-forward),p=player.position,dx=Math.sin(a)*dt*speed,dz=Math.cos(a)*dt*speed;
  let prev=p.clone();
  const slices=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075));
  for(let i=0;i<slices;i++){
@@ -101,8 +103,8 @@ function move(dt){
  if(run)energy=Math.max(0,energy-staminaCost(distance*.16));
  if(inWater()){walk(0);return}
  walk(distance>.00001?run?2:1:0);
- stepDistance+=distance;
- if(stepDistance>(run?.94:.72)){step87(run?.9:.65);sound.step(run?.54:.35);stepDistance=0}
+ if(!jumping)stepDistance+=distance;
+ if(!jumping&&stepDistance>(run?.94:.72)){step87(run?.9:.65);sound.step(run?.54:.35);stepDistance=0}
 }
 function titleCamera(){
  const ratio=innerWidth/innerHeight;
