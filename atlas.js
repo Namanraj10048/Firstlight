@@ -17,15 +17,13 @@ function validRoad(f,t){
 let roadStart,portMesh,token7,trip7,focusRoad=-1,roadSky,ambience7=0;
 const portMask=0x20000000;
 function portFree(x,z,r){
+ if(r===3)return free10(x,z);
  if(!r||(r===2?!clear9(x,z):Math.abs(x)>13.8||z<87||z>113))return false;
  if(r===1&&Math.abs(Math.abs(x)-6)<1.42&&(Math.abs(z-90)<1||Math.abs(z-110)<1))return false;
  if(z<87.6&&Math.abs(Math.abs(x)-1.58)<.43)return false;
- if(r===3&&Math.abs(z-105.74)<.7&&[-12,-6,5,12].some(t=>Math.hypot(x-t,z-105.74)<.62))return false;
- if(r===3&&z>106&&Math.abs(x)>1.48)return false;
  if(r===1&&Math.hypot(x-3.2,z-101)<.7)return false;
  if(r===1&&Math.hypot(x,z-101)<2.48)return false;
  if(r===2&&Math.hypot(x+3,z-103)<1.42)return false;
- if(r===3&&Math.hypot(x+8,z-102)<2.13)return false;
  return !portObstacles(r).some(([a,b,w,h])=>Math.abs(x-a)<w&&Math.abs(z-b)<h)
 }
 function portObstacles(r){
@@ -108,7 +106,7 @@ function depart7(i,pay,returning=false){
  if(farm.region){goal[3]=Math.PI;look=goal.slice()}
  save();
  if(blocked&&pay){farm=previous;settle(old.x,old.z,yaw);return say('Travel cancelled',blocked+'. Your coins are safe.')}
- trip7={i,first:pay,time:0,duration:pay?i===3?23:i===4?45:14:1.05};
+ trip7={i,first:pay,time:0,duration:pay?i===3?23:i===4?45:55:1.05};
  openMenu('travel');by('hud').hidden=true;
  by('roadScene').hidden=false;by('roadTitle').textContent=returning&&from===1?'Marigold Farm':atlas[farm.region?i:returning?from===2?2:1:i][0];
  by('roadSub').textContent=pay?trails[i-3]:'On the road';by('skip7').hidden=!pay;
@@ -116,6 +114,7 @@ function depart7(i,pay,returning=false){
 }
 function finish7(){
  if(!trip7)return;
+ if(farm.region===3)arrive10();
  trip7=null;by('roadScene').hidden=true;openMenu('play');task();prompt();save()
 }
 function film7(dt){
@@ -124,6 +123,7 @@ function film7(dt){
  by('shade7').style.opacity=Math.max(0,1-t/.64);
  if(k>=1)return finish7();
  if(!trip7.first)return poseCamera();
+ if(farm.region===3)return film10(t,k);
  const v=smoothWeight(k),end=smoothWeight((k-.52)/.48),r=farm.region;
  const distance=goal[5]*Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const z=92-distance*Math.cos(goal[4]);
@@ -161,6 +161,7 @@ function roadSigns(){
 }
 function setPort(){
  const r=playing?farm.region:0;
+ by('coastGuide').hidden=true;coast10=null;
  disposeSquare();portMesh?.dispose();token7?.dispose();portMesh=token7=null;
  camera.layerMask=indoors?0x10000000:r?portMask:0x0fffffff;
  roadSky.position.z=r?100:0;
@@ -168,20 +169,9 @@ function setPort(){
  for(const [i,d] of companions.entries())d.root.setEnabled(playing&&!indoors&&(!r||!resting(i)));
  lastPaw=null;
  if(!r)return;
+ if(r===3)return buildCoast10();
  const w=workshop(),coast=r===3,wood=r===2,ground=wood?'78a055':coast?'f5d599':'deb580';
  w.box(0,-.31,100,70,.31,coast?12:62,ground);
- if(coast){
-  w.box(0,-.31,84,65,.31,21,ground);const tide=workshop();tide.box(0,-.52,192,350,.45,172,'238dad');const sea=tide.finish('Azure tide');sea.material=mats[9];sea.layerMask=portMask;layers8.push(sea);
-  for(let j=0;j<90;j++)w.box(27*Math.sin(j*5),-.06,106.1+j*.22,1.54,.016,.07,'80dada');
-  for(let j=0;j<19;j++)w.box(0,0,106+j*.4,3.2,.08,.38,w.oak);
-  for(const x of [-1.65,1.65])for(let j=0;j<4;j++)w.disc(x,0,106+j*2,.21,.73,.21,w.timber);
-  for(let j=0;j<5;j++)w.disc(-8,j*1.52,102,4-j*.37,1.53,4-j*.37,j%2?w.red:w.cream);
-  w.disc(-8,7.6,102,3.2,.34,3.2,w.timber);w.disc(-8,7.94,102,2.3,1.42,2.3,w.gold);w.disc(-8,9.36,102,2.86,.62,2.86,w.red);
-  for(const x of [-10,8,15]){
-   w.disc(x,0,111,3.33,.69,1.32,w.timber);w.disc(x,.6,111,.09,3.1,.09,w.oak);
-   for(let j=0;j<12;j++)w.box(x+.07*j,.96+j*.19,111,.15,2.58-j*.19,.08,w.cream)
-  }
- }
  w.box(0,.003,96,3.2,.015,19,wood?'b59961':coast?'ebc583':'f2cf97');
  for(const [x,z] of portObstacles(r)){
   if(wood){

@@ -40,6 +40,7 @@ function command85(e){
  const i=layout85.indexOf(k);return i>=0?keys85[i]:keys85.includes(k)?'':k
 }
 function bank85(){
+ if(farm.region===3){player.position.z=129;crawl84(false,0);lastPaw=null;prompt();save();return}
  if(farm.region===2){player.position.set(-18,0,115);crawl84(false,0);lastPaw=null;splash(player.position,'85d8ea');prompt();save();return}
  const p=player.position,t=Math.atan2((p.z-22.7)/3.65,(p.x+5.1)/4.5);
  for(let j=0;j<24;j++){
@@ -49,6 +50,7 @@ function bank85(){
  }
 }
 function shoreExit85(){
+ if(farm.region===3)return inWater()&&player.position.z<132;
  const p=player.position;
  if(farm.region===2)return inWater()&&pool9(p.x,p.z)>.75;
  return inWater()&&Math.hypot((p.x+5.1)/4.5,(p.z-22.7)/3.65)>.79

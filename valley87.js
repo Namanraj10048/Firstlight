@@ -123,7 +123,7 @@ function score87(f,w){
   const fade=(p,v)=>p.setTargetAtTime(v,now,.32);
   fade(s.pre.gain,playing?0:1);
   const depth=r===2?clamp((player.position.z-87)/26,0,1):0;
-  fade(s.volume.gain,r===3?.27+.15*Math.sin(1.22*now):indoors?.014:.055+depth*.086+(w===2?.11:0));
+  fade(s.volume.gain,r===3?(.27+.15*Math.sin(1.22*now))*(trip7?.first&&!trip7.mode?clamp(trip7.time/9,.15,1):1):indoors?.014:.055+depth*.086+(w===2?.11:0));
   fade(s.filter.frequency,r===3?1300+650*Math.sin(1.22*now):indoors?340:780-depth*370);
   fade(s.rain.gain,rainy(w)?(w===4?.047:.026):0);fade(s.roof.frequency,indoors?870:5400)
  }

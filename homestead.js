@@ -23,7 +23,7 @@ function newPlots83(){
  return f
 }
 function farmDefaults(){
- const f={...newPlots83(),...additions88(),...defaults9(),plot:0,wateredGrain:false,rolls:2,pies:0,stew:0};
+ const f={...newPlots83(),...additions88(),...defaults9(),...coastDefaults(),plot:0,wateredGrain:false,rolls:2,pies:0,stew:0};
  for(const k of [...Object.keys(farmTools),...Object.keys(goods),...farmTimers,'milkCare','eggsCare','woolCare'])f[k]=0;
  return f
 }
@@ -93,6 +93,7 @@ function farmBook(){
   [(farm.postDay88===day69()?'Read again · ':'✉ Letter from ')+villagerNames[mail88()[0]],letter88,'mail88'],
   ['Food · '+Math.round(energy)+' / '+capacity86()+' stamina',pantry,'pantry'],
   ['Mastery '+level9()+' · Farm kitchen & stall',()=>mastery9(),'mastery9'],
+  ['Azure Coast · '+farm.fish10+' fish · '+farm.shells10+' shells',coastBook10,'coastBook10'],
   ['Whispering Woods · Field notes',notes9,'notes9'],
   ['Farm workshop',ready?toolShop:null,'tools'],
   ['Fields · 3 north + extra',fields83,'fields83'],

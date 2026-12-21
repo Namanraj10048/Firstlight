@@ -1,12 +1,14 @@
 // Shoreline entry is an action, exiting only requires walking.
 function shore8(){
  const p=player.position;
+ if(farm.region===3)return p.x>51&&p.x<81&&p.z<=130&&p.z>128.35;
  if(farm.region===2)return !inWater()&&pool9(p.x,p.z)<1.24;
  if(indoors||farm.region||inWater())return false;
  const r=Math.hypot((p.x+5.1)/4.5,(p.z-22.7)/3.65);
  return r<=1.23
 }
 function swim8(){
+ if(farm.region===3)return farmPanel('Azure Coast','Swim with your companions? Return to the shallows to leave.',[['Swim',()=>{player.position.z=131.3;jumping=0;splash(player.position,'b4efff');prompt()},'swimNow']]);
  if(farm.region===2)return swim9();
  const enter=boatRide=>{
   if(!shore8())return;
@@ -16,7 +18,7 @@ function swim8(){
   splash(p,'85d8ea');soundCue(410);prompt()
  };
  farmPanel('Lantern Pond','At the water’s edge, interact again to leave.',[
-  ['Fish from the bank',()=>begin86('fish',-5.1,22.7,()=>{farm.catch86++;energy=Math.min(capacity86(),energy+8);say('Lantern Pond','Catch and release · '+farm.catch86+' fish caught. +8 stamina.') }),'fish86'],
+  ['Fish from the bank',()=>fish10(false),'fish86'],
   ['Swim',()=>enter(false),'swimNow'],
   ...(bought(6)?[['Launch boat · alternate ← and → to row',()=>enter(true),'launchBoat']]:[]),
   ['Skip stones',()=>townTalk(10),'stones8']
@@ -59,7 +61,7 @@ function locations8(){
  for(const name of locals8)points.push([name,0,0,1.59,'Talk to '+name]);
  treeStart8=points.length;
  for(const [x,z] of portObstacles(2))points.push(['Pine',x,z,1.97,'Chop tree'])
- start9=points.length;points.push(...sites9)
+ start9=points.length;points.push(...sites9);start10=points.length;points.push(...sites10)
 }
 function nearest8(){
  let chosen=-1,min=1;

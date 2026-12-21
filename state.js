@@ -18,7 +18,7 @@ function nearLamp(x,z){
 const keyName='firstlight.72h.marigold';
 let blocked='',notice='',lastRaw,loaded;
 function valid(s){
- return (s?.version===2||s?.version===18&&valid9(s.farm,s.elapsed)&&valid86(s.farm)&&s.farm.answer88<=2&&s.farm.stories88<=65535&&(!s.farm?.shed85||s.indoors&&!s.farm.region&&!s.farm.shop&&!s.farm.home&&[7,8].includes(s.farm.shed85)&&!!(s.farm.projects&(s.farm.shed85===7?1:4)))&&(!s.farm?.region||!!s.farm.shop===!!s.indoors)&&(!s.farm?.shop||!s.farm.home)&&(!s.farm?.home||s.indoors)&&validFarm(s.farm,s.elapsed))&&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<1e14
+ return (s?.version===2||s?.version===19&&valid10(s.farm)&&valid9(s.farm,s.elapsed)&&valid86(s.farm)&&s.farm.answer88<=2&&s.farm.stories88<=65535&&(!s.farm?.shed85||s.indoors&&!s.farm.region&&!s.farm.shop&&!s.farm.home&&[7,8].includes(s.farm.shed85)&&!!(s.farm.projects&(s.farm.shed85===7?1:4)))&&(!s.farm?.region||!!s.farm.shop===!!s.indoors)&&(!s.farm?.shop||!s.farm.home)&&(!s.farm?.home||s.indoors)&&validFarm(s.farm,s.elapsed))&&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<1e14
   &&Array.isArray(s.position)&&s.position.length===3&&s.position.every(Number.isFinite)
   &&(s.indoors===undefined||typeof s.indoors==="boolean")&&(s.energy===undefined||Number.isFinite(s.energy)&&s.energy>=0&&s.energy<=capacity86(s.farm))&&((s.farm?.shed85?shedFree85(...s.position):s.farm?.shop?shopFree8(...s.position):s.farm?.region?portFree(...s.position.slice(0,2),s.farm.region):s.position[1]<80&&free(s.position[0],s.position[1],!!s.indoors,s.farm?.stage??0))||s.version===2&&!s.indoors&&Math.abs(s.position[0])<5.35&&Math.abs(s.position[1])<7.16)&&Number.isFinite(s.yaw)&&Math.abs(s.yaw)<1e6&&s.pitch>=.055&&s.pitch<=1.12&&Number.isFinite(s.pitch)
   &&(s.objective===undefined||s.version===2&&['garden','home'].includes(s.objective)||arrival.some(a=>a[0]===s.objective))&&Number.isSafeInteger(s.visited)&&s.visited>=0&&s.visited<=31
@@ -41,7 +41,7 @@ function restore(){
   for(const raw of [lastRaw,previous]){
    if(!raw)continue;
    let s;try{s=JSON.parse(raw)}catch{continue}
-   if(s?.version>18){blocked='Newer save protected';return}
+   if(s?.version>19){blocked='Newer save protected';return}
    if(s?.version===2||s?.version===1)delete s.farm;
    if(s?.version===1)s={...s,version:2,elapsed:clock.elapsed};
    if(s?.version===3&&s.farm)s={...s,version:4,farm:{...s.farm,stage:0,deal:''}};
@@ -109,6 +109,10 @@ function restore(){
     Object.assign(s.farm,defaults9(),{xp9:Math.min(108,(s.farm.harvests||0)*4+(s.farm.perfect86||0))});s.version=18;
     if(s.farm.region===2&&Array.isArray(s.position)&&!portFree(...s.position.slice(0,2),2))s.position=[0,92,0]
    }
+   if(s?.version===18&&s.farm){
+    Object.assign(s.farm,coastDefaults());s.version=19;
+    if(s.farm.region===3&&Array.isArray(s.position)&&!free10(...s.position))s.position=[0,92,0]
+   }
    if(valid(s)){
     if(!s.indoors&&!s.farm?.region&&!free(s.position[0],s.position[1],false,s.farm?.stage??0))s.position=[0,4.5,0];
     loaded=s;clock.elapsed=s.elapsed;if(raw!==lastRaw)notice='Recovered the backup';return
@@ -122,7 +126,7 @@ function preferences(){
  try{localStorage.setItem(keyName+'.options',JSON.stringify(prefs))}catch{blocked='Storage unavailable'}
 }
 function snapshot(){
- return {indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:18,elapsed:clock.elapsed,position:[player.position.x,player.position.z,petScene?.start??player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
+ return {indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:19,elapsed:clock.elapsed,position:[player.position.x,player.position.z,petScene?.start??player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
 }
 function save(checkpoint){
  if(activityNow83&&checkpoint!==activityNow83||!playing||!window.done||screen==='supper'||screen==='raising'||screen==='passage'&&!completedPassage)return;

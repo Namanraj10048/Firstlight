@@ -20,6 +20,7 @@ function distanceTo(i){
 }
 function nearest(){
  let selected=-1,best=1;
+ if(farm.region===3){if(inWater())return -1;const id=near10();if(id>=0)return id}
  if(farm.region===1)return nearest8();
  if(farm.region===2){if(inWater())return -1;const j=near9();if(j>=0)return j;const i=forestNear();if(i>=0)return i}
  if(farm.region){
@@ -54,7 +55,7 @@ function prompt(){
   points[deepId][4]=farm.gift?gardenLabel():"Inspect deep bed";
   points[7][4]=!farm.lesson?'Inspect the soil':farm.turnSoil?'Shovel the turnip row':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
  }
- const label=next===-3?'Exit pond':next===-2?(bought(6)&&!farm.region?'Swim or launch boat':'Swim') :next<0?'':farm.shed85?next?(farm.shed85===7?'Collect wild seed':'Collect milk'):'Go outside':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
+ const label=next===-3?(farm.region===3?'Leave the water':'Exit pond'):next===-2?(bought(6)&&!farm.region?'Swim or launch boat':'Swim') :next<0?'':farm.shed85?next?(farm.shed85===7?'Collect wild seed':'Collect milk'):'Go outside':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
  if(next!==-1&&(next!==near||by('prompt').dataset.label!==label)){const el=by('prompt');el.dataset.label=label;el.innerHTML='<kbd>'+binding85('KeyE')+'</kbd>'+el.dataset.label}
  near=next;
  by('map7').hidden=indoors||!by('bubble').hidden;by('dogs').hidden=indoors||!by('bubble').hidden||next>=0||mode!==0;
@@ -72,8 +73,9 @@ function closeTalk(){if(storyView){goal.splice(3,3,...storyView);storyView=null}
 function talk(){
  if(!by('bubble').hidden){closeTalk();return}
  if(screen!=='play')return;if(farm.shed85){const n=shedNear85();return n===0?shedDoor85(0):n===1?townTalk(farm.shed85,true):undefined}if(farm.shop){prompt();return near===0?door8(-1):near===1?counter8():undefined}if(indoors)return roomTalk();
- if(shoreExit85())return farmPanel(farm.region===2?'Veil Falls':'Lantern Pond','Step out onto the bank?',[['Exit pond',bank85,'exit85'],['Stay in the water',()=>{},'stay85']]);
+ if(shoreExit85())return farmPanel(farm.region===3?'Azure Coast':farm.region===2?'Veil Falls':'Lantern Pond','Step out onto the bank?',[[farm.region===3?'Return to shore':'Exit pond',bank85,'exit85'],['Stay in the water',()=>{},'stay85']]);
  if(shore8())return swim8();const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
+ if(i>=start10)return coastTalk(i-start10);
  if(i>=start9)return woodsTalk9(i-start9);
  if(i>=treeStart8)return fell8(i-treeStart8);
  if(i>=first8)return squareTalk(i-first8);
@@ -117,17 +119,17 @@ function tick(){
   if(now-savedAt>worldRules.savePeriod)save();
   if(!blocked&&now-savedAt>1550&&by('save').textContent)by('save').textContent=''
  }
- scene.animationsEnabled=!playing||(screen==='play'||screen==='passage'||screen==='raising'||screen==='supper'||screen==='homecoming'||inCinema())&&!suspended;
+ scene.animationsEnabled=!!(screen==='travel'&&farm.region===3&&trip7?.first&&!suspended)||!playing||(screen==='play'||screen==='passage'||screen==='raising'||screen==='supper'||screen==='homecoming'||inCinema())&&!suspended;
  const ease=1-Math.exp(-dt*9);
  for(let i=0;i<6;i++)look[i]+=(goal[i]-look[i])*ease;
  animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera();if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
- living88(dt);tick9();render87(dt);engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
+ living88(dt);tick9();coastTick10(dt);render87(dt);engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M9.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M10 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

@@ -161,6 +161,7 @@ function dogTick(dt){
     root.position.copyFrom(safe||p);path.length=0;d.stall=0
    }
   }
+  chase10(d,i,p,dt);
   const pos=root.position;
   const dx=pos.x-prev.x,dz=pos.z-prev.z,dist=Math.hypot(dx,dz);
   d.speed+=(dist/dt-d.speed)*(1-Math.exp(-dt*12));
@@ -176,7 +177,7 @@ function dogTick(dt){
   head.rotation.z=(d.joy?.32:.084)*Math.sin(t*2.2);
   head.rotation.x=-.1+.3*stride+.07*Math.sin(t*2.7);
   tail.rotation.y=(d.joy?.92:.55)*Math.sin(t*(d.joy?15:7));
-  dog87(d,i,t,dt,stride);character88(d,i,t,stride);pos.y=.012*stride*(1-Math.cos(2*d.gait))
+  dog87(d,i,t,dt,stride);character88(d,i,t,stride);pos.y=(farm.region===3?height10(pos.x,pos.z):0)+.012*stride*(1-Math.cos(2*d.gait))
  }
 }
 
@@ -192,6 +193,7 @@ function petDogs(){stopGame();
   choices.push([away?'At the farm':'Pet '+d.name,away?null:()=>startPet(i),'pet'+i],
    [resting(i)?'Follow me':'Stay at farm',()=>dogCommand(farm.stay^(1<<i)),'stay'+i],['Play with '+d.name,resting(i)?null:()=>dogGames(i),'games'+i])
  }
+ choices.push(['Feed fish · '+farm.fish10+' stored',basket10,'fishDogs10']);
  choices.push(['Both follow',farm.stay?()=>dogCommand(0):null,'bothFollow'],['Both stay',farm.stay!==3?()=>dogCommand(3):null,'bothStay']);
  panel('MARIGOLD FARM   /   COMPANIONS','Pompy & Evee','Stroke your dogs to build friendship. Pompy sniffs out seeds by the orchard or pond. Evee searches the woods and coast for coins. Each can find something once a day.',choices);
  for(const [i,d] of companions.entries()){

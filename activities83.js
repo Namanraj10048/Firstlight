@@ -240,12 +240,12 @@ function paw91(d,t,strength){
  d.tail.rotation.y=.72*Math.sin(t*13);
  for(const [leg,sign,end] of d.legs)leg.rotation.x=strength*(end>0?-.32+.84*sign*beat:.17)
 }
-function search91(i,finish){
- const [,x,z]=sites9[i];
+function search91(i,finish,sites=sites9){
+ const [,x,z]=sites[i];
  activity83('search',x,z,finish,true);
  const a=activityNow83;if(!a||a.kind!=='search')return;
  a.duration=4.55;a.site=i;a.find=findProps91('relic');a.props.push(...a.find.parts);
- by('jobLabel83').textContent=['','Searching the hollow','Sifting river stones','Inspecting crystals','Tracing the sun dial'][i];
+ by('jobLabel83').textContent=['','Searching the hollow','Sifting river stones','Inspecting crystals','Tracing the sun dial'][i]||'Uncovering the tide lens';
  const p=a.origin,dist=Math.hypot(x-p.x,z-p.z),sn=Math.sin(a.angle),cs=Math.cos(a.angle);
  const spot=(side,fwd)=>new V(p.x+side*cs+fwd*sn,0,p.z+fwd*cs-side*sn);
  a.spot=spot(0,Math.min(.93,dist*.58));
@@ -262,6 +262,7 @@ function search91(i,finish){
   if(Math.abs(a.close.z-114)<1.36)a.close.x=clamp(a.close.x,-1.25,1.25);
   a.close.y=3.19
  }
+ if(i===11){a.close.x=clamp(a.close.x,-1.87,1.87);a.close.z=Math.min(197.9,a.close.z)}
  if(i===3){a.close.x=clamp(a.close.x,16.44,19.56);a.close.z=Math.min(119.86,a.close.z)}
  a.aim=a.spot.clone();a.aim.y=.66
 }

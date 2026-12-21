@@ -1,6 +1,6 @@
 // Movement, companion play and field actions. Temporary activities never change a story stage.
 let jumping=0,ride='',pace=0,gameTime=0,outing=null,stick,boat,horse,swimRig,playNote=0;
-const pond=(x,z)=>z>=80?pool9(x,z)<1:((x+5.1)/4.5)**2+((z-22.7)/3.65)**2<1;
+const pond=(x,z)=>z>=80&&farm.region===3?x>51&&x<81&&z>130&&z<145:z>=80?pool9(x,z)<1:((x+5.1)/4.5)**2+((z-22.7)/3.65)**2<1;
 function inWater(p=player.position){return !indoors&&pond(p.x,p.z)}
 function hintLife(line){
  by('news').textContent=line;by('news').hidden=false;playNote=5
@@ -25,7 +25,7 @@ function fieldPlay(dt){
  if(jumping>=.74||wet||indoors)jumping=0;
  const jump=jumping?Math.sin(jumping/.74*Math.PI)*.73:0;
  const swim=wet&&ride!=='boat';
- player.position.y=jump+(swim?-.81+.05*Math.sin(gameTime*5):ride==='horse'?.78:ride==='boat'?.08:0);
+ player.position.y=(farm.region===3?height10(p.x,p.z):0)+jump+(swim?-.81+.05*Math.sin(gameTime*5):ride==='horse'?.78:ride==='boat'?.08:0);
  if(!swimRig){
   swimRig=['ArmL','ArmR','ThighL','ThighR'].map(name=>{
    const n=player.getDescendants().find(m=>m.name===name);

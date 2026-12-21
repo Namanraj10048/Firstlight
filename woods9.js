@@ -84,7 +84,7 @@ function forge9(){
   const k=n+'9',max=i===3?3:5,lv=farm[k];
   return [(i===3?'Pickaxe · Fortune':farmTools[n]+' · Efficiency')+' '+lv+'/'+max,lv<max&&farm.relic9?()=>{farm.relic9--;farm[k]++;soundCue(988,.36);save();forge9()}:null,k]
  });
- farmPanel('Ancient ruins · '+farm.relic9+' relics','One relic per level. Efficiency speeds up each swing. Fortune uncovers extra wild seeds when breaking field rocks. Equip the tool to see its glow.',options)
+ farmPanel((farm.region===3?'Seaside cave · ':'Ancient ruins · ')+farm.relic9+' relics','One relic per level. Efficiency speeds up each swing. Fortune uncovers extra wild seeds when breaking field rocks. Equip the tool to see its glow.',options)
 }
 function dial9(step=0){
  if(farm.ruin9)return forge9();
