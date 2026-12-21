@@ -6,7 +6,7 @@ const input={
  run:()=>pad.has(sprintKey)||pad.has('ShiftLeft')||pad.has('ShiftRight')
 };
 function release(){
- resetStride();pad.clear();ptr.clear();lastTime=performance.now()
+ resetStride();pad.clear();endOrbit91();lastTime=performance.now()
 }
 window.onkeydown=e=>{
  if(!window.done||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -47,18 +47,41 @@ window.onkeyup=e=>{
 window.onblur=release;
 function zoom(value){goal[5]=prefs.distance=clamp(value,...limits.distance)}
 function span(){const [a,b]=ptr.values();return b?Math.hypot(a[0]-b[0],a[1]-b[1]):0}
+let mouse91=null;
+function endOrbit91(){
+ mouse91=null;ptr.clear();
+ if(document.pointerLockElement===canvas)document.exitPointerLock()
+}
+document.addEventListener('pointerlockchange',()=>{
+ if(document.pointerLockElement===canvas){
+  if(mouse91===null||screen!=='play')endOrbit91()
+ }else if(mouse91!==null)endOrbit91()
+});
+document.addEventListener('mouseup',()=>{if(mouse91!==null)endOrbit91()},true);
+document.addEventListener('mousemove',e=>{
+ if(mouse91===null||document.pointerLockElement!==canvas)return;
+ if(!(e.buttons&1)||screen!=='play'||!by('bubble').hidden)return endOrbit91();
+ const k=prefs.sensitivity*.00006;
+ goal[3]-=e.movementX*k;goal[4]=clamp(goal[4]+e.movementY*k,.055,1.12)
+});
 canvas.onpointerdown=e=>{
  if(indoors||screen!=='play'||!by('bubble').hidden)return;
- canvas.focus();canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY])
+ canvas.focus();canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(e.pointerType==='mouse'&&e.button===0&&canvas.requestPointerLock){
+  mouse91=e.pointerId;
+  try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
+ }
 };
 canvas.onpointermove=e=>{
+ if(document.pointerLockElement===canvas)return;
  const p=ptr.get(e.pointerId);if(!p)return;
  const d=span();ptr.set(e.pointerId,[e.clientX,e.clientY]);
  const k=prefs.sensitivity*.00006;
  if(d&&span())zoom(goal[5]*d/span());
  else{goal[3]-=(e.clientX-p[0])*k;goal[4]=clamp(goal[4]+(e.clientY-p[1])*k,.055,1.12)}
 };
-canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=e=>ptr.delete(e.pointerId);
+canvas.onlostpointercapture=e=>ptr.delete(e.pointerId);
+canvas.onpointercancel=canvas.onpointerup=e=>e.pointerId===mouse91?endOrbit91():ptr.delete(e.pointerId);
 canvas.onwheel=e=>{if(screen==='play'){e.preventDefault();if(by('bubble').hidden)zoom(goal[5]*Math.exp(clamp(e.deltaY*.0014,-.25,.25)))}};
 let stepDistance=0;
 function move(dt){
@@ -134,6 +157,11 @@ function orbitPose(focus){
 }
 function farmCamera(){
  let [x,y,z,a,b,r]=look;
+ if(outing?.kind==='hunt'){
+  const {t,dest}=outing;
+  const k=.71*smoothWeight(clamp((t-.33)/1.82,0,1))*smoothWeight(clamp((5.85-t)/1.63,0,1));
+  x+=(dest.x-x)*k;z+=(dest.z-z)*k;y-=.47*k;r-=Math.max(0,r-2.74)*k;b+=.34*k
+ }
  if(swimming84){const s=smoothWeight(stroke84);y-=.38+.22*s;x+=.47*s*Math.sin(player.rotation.y);z+=.47*s*Math.cos(player.rotation.y)}
  if(playing)r*=Math.max(1,Math.min(1.42,.85*innerHeight/innerWidth));
  const dx=r*Math.sin(a)*Math.cos(b),dz=r*Math.cos(a)*Math.cos(b);

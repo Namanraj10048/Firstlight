@@ -221,11 +221,10 @@ function buildFarm(){
  sheep.rotation.y=-1.05;
  for(const [i,[name,k]] of livestock.entries()){
   const [,x,z]=i===2?farmSites[0]:points[i+1];
-  prop(name+' produce',x,z,w=>{
-   const h=[2.2,1.1,1.46][i];
-   w.ball(0,h,0,.24,.23,.24,w.gold);
-   w.disc(0,h-.086,0,.085,.12,.085,w.gold)
-  },()=>farm[k+'Care']===3&&!dueIn(k+'Time'))
+  const el=document.createElement('span');
+  el.className='ready91';el.textContent='!';el.hidden=true;
+  el.setAttribute('aria-label',name+' ready to collect');by('hud').append(el);
+  ready91.push({el,k,point:new V(x,[2.06,1.01,1.37][i],z)})
  }
  for(const [i,suffix] of plots83.entries()){
  const [,cx,cz]=field88(i+1),timer='grainTime'+suffix;
@@ -323,4 +322,17 @@ function useTool(kind,idle=false){if(!idle){farm.slot8=keys8.indexOf(kind)+1;act
   else w.solid(0,-.77,0,.253,.26,.057,metal,[[0,.16],[.28,.92],[.96,1],[1,.6]])
  }
  heldTool=w.finish(kind);if(farm[kind+'9']||kind==='pickaxe'&&farm.fortune9)heldTool.material=mats[10];heldTool.parent=farmGrip;heldTool.layerMask=0x2fffffff;workAt=performance.now()-(idle?1300:0)
+}
+
+const ready91=[];
+function markers91(){
+ for(const {el,k,point} of ready91){
+  el.hidden=true;
+  if(!playing||indoors||farm.region||screen!=='play'||!by('bubble').hidden||farm[k+'Care']!==3||dueIn(k+'Time'))continue;
+  const delta=point.subtract(camera.position);
+  if(delta.length()>19||V.Dot(delta,camera.getForwardRay().direction)<.3)continue;
+  const {x,y}=project88(point);
+  if(x<16||x>innerWidth-16||y<38||y>innerHeight)continue;
+  el.style.left=x+'px';el.style.top=(y+3*Math.sin(gameTime*3))+'px';el.hidden=false
+ }
 }

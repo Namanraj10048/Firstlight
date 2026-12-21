@@ -175,7 +175,13 @@ function memory88(n){
 }
 let morning88=0;
 const interests88=[0,0];
+// Ambient finds never lock movement or the camera.
+function clearFind91(d,i){
+ if(d.find91){for(const m of d.find91.parts)m.dispose();d.find91=null}
+ interests88[i]=0
+}
 function living88(dt){
+ for(const [i,d] of companions.entries())if(d.find91&&(!playing||indoors||screen!=='play'||!by('bubble').hidden||meetingActive||outing||ride||jumping||inWater()||d.speed>.25||d.find91.region!==farm.region))clearFind91(d,i);
  fallWool9(dt);
  if(!playing||indoors||screen!=='play'||suspended||!by('bubble').hidden||meetingActive||outing)return;
  const day=day69(),p=player.position;
@@ -187,9 +193,16 @@ function living88(dt){
  for(let i=0;i<2;i++){
   const d=companions[i],k=i?'foundE88':'foundP88';
   const interested=i?(farm.region===2||farm.region===3||(!farm.region&&Math.hypot(p.x-7.53,p.z-.1)<3.2)):!farm.region&&(Math.hypot(p.x-10,p.z-19)<3.7||Math.hypot(p.x+5.1,p.z-22.7)<5.8);
-  if(!interested||resting(i)||!d?.root.isEnabled()||V.Distance(d.root.position,p)>4||farm[k]===day){interests88[i]=0;continue}
+  if(!interested||resting(i)||!d?.root.isEnabled()||V.Distance(d.root.position,p)>4||farm[k]===day||d.speed>.25||inWater(d.root.position)||playNote>0){clearFind91(d,i);continue}
   interests88[i]+=dt;
-  if(interests88[i]<2.6||playNote>0)continue;
+  const elapsed=interests88[i];
+  if(elapsed<.45)continue;
+  if(!d.find91){d.find91=findProps91(i?'coin':'seed');d.find91.region=farm.region}
+  const yaw=d.root.rotation.y,spot=d.root.position.add(new V(.49*Math.sin(yaw),0,.49*Math.cos(yaw)));
+  paw91(d,elapsed,Math.min(1,(elapsed-.45)*5,Math.max(0,(2.35-elapsed)*4)));
+  uncover91(d.find91,spot,yaw,elapsed-.45,2.47);
+  if(elapsed<3.04)continue;
+  clearFind91(d,i);
   farm[k]=day;d.joy=3.4;interests88[i]=0;
   const rankNow=rank(i);
   if(i){farm.coins+=rankNow*2+1;hintLife('Evee noses a lost purse out of the grass · +'+(rankNow*2+1)+' coins')}

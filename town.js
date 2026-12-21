@@ -65,7 +65,7 @@ function roomHost(){
    if(n===3)farm.coins+=6;
    response+=' '+['Tea restores up to 25 stamina.','I’ve watered any growing rows.','Here’s a wild seed.','Here are six coins.'][n]
   }
-  murmur(id,response);say(name+' · '+farm[like]+'/100',giving?'Thank you! You remembered my favourite. '+response:memory+response)
+  say(name+' · '+farm[like]+'/100',giving?'Thank you! You remembered my favourite. '+response:memory+response)
  }
  farmPanel(name+'’s home',farm[like]+' / 100 friendship. First chat each day +8. A favourite gift adds 15.',[
   ...(mail88()[0]===n?[[farm.postDay88===day69()?'About today’s letter':'Answer today’s letter',letter88,'homeMail88']]:[]),

@@ -78,6 +78,7 @@ function tick83(dt){
  by('work83').value=u;by('seconds83').textContent=Math.max(0,timeLeft)+' s';
  const arms=swimRig;
  player.rotation.y=y;
+ if(k==='search'){searchFrame91(a,u);if(u>=1)end83(true);return}
  if(k==='bench'){sit85(a,u);if(u>=1)end83(true);return}
  if(a.care){careFrame84(a,u);if(u>=1)end83(true);return}
  if(k==='picnic'){
@@ -193,4 +194,97 @@ function landmarks83(){
 }
 function photo83(el,i){
  const img=document.createElement('img');img.className='photo83';img.alt=upgrades[i]+' in Marigold Farm';img.src=album83[i];el.prepend(img)
+}
+// Small transient props are owned by the calling activity or outing.
+function findProps91(type){
+ const parts=[];
+ function prop(name,build){
+  const w=workshop();build(w);const m=w.finish(name);m.layerMask=0x2fffffff;m.setEnabled(false);parts.push(m);return m
+ }
+ const prize=prop('Unearthed '+type,w=>{
+  if(type==='seed'){
+   w.ball(0,0,0,.21,.23,.17,'e0a343');
+   for(const s of [-1,1])w.ball(.064*s,.1,0,.15,.086,.069,'78da55')
+  }else if(type==='coin'){
+   w.ball(0,0,0,.23,.23,.18,'99482a');w.disc(0,.075,0,.14,.054,.14,'ffcf56');
+   for(let j=0;j<3;j++)w.disc(.098*j-.09,.1+j*.025,0,.098,.034,.098,'ffd747')
+  }else{
+   w.disc(0,-.091,0,.27,.182,.27,'d49336');
+   for(const y of [-.098,.068])w.disc(0,y,0,.305,.043,.305,'ffe282');
+   for(let j=0;j<6;j++)w.ball(.131*Math.sin(j*1.047),0,.131*Math.cos(j*1.047),.069,.094,.069,'53eedb');
+   w.ball(0,.086,0,.18,.21,.18,'7bf4fa')
+  }
+ });
+ const soil=Array.from({length:10},(_,i)=>prop('Soil',w=>w.ball(0,0,0,.084,.063,.073,i%2?'744122':'ad7141')));
+ return {parts,prize,soil,beat:-1}
+}
+function uncover91(f,p,yaw,t,duration,show=true){
+ const sn=Math.sin(yaw),cs=Math.cos(yaw),u=t/duration;
+ const beat=Math.floor(t*5);
+ if(t>=0&&u<.72&&beat!==f.beat){f.beat=beat;noise83(850,.11,.08)}
+ f.soil.forEach((m,i)=>{
+  const a=(t*2.7+i*.38)%1,side=(i%2?1:-1)*(.06+a*(.18+i*.027)),back=a*(.29+.026*i);
+  m.setEnabled(t>0&&u<.8&&a>0);
+  m.position.set(p.x+cs*side-sn*back,.042+.96*a*(1-a),p.z-sn*side-cs*back);
+  m.rotation.x=a*8;m.scaling.setAll(1-a*.66)
+ });
+ const v=clamp((u-.58)/.27,0,1),m=f.prize;
+ m.setEnabled(show&&v>0);m.scaling.setAll(Math.min(v*2,1));
+ m.position.set(p.x,.035+.79*smoothWeight(v)+.14*Math.sin(v*Math.PI),p.z);
+ m.rotation.y=t*3;m.rotation.z=.24*Math.sin(t*6);
+ if(show&&v>.1&&!f.ping){f.ping=true;soundCue(880,.21,.05);soundCue(1320,.28,.036,.115)}
+}
+function paw91(d,t,strength){
+ const beat=Math.sin(t*17);
+ d.head.rotation.x=strength*(.76+.118*Math.cos(t*17));d.head.rotation.z=.09*beat*strength;
+ d.tail.rotation.y=.72*Math.sin(t*13);
+ for(const [leg,sign,end] of d.legs)leg.rotation.x=strength*(end>0?-.32+.84*sign*beat:.17)
+}
+function search91(i,finish){
+ const [,x,z]=sites9[i];
+ activity83('search',x,z,finish,true);
+ const a=activityNow83;if(!a||a.kind!=='search')return;
+ a.duration=4.55;a.site=i;a.find=findProps91('relic');a.props.push(...a.find.parts);
+ by('jobLabel83').textContent=['','Searching the hollow','Sifting river stones','Inspecting crystals','Tracing the sun dial'][i];
+ const p=a.origin,dist=Math.hypot(x-p.x,z-p.z),sn=Math.sin(a.angle),cs=Math.cos(a.angle);
+ const spot=(side,fwd)=>new V(p.x+side*cs+fwd*sn,0,p.z+fwd*cs-side*sn);
+ a.spot=spot(0,Math.min(.93,dist*.58));
+ a.dogs=companions.map((d,j)=>{
+  if(resting(j)||!d.root.isEnabled())return null;
+  const side=j?1:-1;
+  const dest=[spot(side*.71,.43),spot(side*.82,-.18),spot(side*.65,-.44)].find(q=>free(q.x,q.z,false)&&!inWater(q)&&clearPath(d.root.position,q));
+  return dest?{d,dest,start:d.root.position.clone(),yaw:d.root.rotation.y}:null
+ });
+ // Frame the paws from above and stay inside the arch when close to a pillar.
+ a.close=spot(-2.65,-.61);a.close.y=2.38;
+ if(i===4){
+  a.close=spot(-1.56,-1.09);
+  if(Math.abs(a.close.z-114)<1.36)a.close.x=clamp(a.close.x,-1.25,1.25);
+  a.close.y=3.19
+ }
+ if(i===3){a.close.x=clamp(a.close.x,16.44,19.56);a.close.z=Math.min(119.86,a.close.z)}
+ a.aim=a.spot.clone();a.aim.y=.66
+}
+function searchFrame91(a,u){
+ const t=a.time,fade=smoothWeight(clamp(t/.84,0,1))*smoothWeight(clamp((1-u)*6,0,1));
+ const bend=fade*(.71+.05*Math.sin(9*t)),dig=clamp((t-.63)*4,0,1)*clamp((2.77-t)*4,0,1);
+ player.rotation.y=a.yaw+shortArc(a.angle-a.yaw)*smoothWeight(Math.min(1,t*2));
+ player.position.y=-.33*fade;player.rotation.x=.57*bend;
+ petRig[3].rotation.x=-bend;petRig[4].rotation.x=-1.54*bend;
+ petRig[5].rotation.x=1.96*bend;petRig[6].rotation.x=1.6*bend;
+ petRig[2].rotation.x=-(.98+.32*Math.sin(t*8)*dig+(a.site===4?.73:0))*fade;
+ petRig[2].rotation.z=fade*.33*Math.cos(t*5);petRig[1].rotation.x=.32*fade;
+ for(const item of a.dogs)if(item){
+  const {d,start,yaw,dest}=item,q=d.root.position;
+  V.LerpToRef(start,dest,fade,q);
+  const face=Math.atan2(a.spot.x-q.x,a.spot.z-q.z);
+  d.root.rotation.y=yaw+shortArc(face-yaw)*fade;
+  paw91(d,t+(d===companions[0]?0:.15),dig);
+  if(!dig)for(const [leg,sign] of d.legs)leg.rotation.x=sign*.42*Math.sin(19*t)*Math.sin(fade*Math.PI)
+ }
+ uncover91(a.find,a.spot,a.angle,t-.7,2.79);
+ a.find.prize.position.y+=(a.site===4?.88:.65)*smoothWeight(clamp((t-2.26)/.65,0,1));
+ if(t>3.1)a.find.prize.position.y+=.13*Math.sin((t-3.1)*3);
+ a.find.prize.scaling.scaleInPlace(fade);
+ V.LerpToRef(a.eye,a.close,fade,camera.position);camera.setTarget(V.Lerp(a.focus,a.aim,fade))
 }

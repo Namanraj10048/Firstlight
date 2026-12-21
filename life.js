@@ -15,9 +15,15 @@ function validLife(f){
 }
 function weather(){
  const {dayNumber:n,index:s,minute}=clock.read();
- const cycle=[0,2,1,5,3,0,4,1,2,5,0,3,6,0,6,3];
- const w=cycle[(n+Math.floor(minute/360)+15)%16];
- return s===3&&[1,5,4].includes(w)?6:w===6&&s!==3?0:w
+ // Fixed windows follow the save clock, including when a chore pauses it.
+ const block=Math.floor(minute/360),slot=(n*5+block*3)%16;
+ const w=[0,2,1,0,3,5,0,2,4,0,1,2,3,0,6,0][slot];
+ const start=48+(n*43+block*59)%162;
+ if([1,4,5,6].includes(w)){
+  if(minute%360<start||minute%360>=start+(w===4?48:78))return 0;
+  return s===3?6:w===6?0:w
+ }
+ return w
 }
 const rainy=w=>[1,4,5].includes(w);
 function markLife(bit){

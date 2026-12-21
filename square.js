@@ -282,7 +282,7 @@ function squareTalk(n){
    toss8={t:0,x:player.position.x,z:player.position.z};save()
   },'wish8']])
  }
- const i=n-9;speaker81=i;farm.met8|=1<<i;murmur(castIds[i%4],tales8[i]);say(locals8[i],tales8[i])
+ const i=n-9;speaker81=i;farm.met8|=1<<i;say(locals8[i],tales8[i])
 }
 const wear8=['Sea-blue jacket','Straw boater','Round glasses','Gold chain','Pompy’s red scarf','Evee’s sky scarf','Flower pin'];
 function dress8(){

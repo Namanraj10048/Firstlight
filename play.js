@@ -69,7 +69,7 @@ function murmur(id,text){
  const pitch=[330,158,232,191][j];
  for(let i=0;i<Math.min(8,Math.ceil(text.length/6));i++){
   const a=pitch*(.91+(text.charCodeAt(i*3)%9)*.033);
-  soundCue(a,.105,.043,i*.098,'triangle');soundCue(a*2.1,.09,.012,i*.098)
+  soundCue(a,.105,.056,i*.098,'triangle');soundCue(a*2.1,.09,.016,i*.098)
  }
 }
 const motes=[];
@@ -116,7 +116,7 @@ function startGame(i,kind,aim=.5,power=.55){
  for(let j=0;j<18;j++){
   const a=goal[3]+Math.PI+(aim-.5)*1.8+(j%2?-1:1)*Math.ceil(j/2)*.35;
   const t=new V(p.x+Math.sin(a)*distance,0,p.z+Math.cos(a)*distance);
-  if(clearPath(q,t)&&clearPath(p,t)){dest=t;break}
+  if((kind!=='hunt'||!inWater(t))&&clearPath(q,t)&&clearPath(p,t)){dest=t;break}
  }
  if(!dest&&['fetch','hunt'].includes(kind))return say(dog.name,'Let’s try the open grass near the pond.');
  outing={i,kind,from:q.clone(),start:p.clone(),dest,t:0};
@@ -124,6 +124,7 @@ function startGame(i,kind,aim=.5,power=.55){
 }
 function stopGame(){
  if(outing){
+  if(outing.find)for(const m of outing.find.parts)m.dispose();
   if(outing.kind==='fetch'){stick.rotation.setAll(0);if(swimRig)swimRig[1].rotation.setAll(0)}
   const d=companions[outing.i];d.root.rotation.z=0;d.root.position.y=0;if(outing.kind!=='race')d.path.length=0;
   d.head.rotation.x=0;stick.setEnabled(false);outing=null
@@ -144,8 +145,8 @@ function outdoorGame(dt){
  }else if(kind==='roll'){
   end=2;r.rotation.z=2*Math.PI*smoothWeight(t/end);r.position.y=.29*Math.sin(t/end*Math.PI)
  }else{
-  const fetch=kind==='fetch',turn=fetch?2.45:1.9,back=t>turn,amount=smoothWeight(back?(t-turn)/1.4:(t-(fetch?.75:.35))/1.4);
-  if(fetch)end=4.1;
+  const fetch=kind==='fetch',turn=fetch?2.45:4.45,back=t>turn,amount=smoothWeight(back?(t-turn)/1.4:(t-(fetch?.75:.35))/1.4);
+  end=fetch?4.1:5.85;
   V.LerpToRef(back?dest:from,back?from:dest,amount,r.position);
   r.rotation.y=Math.atan2(dest.x-from.x,dest.z-from.z)+Math.PI*smoothWeight((t-turn+.19)/.42);
   if(inWater(r.position))r.position.y=-.32;
@@ -180,7 +181,15 @@ function outdoorGame(dt){
    }
    if(!inWater(r.position))r.position.y=.066*Math.abs(Math.sin(t*12))*Math.sin(amount*Math.PI);
    for(const [leg,sign] of d.legs)leg.rotation.x=.65*sign*Math.sin(t*18)*Math.sin(amount*Math.PI)
-  }else d.head.rotation.x=.61
+   }else{
+   const yaw=Math.atan2(dest.x-from.x,dest.z-from.z),v=t-1.74;
+   if(!o.find)o.find=findProps91('seed');
+   if(v>=0&&t<turn) paw91(d,v,Math.min(1,v*5,Math.max(0,(1.98-v)*4)));
+   else d.head.rotation.x=.12;
+   const q=dest.add(new V(.49*Math.sin(yaw),0,.49*Math.cos(yaw)));
+   uncover91(o.find,q,yaw,v,2.51,farm.findDay!==day69());
+   if(back)o.find.prize.position.set(r.position.x+.66*Math.sin(r.rotation.y),.56,r.position.z+.66*Math.cos(r.rotation.y))
+  }
  }
  if(t>=end){
   stopGame();earnBond(i,reward);d.joy=3;

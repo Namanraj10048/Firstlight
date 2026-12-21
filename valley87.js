@@ -125,7 +125,7 @@ function score87(f,w){
   const depth=r===2?clamp((player.position.z-87)/26,0,1):0;
   fade(s.volume.gain,r===3?.27+.15*Math.sin(1.22*now):indoors?.014:.055+depth*.086+(w===2?.11:0));
   fade(s.filter.frequency,r===3?1300+650*Math.sin(1.22*now):indoors?340:780-depth*370);
-  fade(s.rain.gain,rainy(w)?(w===4?.067:.038):0);fade(s.roof.frequency,indoors?870:5400)
+  fade(s.rain.gain,rainy(w)?(w===4?.047:.026):0);fade(s.roof.frequency,indoors?870:5400)
  }
  if(!playing||prefs.muted){s.next=now;return}
  if(now+.1>=s.next){
@@ -161,7 +161,7 @@ function step87(strength){
   voice87(sound.sfx,f,t,.097,.085*strength,'triangle',f*.52);
   if(hoof)voice87(sound.sfx,167,t+.091,.102,.077*strength,'triangle',82)
  }else noise83(r===3?2100:r===2?1150:1650,r===3?.27:.15,.078*strength);
- if(!indoors&&rainy(weather()))noise83(2360,.139,.068,.04)
+ if(!indoors&&rainy(weather()))noise83(2360,.139,.047,.04)
 }
 
 // Suspended planters, window trim and a woven sunrise.

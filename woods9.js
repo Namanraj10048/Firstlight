@@ -67,9 +67,10 @@ function capture9(){
  if(fresh){farm.coins+=10;farm.relic9++;soundCue(882,.3)}
  hintLife((i===3?'White stag':'Kingfisher')+(fresh?' · +10 coins, +1 relic · Trail range increased':' · Already in field notes'))
 }
-function search9(i){
+function search9(i,done=false){
  const key=['','hollow9','falls9','cache9'][i],bit=1<<(i-1);
  if(farm[key]===day69())return say(sites9[i][0],'The trail is quiet. Try again tomorrow.');
+ if(!done)return search91(i,()=>search9(i,true));
  const bond=[0,1].reduce((n,j)=>n+(resting(j)?0:rank(j)),0),extra=Math.random()<bond*.075;
  farm[key]=day69();farm.clues9|=bit;
  const n=1+Number(extra);farm.relic9+=n;farm.seedMagic+=n;
@@ -103,7 +104,7 @@ function woodsTalk9(i){
  }
  if(i===5)return fern9();
  if(i>5)return ranger9(i);
- if(i===4)return dial9();
+ if(i===4)return search91(4,()=>dial9());
  search9(i)
 }
 function clear9(x,z){

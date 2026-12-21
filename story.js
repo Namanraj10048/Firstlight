@@ -66,7 +66,11 @@ function journal(){
 }
 by('task').onclick=by('closeBook').onclick=journal;
 function say(name,text){
- murmur(castIds[villagerNames.indexOf(name)],text);
+ const who=name.split('·')[0].trim();
+ const id=villagerNames.indexOf(who),visitor=locals8.indexOf(who);
+ if(id>=0)murmur(castIds[id],text);
+ else if(visitor>=0)murmur(castIds[visitor%4],text);
+ else if(['Oliver','Fern','Hazel'].includes(who))murmur(who==='Oliver'?5:6,text);
  by('speaker').textContent=name;by('line').textContent=text;
  by('bubble').hidden=false;pad.clear();walk(0);task();prompt();save()
 }
@@ -114,7 +118,9 @@ function meet(i){
  say(name,seen&&again?again:first)
 }
 function panel(kicker,title,text,choices){
- if(!indoors&&castIds.includes(speakerId)&&/Martha|Elias|Rowan|Pip/.test(kicker+title+text))murmur(speakerId,text);
+ if(/^(Hazel|Oliver|Fern)/.test(title))murmur(title.startsWith('Oliver')?5:6,text);
+ else if(/Martha|EAST MARKET/.test(kicker+title))murmur(6,text);
+ else if(!indoors&&castIds.includes(speakerId)&&/Martha|Elias|Rowan|Pip/.test(kicker+title+text))murmur(speakerId,text);
  walk(0);openMenu('counter');
  const el=by('counter');el.replaceChildren();
  function add(tag,t){const a=document.createElement(tag);a.textContent=t;el.append(a);return a}
