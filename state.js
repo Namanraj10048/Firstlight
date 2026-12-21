@@ -15,7 +15,10 @@ function free(x,z,inside=indoors,stage=farm.stage){
 function nearLamp(x,z){
  return lampSites.some(([a,b])=>(a-x)**2+(b-z)**2<.33**2)
 }
-const keyName='firstlight.72h.marigold';
+const slotKey13=i=>'firstlight.72h.marigold'+(i===1?'':'.farm'+i);
+let slot13=1;
+try{const i=Number(sessionStorage.getItem('firstlight.slot'));if(i===2||i===3)slot13=i}catch{}
+const keyName=slotKey13(slot13);
 let blocked='',notice='',lastRaw,loaded;
 function valid(s){
  return (s?.version===2||s?.version===20&&valid11(s.farm)&&valid10(s.farm)&&valid9(s.farm,s.elapsed)&&valid86(s.farm)&&s.farm.answer88<=2&&s.farm.stories88<=65535&&(!s.farm?.shed85||s.indoors&&!s.farm.region&&!s.farm.shop&&!s.farm.home&&[7,8].includes(s.farm.shed85)&&!!(s.farm.projects&(s.farm.shed85===7?1:4)))&&(!s.farm?.region||!!s.farm.shop===!!s.indoors)&&(!s.farm?.shop||!s.farm.home)&&(!s.farm?.home||s.indoors)&&validFarm(s.farm,s.elapsed))&&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<1e14
