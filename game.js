@@ -13,7 +13,7 @@ const points=[
 points.push(...villagePoints);
 installMap();installStops();
 const deepId=points.push(['Deep bed',deepX,deepZ,2.08,'Inspect deep bed'])-1;
-const farmStart=points.length;points.push(...farmSites);townPoints();installRoads();locations8();castStart11=points.length;points.push(...party11);
+const farmStart=points.length;points.push(...farmSites);townPoints();installRoads();locations8();castStart11=points.length;points.push(...party11,['Nell',-1.85,12.2,1.9,'Meet Nell']);
 function distanceTo(i){
  const p=player.position,[,x,z]=points[i];
  return i===4?Math.hypot(Math.max(0,3.84-Math.abs(p.x),Math.abs(p.x)-8.46),Math.max(0,Math.abs(p.z-z)-3.16)):Math.hypot(x-p.x,z-p.z)
@@ -27,6 +27,7 @@ function nearest(){
   for(let i=roadStart+3;i<first8;i++)if(distanceTo(i)<points[i][3])return i;
   return -1
  }
+ if(farm.thread11==='seat'&&distanceTo(castStart11+3)<1.9)return castStart11+3;
  const guest=partyNear11();if(guest>=0)return guest;
  const destination=farm.finished?-1:objective()[3];
  if(activeStop()&&distanceTo(destination)<points[destination][3])return destination;
@@ -56,7 +57,7 @@ function prompt(){
   points[deepId][4]=farm.gift?gardenLabel():"Inspect deep bed";
   points[7][4]=!farm.lesson?'Inspect the soil':farm.turnSoil?'Shovel the turnip row':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
  }
- const label=next===-3?(farm.region===3?'Leave the water':'Exit pond'):next===-2?(bought(6)&&!farm.region?'Swim or launch boat':'Swim') :next<0?'':farm.shed85?next?(farm.shed85===7?'Collect wild seed':'Collect milk'):'Go outside':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
+ const label=!indoors&&next>=0&&next===destination11()&&ready11()?row11()[3]:next===-3?(farm.region===3?'Leave the water':'Exit pond'):next===-2?(bought(6)&&!farm.region?'Swim or launch boat':'Swim') :next<0?'':farm.shed85?next?(farm.shed85===7?'Collect wild seed':'Collect milk'):'Go outside':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
  if(next!==-1&&(next!==near||by('prompt').dataset.label!==label)){const el=by('prompt');el.dataset.label=label;el.innerHTML='<kbd>'+binding85('KeyE')+'</kbd>'+el.dataset.label}
  near=next;
  by('map7').hidden=indoors||!by('bubble').hidden;by('dogs').hidden=indoors||!by('bubble').hidden||next>=0||mode!==0;
@@ -77,6 +78,7 @@ function talk(normal=false){
  if(shoreExit85())return farmPanel(farm.region===3?'Azure Coast':farm.region===2?'Veil Falls':'Lantern Pond','Step out onto the bank?',[[farm.region===3?'Return to shore':'Exit pond',bank85,'exit85'],['Stay in the water',()=>{},'stay85']]);
  if(shore8())return swim8();const i=nearest();if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
  if(normal!==true&&i===destination11())return interact11(i);
+ if(i===castStart11+3)return say('Nell','I can hear the bells but I can’t see the table.');
  if(i>=castStart11)return guest11(i-castStart11);
  if(i>=start10)return coastTalk(i-start10);
  if(i>=start9)return woodsTalk9(i-start9);
@@ -132,7 +134,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M11 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M12 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

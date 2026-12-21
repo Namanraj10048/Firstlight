@@ -40,7 +40,9 @@ function restore(){
   }catch{notice='Display and sound settings reset'}
   for(const raw of [lastRaw,previous]){
    if(!raw)continue;
-   let s;try{s=JSON.parse(raw)}catch{continue}
+   // A damaged legacy checkpoint must not prevent trying the backup.
+   try{
+   let s=JSON.parse(raw);
    if(s?.version>20){blocked='Newer save protected';return}
    if(s?.version===2||s?.version===1)delete s.farm;
    if(s?.version===1)s={...s,version:2,elapsed:clock.elapsed};
@@ -120,6 +122,7 @@ function restore(){
     if(!s.indoors&&!s.farm?.region&&!free(s.position[0],s.position[1],false,s.farm?.stage??0))s.position=[0,4.5,0];
     loaded=s;clock.elapsed=s.elapsed;if(raw!==lastRaw)notice='Recovered the backup';return
    }
+   }catch{continue}
   }
   if(lastRaw||previous)blocked='Invalid save protected'
  }catch{blocked='Storage unavailable'}

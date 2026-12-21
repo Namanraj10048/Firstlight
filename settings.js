@@ -55,8 +55,10 @@ function showCheckpoint(){
  if(!f)return;
  const place=f.region?atlas[f.region+2][0]:loaded.indoors?'Cottage':loaded.position[0]>26?'Willow Bend':loaded.position[0]>14?'Market':'Marigold Farm';
  const entry=objective(f);
- by('chapterName').textContent=f.finished?'Free play':'Chapter '+chapter(f)+'   /   '+chapters[chapter(f)];
- by('nextStep').textContent=f.finished?'The Gathering lantern is home':entry[1];
+ const beat=f.finished?beats11.findIndex(row=>row[0]===f.thread11):-1;
+ const later=beat>=0?chapters11[beat>>3]:null;
+ by('chapterName').textContent=later?'Chapter '+later[0]+'  /  '+later[1]:f.finished?'Free play':'Chapter '+chapter(f)+'   /   '+chapters[chapter(f)];
+ by('nextStep').textContent=later?beats11[beat][3]:f.finished?(f.thread11==='complete'?'Three Roads · Lantern Row':'Open Pip’s letter in the journal'):entry[1];
  by('savePlace').textContent=place+'   ·   '+calendarText()
 }
 function openMenu(name){

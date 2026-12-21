@@ -53,6 +53,8 @@ function activity83(kind,x,z,finish,base=false){
 }
 function end83(done){
  const a=activityNow83;if(!a)return;
+ if(a.seated)player.setEnabled(true);
+ if(a.searchFilm)a.searchFilm.remove();
  if(a.job86){if(a.tool&&a.score>=100)done=true;cleanup86(a)}
  if(a.care){if(a.care.head)a.care.head.rotation.x=0;else a.care.root.rotation.x=0}
  by('cancel83').textContent='Cancel';activityNow83=null;by('job83').hidden=true;
@@ -232,7 +234,7 @@ function uncover91(f,p,yaw,t,duration,show=true){
  m.setEnabled(show&&v>0);m.scaling.setAll(Math.min(v*2,1));
  m.position.set(p.x,.035+.79*smoothWeight(v)+.14*Math.sin(v*Math.PI),p.z);
  m.rotation.y=t*3;m.rotation.z=.24*Math.sin(t*6);
- if(show&&v>.1&&!f.ping){f.ping=true;soundCue(880,.21,.05);soundCue(1320,.28,.036,.115)}
+ if(show&&v>.1&&!f.ping){f.ping=true;[440,659,880,1109,1320].forEach((hz,j)=>soundCue(hz,.58,.065-j*.008,j*.093))}
 }
 function paw91(d,t,strength){
  const beat=Math.sin(t*17);
@@ -244,7 +246,14 @@ function search91(i,finish,sites=sites9){
  const [,x,z]=sites[i];
  activity83('search',x,z,finish,true);
  const a=activityNow83;if(!a||a.kind!=='search')return;
- a.duration=4.55;a.site=i;a.find=findProps91('relic');a.props.push(...a.find.parts);
+ a.duration=i===1||i===4?7.2:5.4;
+ a.searchFilm=document.createElement('div');
+ a.searchFilm.style.cssText='position:fixed;inset:0;border-block:7vh solid #0c1b21;pointer-events:none;z-index:3;opacity:0';
+ a.searchFilm.style.cssText+=';text-align:center;color:#fff4c9;font:600 clamp(11px,2vh,18px) Georgia;letter-spacing:.15em';
+ a.searchFilm.textContent=sites[i][0].toUpperCase();
+ a.searchFilm.style.lineHeight='5vh';
+ document.body.append(a.searchFilm);soundCue(196,.68,.045);
+ a.site=i;a.find=findProps91('relic');a.props.push(...a.find.parts);
  by('jobLabel83').textContent=['','Searching the hollow','Sifting river stones','Inspecting crystals','Tracing the sun dial'][i]||'Uncovering the tide lens';
  const p=a.origin,dist=Math.hypot(x-p.x,z-p.z),sn=Math.sin(a.angle),cs=Math.cos(a.angle);
  const spot=(side,fwd)=>new V(p.x+side*cs+fwd*sn,0,p.z+fwd*cs-side*sn);
@@ -262,12 +271,12 @@ function search91(i,finish,sites=sites9){
   if(Math.abs(a.close.z-114)<1.36)a.close.x=clamp(a.close.x,-1.25,1.25);
   a.close.y=3.19
  }
- if(i===11){a.close.x=clamp(a.close.x,-1.87,1.87);a.close.z=Math.min(197.9,a.close.z)}
+ if(i===11){a.eye.x=clamp(a.eye.x,-1.75,1.75);a.eye.z=clamp(a.eye.z,190,197.9);a.eye.y=Math.min(a.eye.y,3.1);a.close.x=clamp(a.close.x,-1.87,1.87);a.close.z=Math.min(197.9,a.close.z)}
  if(i===3){a.close.x=clamp(a.close.x,16.44,19.56);a.close.z=Math.min(119.86,a.close.z)}
  a.aim=a.spot.clone();a.aim.y=.66
 }
 function searchFrame91(a,u){
- const t=a.time,fade=smoothWeight(clamp(t/.84,0,1))*smoothWeight(clamp((1-u)*6,0,1));
+ const t=a.time*4.55/a.duration,fade=smoothWeight(clamp(t/.84,0,1))*smoothWeight(clamp((1-u)*6,0,1));
  const bend=fade*(.71+.05*Math.sin(9*t)),dig=clamp((t-.63)*4,0,1)*clamp((2.77-t)*4,0,1);
  player.rotation.y=a.yaw+shortArc(a.angle-a.yaw)*smoothWeight(Math.min(1,t*2));
  player.position.y=-.33*fade;player.rotation.x=.57*bend;
@@ -287,5 +296,27 @@ function searchFrame91(a,u){
  a.find.prize.position.y+=(a.site===4?.88:.65)*smoothWeight(clamp((t-2.26)/.65,0,1));
  if(t>3.1)a.find.prize.position.y+=.13*Math.sin((t-3.1)*3);
  a.find.prize.scaling.scaleInPlace(fade);
- V.LerpToRef(a.eye,a.close,fade,camera.position);camera.setTarget(V.Lerp(a.focus,a.aim,fade))
+ const sparkle=clamp((u-.53)*4,0,1);
+ if(sparkle>0){
+  if(!a.sparks){
+   a.sparks=Array.from({length:12},(_,j)=>{
+    const w=workshop();w.ball(0,0,0,.034,.11,.034,j%2?'ffcd54':'fffacb');w.ball(0,0,0,.095,.024,.024,'fff3a3');
+    const m=w.finish('Sun glint');m.layerMask=camera.layerMask;a.props.push(m);return m
+   })
+  }
+  a.sparks.forEach((m,j)=>{
+   const phase=j*2.4+u*3,r=.18+sparkle*.32;
+   m.position.copyFrom(a.find.prize.position);m.position.x+=r*Math.cos(phase);m.position.z+=r*Math.sin(phase);m.position.y+=.32*Math.sin(j*7+u*5);
+   m.scaling.setAll(Math.sin(sparkle*Math.PI)*(.68+.32*Math.cos(phase*6)))
+  })
+ }
+ // Track from the approach to the paws and follow the find into the light.
+ const push=smoothWeight(clamp((u-.16)/.39,0,1)),rise=smoothWeight(clamp((u-.49)/.21,0,1));
+ const eye=V.Lerp(a.close,a.spot,.33*push+.14*rise);
+ eye.y=a.close.y-.73*push+.68*rise;
+ const aim=V.Lerp(a.aim,a.find.prize.position,rise*.93);
+ aim.y-=.34*push*(1-rise);
+ a.searchFilm.style.opacity=fade;
+ if(!a.rustle&&u>.19){a.rustle=true;noise83(a.site===1?460:1360,.49,.12);soundCue(294,.55,.042)}
+ V.LerpToRef(a.eye,eye,fade,camera.position);camera.setTarget(V.Lerp(a.focus,aim,fade))
 }

@@ -114,9 +114,10 @@ function depart7(i,pay,returning=false){
 }
 function finish7(){
  if(!trip7)return;
+ const landing=farm.region===3&&!trip7.mode&&!trip7.party;
  if(trip7.party)finishParty11();
  if(farm.region===3)arrive10();
- trip7=null;by('roadScene').hidden=true;openMenu('play');task();prompt();save()
+ trip7=null;by('roadScene').hidden=true;openMenu('play');task();prompt();save();if(landing){beachRoute12=false;coastList12()}
 }
 function film7(dt){
  if(!trip7||suspended)return;

@@ -66,7 +66,12 @@ function sit85(a,u){
  player.position.z+=.45*sit;player.position.y=-.126*sit;
  player.rotation.x=(.24*Math.sin(sit*Math.PI)-.07*sit);
  for(let i=0;i<2;i++){petRig[i+3].rotation.x=-1.54*sit;petRig[i+5].rotation.x=1.5*sit;swimRig[i].rotation.x=-.61*sit}
- V.LerpToRef(a.eye,new V(9.5,1.85,21.9),s,camera.position);camera.setTarget(V.Lerp(a.focus,new V(7,.79,24.96),s))
+ const view=smoothWeight(clamp(d/.18,0,1));
+ if(view>.68&&!a.seated){a.seated=true;player.setEnabled(false)}
+ if(view<=.68&&a.seated){a.seated=false;player.setEnabled(true)}
+ const pan=.38*Math.sin((u-.5)*3.4);
+ V.LerpToRef(a.eye,new V(7,1.32+.012*Math.sin(u*13),24.66),view,camera.position);
+ camera.setTarget(V.Lerp(a.focus,new V(7+pan*5,1.04,19.66),view))
 }
 function shedDoor85(n){
  const old=farm.shed85;

@@ -31,7 +31,7 @@ function validFarm(f,elapsed){
  if(!f||typeof f!=='object'||Array.isArray(f))return false;
  for(let [k,v] of Object.entries(newFarm())){
   if(typeof f[k]!==typeof v)return false;
-  if(typeof v==='number'&&(!Number.isFinite(f[k])||f[k]<0||k!=='readyAt'&&k!=='rootDue'&&!Number.isSafeInteger(f[k])))return false
+  if(typeof v==='number'&&(!Number.isFinite(f[k])||f[k]<0||k!=='readyAt'&&k!=='rootDue'&&!Number.isSafeInteger(f[k])&&!(/^(cut|bed)86_/.test(k)&&Math.round(f[k]*100)/100===f[k])))return false
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&

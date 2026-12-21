@@ -41,8 +41,8 @@ function target10(){
 }
 function coastBook10(){
  farmPanel('Azure Coast · The First Horizon',(farm.travel&32?quest10[farm.azure][1]:'Reach stage 14 and follow the blue road northeast of Martha. Bring 300 coins.')+
- '\nFish '+farm.fish10+'/24   ·   Shells '+farm.shells10+'   ·   Pools '+[1,2,4].filter(n=>farm.survey10&n).length+'/3\nWalk through open doors. Follow the gold trail light. Fish at the bay or pier, trade in the market or feed either dog with B. The tide brings new shells each morning.',[
- ['Seafood basket',basket10,'basket10'],['Coastal recipes',()=>recipe10(false),'recipes10']
+ '\nFish '+farm.fish10+'/24   ·   Shells '+farm.shells10+'   ·   Pools '+[1,2,4].filter(n=>farm.survey10&n).length+'/3\nWalk through open doors. Follow the arrow and distance at the top of the screen. Fish at the bay or pier, trade in the market or feed either dog with B. The tide brings new shells each morning.',[
+ ['Things to do · Beach directions',coastList12,'list12'],['Seafood basket',basket10,'basket10'],['Coastal recipes',()=>recipe10(false),'recipes10']
  ],farmBook)
 }
 function coastSay(name,line,next){
@@ -58,10 +58,10 @@ function basket10(){
  farmPanel('Seafood basket · '+farm.fish10+'/24','Fish from the coast, the pond or either stall. Call your companion first.',companions.map((d,i)=>['Feed '+d.name+' · 1 fish · +7 friendship',farm.fish10&&!resting(i)?()=>feed10(i):null,'feedFish'+i]),farmBook)
 }
 function trade10(bay){
- const price=price8(bay?6:5),again=()=>{save();soundCue(630,.17);trade10(bay)};
+ const sale=farm.route11===2?6:4,price=price8(bay?6:5),again=()=>{save();soundCue(630,.17);trade10(bay)};
  farmPanel(bay?'Marina’s bay stall':'Fish market',farm.fish10+'/24 fish · '+farm.shells10+' shells. Fish can be cooked or fed to a dog.',[
  ['Buy a fish · '+price+' coins',farm.fish10<24&&farm.coins>=price?()=>{farm.coins-=price;farm.fish10++;again()}:null,'buyFish'],
- ['Sell a fish · 4 coins',farm.fish10?()=>{farm.coins+=4;farm.fish10--;again()}:null,'sellFish'],
+ ['Sell a fish · '+sale+' coins',farm.fish10?()=>{farm.coins+=sale;farm.fish10--;again()}:null,'sellFish'],
  ['Sell all shells · '+farm.shells10*7+' coins',farm.shells10?()=>{farm.coins+=7*farm.shells10;farm.shells10=0;again()}:null,'sellShells'],
  ['Feed a companion',basket10,'basket10']
  ])
@@ -75,19 +75,19 @@ function fish10(coast=true){
  })
 }
 function recipe10(cafe){
- const order=cafe&&farm.azure===4;
+ const order=cafe&&farm.azure===4,meal=farm.gift11===2?35:25;
  function cook(n){
   begin86('cook',0,0,()=>{
    farm.fish10-=n;
    if(order&&n===2){farm.coins+=36;return coastSay('Coral','Stew for the survey crew! Here are 36 coins. Pearl is waiting by the pools.',5)}
-   energy=Math.min(capacity86(),energy+25*n);
-   say('Seafood supper','You share the warm meal. Up to '+25*n+' stamina restored.')
+   energy=Math.min(capacity86(),energy+meal*n);
+   say('Seafood supper','You share the warm meal. Up to '+meal*n+' stamina restored.')
   })
  }
  farmPanel(cafe?'Coral · Salt & Citrus':'Coastal recipes',farm.fish10+' fish · '+(order?'Two fish for the survey crew. Stir the pot for me?':cafe?'The market across the lane sells fresh fish.':'Eat a warm meal or visit Coral for her order.'),[
  ...(cafe&&farm.azure===3?[['Share a fish with Coral',farm.fish10?()=>{farm.fish10--;farm.shared10=true;coastSay('Coral','Thank you! Come back with two fish for the crew.',4)}:null,'shareFish']]:[]),
- ['Grilled fish · 1 fish · +25 stamina',farm.fish10?()=>cook(1):null,'grill10'],
- [order?'Deliver harbour stew · 2 fish · +36 coins':'Harbour stew · 2 fish · +50 stamina',farm.fish10>=2?()=>cook(2):null,'stew10']
+ ['Grilled fish · 1 fish · +'+meal+' stamina',farm.fish10?()=>cook(1):null,'grill10'],
+ [order?'Deliver harbour stew · 2 fish · +36 coins':'Harbour stew · 2 fish · +'+(meal*2)+' stamina',farm.fish10>=2?()=>cook(2):null,'stew10']
  ])
 }
 function near10(){
@@ -100,9 +100,11 @@ function near10(){
  return id
 }
 function cave10(){
- if(farm.caveDay10===day69())return forge9();
+ if(activityNow83)return;
+ if(farm.caveDay10>=day69())return farmPanel('Seaside cave','You already searched this seam today. Come back tomorrow.',[['Enchant with stored relics',forge9,'enchant10']]);
  const first=farm.azure===8;
  search91(11,()=>{
+  if(farm.caveDay10>=day69())return;
   const bond=[0,1].reduce((v,i)=>v+(resting(i)?0:rank(i)),0),n=2+Number(Math.random()<bond*.08);
   farm.caveDay10=day69();farm.relic9+=n;
   if(farm.azure===8)farm.azure=9;
@@ -155,32 +157,59 @@ function free10(x,z){
 function coastLayer(w,name,x=0,y=0,z=0){return layer9(w,name,x,y,z)}
 function cottage10(w,x,z,label,c,i){
  const h=workshop(),tower=i===4;
+ // Hand-laid tile borders and inlaid compass roses.
+ for(let j=-5;j<=5;j++)for(const s of [-1,1]){
+  w.box(x+j*.49,.07,z+s*2.69,.46,.018,.26,j%2?c:'fff3cb');
+  w.box(x+s*2.69,.07,z+j*.49,.26,.018,.46,j%2?c:'fff3cb')
+ }
+ for(let j=0;j<24;j++){
+  const t=j*Math.PI/12;
+  w.disc(x+1.38*Math.cos(t),.067,z+1.38*Math.sin(t),j%3?.075:.17,.032,j%3?.075:.17,j%3?c:'ffb832')
+ }
  w.box(x,0,z,6.4,.059,6.42,'ecd7ab');
  for(let j=0;j<13;j++)w.box(x-3+j*.5,.058,z,.025,.009,6.3,'c7ab7f');
- w.box(x,0,z+3.15,6.5,3.54,.27,'fff8dd');
+ const walls=[],front=workshop(),back=workshop();coast10.walls.push(walls);
+ back.box(x,0,z+3.15,6.5,3.54,.27,'fff8dd');
  for(const s of [-1,1]){
-  w.box(x+s*3.1,0,z,.24,3.54,6.48,'fff9ea');
-  w.box(x+s*2.26,0,z-3.14,1.99,3.54,.26,'fffaec');
-  for(const a of [-1,1]){
-   w.box(x+s*3.22,0,z+a*3.15,.25,3.72,.32,c);
-   w.box(x+s*2.21+a*.53,1.18,z-3.316,.15,1.14,.11,c)
+  const side=workshop();side.box(x+s*3.1,0,z,.24,3.54,6.48,'fff9ea');
+  for(let j=-3;j<=3;j++){
+   side.box(x+s*2.96,.08,z+j*.84,.055,.92,.82,j%2?c:'277e81');
+   side.box(x+s*2.93,1,z+j*.84,.09,.085,.86,w.oak)
   }
-  w.box(x+s*2.21,1.2,z-3.29,.99,1.12,.11,'58a8cb');
-  w.box(x+s*2.21,1.73,z-3.36,.94,.066,.06,w.cream);
-  w.box(x+s*2.21,1.2,z-3.36,.07,1.1,.06,w.cream);
-  w.box(x+s*2.21,.92,z-3.39,1.36,.22,.35,c);w.flowers(x+s*2.21,1.13,z-3.42);
-  w.box(x+s*1.2,0,z-3.16,.13,2.81,.36,c);
-  w.ball(x+s*1.22,2.18,z-3.5,.22,.38,.21,'ffda70');
+  for(let j=-5;j<=5;j++)side.box(x+s*3.24,.32,z+j*.53,.09,.37,.51,j%2?c:'45b8b7');
+  for(const j of [-1,1]){
+   side.box(x+s*3.24,1.14,z+j*1.42,.1,1.48,1.35,c);
+   side.box(x+s*3.31,1.26,z+j*1.42,.08,1.23,1.1,'75cee1');
+   side.box(x+s*3.36,1.82,z+j*1.42,.08,.1,1.13,w.cream);
+   side.box(x+s*3.36,1.26,z+j*1.42,.08,1.22,.1,w.cream)
+  }
+  walls.push(coastLayer(side,label+' side'));
+  for(let j=0;j<7;j++)front.ball(x+s*(1.18+j*.31),2.68,z-4.22,.34,.29,.14,j%2?c:'fff2c0');
+  front.box(x+s*2.26,0,z-3.14,1.99,3.54,.26,'fffaec');
+  for(const a of [-1,1]){
+   front.box(x+s*3.22,0,z+a*3.15,.25,3.72,.32,c);
+   front.box(x+s*2.21+a*.53,1.18,z-3.316,.15,1.14,.11,c)
+  }
+  front.box(x+s*2.21,1.2,z-3.29,.99,1.12,.11,'58a8cb');
+  front.box(x+s*2.21,1.73,z-3.36,.94,.066,.06,front.cream);
+  front.box(x+s*2.21,1.2,z-3.36,.07,1.1,.06,front.cream);
+  front.box(x+s*2.21,.92,z-3.39,1.36,.22,.35,c);front.flowers(x+s*2.21,1.13,z-3.42);
+  front.box(x+s*1.2,0,z-3.16,.13,2.81,.36,c);
+  front.ball(x+s*1.22,2.18,z-3.5,.22,.38,.21,'ffda70');
   w.box(x+s*2.24,.05,z+.04,.79,.51,1.2,c);
   w.box(x+s*2.24,.56,z+.04,.83,.13,1.21,w.edge)
  }
- w.box(x,2.7,z-3.14,2.8,.86,.26,c);
+ front.box(x,2.7,z-3.14,2.8,.86,.26,c);
  w.box(x,0,z+2.14,5.4,.95,.89,c);w.box(x,.94,z+2.14,5.54,.13,1,w.edge);
  for(let j=-2;j<=2;j++){
+  back.box(x+j,1.83,z+2.97,.91,1.27,.09,j%2?c:'216d78');
+  back.box(x+j,1.91,z+2.91,.77,1.11,.08,'71c9db');
+  back.box(x+j,2.4,z+2.85,.76,.065,.058,'fff3db');
+  back.box(x+j,1.91,z+2.85,.064,1.11,.06,w.cream);
   w.disc(x+j,1.08,z+2.1,.52,.09,.51,w.cream);
   w.ball(x+j,1.17,z+2.1,.38,.21,.24,[i===0?'59adc3':'ed7641','efb042','47ab83'][Math.abs(j)%3])
  }
- for(let j=0;j<13;j++)w.box(x-3+j*.5,2.74,z-3.7,.496,.14,1.16,j%2?c:'fff6db');
+ for(let j=0;j<13;j++)front.box(x-3+j*.5,2.74,z-3.7,.496,.14,1.16,j%2?c:'fff6db');
  if(i===0||i===1){
   for(const s of [-1,1]){
    w.box(x+s*2.84,1.35,z,.27,.085,3.1,w.oak);
@@ -204,6 +233,12 @@ function cottage10(w,x,z,label,c,i){
   for(let j=0;j<9;j++)h.box(0,3.5+j*.18,0,7.4-.77*j,.23,7.35,j%2?c:'216997');
   h.box(1.96,3.64,1,.75,1.62,.69,'fff8de');h.box(1.96,5.2,1,.85,.23,.77,c)
  }
+ for(let j=-2;j<=2;j++){
+  back.box(x+j,1.23,z+3.32,.82,1.22,.1,c);
+  back.box(x+j,1.34,z+3.4,.66,1,.1,'7acdde');
+  back.box(x+j,1.83,z+3.49,.68,.08,.07,w.cream)
+ }
+ walls.unshift(coastLayer(back,label+' back'));walls.push(coastLayer(front,label+' entrance'));
  coast10.roofs.push(coastLayer(h,label,x,0,z));
  sign8(label,x,3.29,z-3.79,3.13,'124865',portMask)
 }
@@ -222,7 +257,7 @@ function cutter10(){
  return coastLayer(w,'Cutter')
 }
 function buildCoast10(){
- const w=workshop(),sea=workshop(),g=coast10={roofs:[],shells:[],actors:[],boats:[],gulls:[],surf:[]};
+ const w=workshop(),sea=workshop(),g=coast10={walls:[],roofs:[],shells:[],actors:[],boats:[],gulls:[],surf:[]};
  sea.box(0,-.48,175,520,.41,325,'268fb5');coastLayer(sea,'Open sea').material=mats[9];
  w.box(0,-1,107,213,1,46,'f4d5a0');w.box(0,-1,190,29,1,21,'edce99');
  const bay=workshop();bay.box(66,-.6,137,30,.55,15,'37baca');coastLayer(bay,'Swim cove').material=mats[9];
@@ -258,13 +293,35 @@ function buildCoast10(){
   }
  }
  sign8('Valley road',0,3,87.38,3.25,'175986',portMask);
+ // Sea grapes, dune flowers, swim flags and a shell mosaic along the promenade.
+ for(let j=0;j<23;j++){
+  const x=3+j*2.74,z=116+Math.min(8,j*.54);
+  for(let k=-2;k<=2;k++)w.ball(x-.26*Math.abs(k),.028,z+k*.22,.28,.044,.24,'149f9b');
+  if(j%5===0){
+   w.disc(x,0,z-1.25,.1,3.1,.1,w.timber);
+   for(let k=0;k<6;k++)w.box(x+.1+k*.18,2.18+k*.065,z-1.25,.19,.89-k*.12,.06,k%2?'fff6d4':'f25142');
+   sign8('Swim beach',x,1.95,z-1.27,3.1,'087971',portMask)
+  }
+  if(j>9&&j%3===0){
+   for(let k=0;k<7;k++){
+    const a=k*.898;
+    w.ball(x+Math.cos(a),.52,110+Math.sin(a),2.25,1.46,2.27,k%2?'308c70':'61ad55');
+    w.flowers(x+1.6*Math.cos(a),0,110+1.6*Math.sin(a))
+   }
+  }
+ }
+ for(const x of [59,72]){
+  w.disc(x,0,129,.14,4.3,.14,w.timber);
+  for(let i=0;i<5;i++)w.box(x+.77,2.85+.28*i,129,1.56,.29,.08,i%2?'fffad8':'e33832');
+  for(let j=0;j<24;j++)w.ball(x+.58*Math.sin(j*.262),1.45+.58*Math.cos(j*.262),128.89,.23,.23,.18,j%6<3?'ff6134':'fff6cf')
+ }
  rooms10.forEach((a,i)=>cottage10(w,...a,i));
  for(const [id,v,c] of [[0,5,'3868a5'],[1,8,'008889'],[5,9,'de6044'],[6,4,'3868a5'],[13,7,'27425a']]){
   const [name,x,z]=sites10[id],m=resident8(name,v,c,portMask);
   m.position.set(x,0,z);m.rotation.y=Math.PI;layers8.push(m);g.actors.push(m);
   sign8(name,x,2.39,z,1.86,'145366',portMask)
  }
- for(const [label,x,z] of [['Fishing Bay',6,128],['Fresh fish',11,126],['Finn’s pier',0,141],['Tide pools',36,128],['Swim beach',65,128],['Sunset Point',-70,128],['Seaside cave',0,192],['Homeward',0,181]]){
+ for(const [label,x,z] of [['Fishing Bay',3.55,125.3],['Fresh fish',11,126],['Finn’s pier',0,141],['Tide pools',36,128],['Swim beach',65,128],['Sunset Point',-70,128],['Seaside cave',0,192],['Homeward',0,181]]){
   w.disc(x+.99,height10(x,z),z,.121,2.1,.121,w.timber);sign8(label,x+.99,height10(x,z)+2.14,z,2.26,'116481',portMask)
  }
  for(const s of [-1,1])w.disc(11+1.45*s,0,126,.14,2.7,.14,w.timber);
@@ -343,24 +400,40 @@ function buildCoast10(){
  g.signs=layers8.filter(m=>m.material?.emissiveTexture);portMesh=w.finish('Azure Coast');portMesh.layerMask=portMask;
  const glint=workshop();glint.ball(0,0,0,.28,.34,.28,w.gold);token7=glint.finish('Glimmer');token7.layerMask=portMask
 }
-function coastCamera10(x,y,z,dx,dz,h){
- const i=room10(x,z);
- if(i<0&&!(z>192&&Math.abs(x)<3))return false;
- const [a,b]=rooms10[i]||[0,196];
- if(i>=0&&z<=b+.55&&dz<-.1){
-
-  const left=clamp((x-a)*.42+dx*.42+(x>a?1.28:-1.28),-2.43,2.43);
-  camera.position.set(a+left,2.48,b-2.84);
-  camera.setTarget(new V(a+(x-a)*.34,1.08,b+.25));
-  if(z<b-1.8){
-   camera.position.set(a+clamp(dx*.3,-.6,.6),1.95,b-5.55);
-   camera.setTarget(new V(a,1.08,b))
-  }
-  return true
+// Keep the orbit heading. Only the skerry's narrow arch needs a shorter boom.
+function coastCamera10(x,y,z,dx,dz,r,pitch){
+ let k=1;
+ if(z>189&&Math.abs(x)<2.4){
+  const enter=smoothWeight(clamp((z-189)/3,0,1));
+  const room=Math.min(1,(2.08-Math.sign(dx)*x)/Math.max(.001,Math.abs(dx)),dz>0?(198.3-z)/dz:1);
+  k=1-enter*(1-clamp(room,.13,1))
  }
- const eye=new V(clamp(x+dx,a-2.76,a+2.76),Math.min(3.18,y+1.72),clamp(z+dz,b-(i<0?6:2.7),b+2.78));
- if(Math.hypot(eye.x-x,eye.z-z)<.7)eye.y=3.18;
- camera.position.copyFrom(eye);camera.setTarget(new V(x,y,z));return true
+ camera.position.set(x+dx*k,y+Math.min(z>190?2.2:20,r*Math.sin(pitch)*k+.6*(1-k)),z+dz*k);
+ camera.setTarget(new V(x,y,z));return true
+}
+function cutaway12(g,p,room){
+ const eye=camera.position;
+ g.walls.forEach((walls,i)=>{
+  const [x,z]=rooms10[i],open=!trip7;
+  const dx=eye.x-p.x,dz=eye.z-p.z;
+  const cut=(axis,at,center)=>{
+   const delta=axis?dz:dx;
+   if(!open||Math.abs(delta)<.001)return false;
+   const t=(at-(axis?p.z:p.x))/delta;
+   return t>=0&&t<=1.08&&Math.abs((axis?p.x:p.z)+t*(axis?dx:dz)-center)<3.65
+  };
+  const hide=[cut(1,z+3.15,x),cut(0,x-3.1,z),cut(0,x+3.1,z),cut(1,z-3.16,x)];
+  walls.forEach((m,j)=>m.setEnabled(!hide[j]));
+  g.roofs[i].setEnabled(!open||room!==i&&!hide.some(Boolean))
+ })
+}
+let beachRoute12=false;
+function coastList12(){
+ panel('AZURE COAST   /   FIELD GUIDE','A day by the sea',quest10[farm.azure][1]+
+ '\n\n• Meet Finn at the arch and fish at the pier.\n• Sell shells at the market. Cook at Salt & Citrus.\n• Survey three pools with Pearl.\n• Follow coral flags past the pools to swim with your dogs.\n• Sail to the cave for a daily find.\n• Light Hugo’s beacon and watch the sunset.',[
+ [farm.region===3?'Guide me to the swimming beach':'Travel to Azure Coast first',farm.region!==3?null:()=>{beachRoute12=true;hintLife('Follow the turquoise trail to the striped flags.')},'beach12'],
+ ['Follow the lighthouse story',()=>{beachRoute12=false},'main12'],
+ ['Open coastal notes',coastBook10,'notes12']])
 }
 function coastTick10(dt){
  const g=coast10;if(!playing||farm.region!==3||!g)return;
@@ -368,9 +441,9 @@ function coastTick10(dt){
  const t=g.time||0,p=player.position,room=room10(p.x,p.z);
  for(const m of g.signs){
   const v=m.position.subtract(camera.position),along=V.Dot(v,camera.getForwardRay().direction);
-  m.setEnabled(!trip7&&along>2.7&&along<32)
+  m.setEnabled(!trip7&&screen!=='working'&&along>3.7&&along<32)
  }
- g.roofs.forEach((m,i)=>m.setEnabled(i!==room||trip7?.mode==='sunset'));
+ cutaway12(g,p,room);
  g.shells.forEach((m,i)=>{m.setEnabled(farm.beachDay10!==day69()||!(farm.beach10&1<<i));m.position.y=height10(m.position.x,m.position.z)+.09+.046*Math.cos(i+t*3)});
  for(const m of g.actors){
   const dx=p.x-m.position.x,dz=p.z-m.position.z,d=Math.hypot(dx,dz);
@@ -385,12 +458,13 @@ function coastTick10(dt){
  });
  g.surf.forEach((m,i)=>{m.position.z=131.13+i*1.43+.89*Math.sin(t*1.4+i);m.position.y=-.019+.04*Math.sin(t*1.4+i)});
  g.beam.setEnabled(farm.azure>=10&&room!==4);g.beam.rotation.y=trip7?.mode==='sunset'?-2.18-trip7.time*.26:t*.83;g.sun.setEnabled(trip7?.mode==='sunset');
- const [label,x,z]=target10(),d=Math.hypot(p.x-x,p.z-z);
- g.guide.setEnabled(farm.azure<11&&screen==='play'&&d>2.3&&!inWater()&&by('bubble').hidden);
+ if(beachRoute12&&p.x>55&&p.x<78&&p.z>127&&p.z<145){beachRoute12=false;hintLife('Swimming beach · Walk to the water and press '+binding85('KeyE'))}
+ const [label,x,z]=beachRoute12?(p.z>170?sites10[12]:room>=0?['Step outside',rooms10[room][0],rooms10[room][1]-4.5]:p.z<118&&p.x<25?['Beach path',1,120]:['Swim beach',65,130]):target10(),d=Math.hypot(p.x-x,p.z-z);
+ g.guide.setEnabled(false);
  if(d>2.3)g.guide.position.set(p.x+2*(x-p.x)/d,height10(p.x,p.z)+.87+.15*Math.sin(t*3),p.z+2*(z-p.z)/d);
  const el=by('coastGuide');
- el.hidden=!!(row11()&&(row11()[1]!==3||ready11()))||farm.azure===11||screen!=='play'||!by('bubble').hidden||!by('lens').hidden||!by('prompt').hidden;
- const line=label+' · '+Math.round(d)+' m';
+ el.hidden=!beachRoute12&&(!!(row11()&&(row11()[1]!==3||ready11()))||farm.azure===11)||screen!=='play'||!by('bubble').hidden||!by('lens').hidden||!by('prompt').hidden;
+ const line=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(shortArc(Math.atan2(x-p.x,z-p.z)-goal[3]-Math.PI)*4/Math.PI)+8)%8]+' '+label+' · '+Math.round(d)+' m';
  if(el.textContent!==line)el.textContent=line;
  if(screen==='play'&&p.x>51&&p.x<81&&p.z>128){
   companions.forEach((dog,i)=>{

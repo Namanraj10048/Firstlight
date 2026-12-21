@@ -7,14 +7,14 @@ const chapters11=[
 ];
 // Stable identifiers, destination region, interaction, label, speaker and journal directions.
 const beats11=[
- ['glass',0,'board','Meet Pip at Lantern Row','Pip','Check the noticeboard beyond the Northern Fields.'],
+ ['glass',0,'pip','Meet Pip by Buttercup','Pip','Find Pip outside your cottage beside Buttercup, near the farm entrance.'],
  ['basin',1,'spring','Trace the market sun','Pip','Examine the Western Market fountain. Its stone rim matches the shard.'],
  ['portrait',2,'oliver','Bring Oliver a wildlife photo','Oliver','Meet Oliver near the woods entrance. Learn photography and frame a kingfisher or the stag using C. An earlier portrait counts.'],
  ['dial',2,'dial','Read the woodland dial','Fern','Restore the dial with the three runes. Read the Farm Almanac’s woodland notes for help.'],
  ['sea',3,'seam','Search the seaside cave','Finn','Help Pearl and take Finn’s cutter to the skerry. Recover the lens, then inspect the cave again.'],
  ['beam',3,'keeper','Read the light with Hugo','Hugo','Finish The First Horizon at Sunset Point. Visit Hugo inside the lighthouse.'],
  ['frame',1,'forge','Meet Arthur at the forge','Arthur','Take the glass to the forge entrance in Western Market.'],
- ['promise',0,'bench','Decide where the light belongs','Pip','Meet Pip at the bench beside the noticeboard.'],
+ ['promise',0,'bench','Decide where the light belongs','Pip','Read Pip’s note on the rest bench beside the Lantern Row noticeboard.'],
  ['pantry',0,'board','Fill the pantry','Elias','Bring four turnips, three wheat or two eggs to the Lantern Row board.'],
  ['timber',2,'hazel','Repair Hazel’s steps','Hazel','Cross the rope bridge. Help Hazel repair the cabin with four wood. She’ll save you the offcuts.'],
  ['ribbon',1,'tailor','Choose a ribbon with Eleanor','Eleanor','Meet Eleanor at the tailor’s entrance in Western Market.'],
@@ -23,9 +23,9 @@ const beats11=[
  ['shell',3,'pearl','Bring Pearl a sun shell','Pearl','Collect one shell on the sand, then talk to Pearl by the tide pools. Shells wash up daily.'],
  ['supper',3,'coral','Cook for the crossing','Coral','Bring two fish to the café. Stir, then stop the heat in the green.'],
  ['guest',0,'board','Choose a procession','Pip','Return to Lantern Row. The first arrival will set the music for the evening.'],
- ['list',0,'board','Check the guest list','Pip','Read the guest list on the noticeboard.'],
- ['seat',0,'bench','Leave room at the bench','Elias','Look under the bench on Lantern Row.'],
- ['market',0,'merchant','Welcome the market','Rosie','Meet Rosie by the west end of the long table on Lantern Row.'],
+ ['list',0,'board','Check the guest list','Pip','Find the note tucked under the guest list on Lantern Row.'],
+ ['seat',0,'nell','Find Nell at the crossroads','Nell','Walk from the board toward the cottage to Pip’s crossroads. Look for a saffron coat beside the lamps.'],
+ ['market',0,'merchant','Bring Nell to Rosie','Rosie','Go around the left edge of the plots, then lead Nell north to Rosie at the west end of the table. Stay close. If separated, follow her marker.'],
  ['forest',0,'ranger','Welcome the woods','Hazel','Find Hazel at the centre of the table.'],
  ['harbour',0,'sailor','Welcome the harbour','Finn','Meet Finn at the east end of the table.'],
  ['chime',0,'board','Ring the three bells','Pip','Return to the board and play the procession melody.'],
@@ -41,7 +41,7 @@ function progress11(){return farm.thread11==='complete'?24:beats11.findIndex(b=>
 function row11(){return beats11[progress11()]}
 function destination11(){
  const b=row11();if(!b)return -1;
- return ({board:townBase+4,bench:townBase+5,spring:first8+8,oliver:start9,dial:start9+4,hazel:start9+6,seam:start10+11,keeper:start10+13,pearl:start10+6,coral:start10+5,forge:first8+1,tailor:first8+2,flowers:first8+6,merchant:castStart11,ranger:castStart11+1,sailor:castStart11+2})[b[2]]
+ return ({nell:castStart11+3,pip:0,board:townBase+4,bench:townBase+5,spring:first8+8,oliver:start9,dial:start9+4,hazel:start9+6,seam:start10+11,keeper:start10+13,pearl:start10+6,coral:start10+5,forge:first8+1,tailor:first8+2,flowers:first8+6,merchant:castStart11,ranger:castStart11+1,sailor:castStart11+2})[b[2]]
 }
 function ready11(){
  return ({portrait:farm.lesson9&&farm.photos9,dial:farm.ruin9,sea:farm.azure>=9,beam:farm.azure===11,timber:farm.steps9})[farm.thread11]??true
@@ -80,12 +80,12 @@ function storyBook11(){
  }
  buttons.push(['Community requests · '+count11()+'/15',()=>requests11(Math.max(1,farm.region)),'requests11']);
  if(i>=0)buttons.push(['Chapter memories',memories11,'memories11']);
- book82(i<0?'A letter from Pip':c[0]+' · '+c[1],i<0?'“I found a tiny sun under your chair. Meet me where the lamps come on. Bring your good eyes.”\n\nContinue beyond Chapter VI whenever you’re ready. Your farm and past choices stay yours.':b?b[3]+' · '+(i%8+1)+'/8\n'+regionNames11[b[1]]+' · '+b[5]+'\nUse E at the destination. The ordinary interaction remains available.':chapters11[2][3],buttons,journal)
+ book82(i<0?'A letter from Pip':c[0]+' · '+c[1],i<0?'“I found a tiny sun under your chair. Meet me by Buttercup at the farm. Bring your good eyes.”\n\nContinue beyond Chapter VI whenever you’re ready. Your farm and past choices stay yours.':b?b[3]+' · '+(i%8+1)+'/8\n'+regionNames11[b[1]]+' · '+b[5]+'\nUse E at the destination. The ordinary interaction remains available.':chapters11[2][3],buttons,journal)
 }
 function memories11(){
  const i=progress11();
  book82('The three roads',chapters11.map(([n,title,intro,end],j)=>i>=j*8?n+' · '+title+'\n'+(i>=(j+1)*8?end:intro):n+' · Still to come').join('\n\n')+
- (farm.gift11?'\n\n'+(farm.gift11===1?'A lamp for the road.':'A lamp for the table.'):'')+(farm.route11?' '+(farm.route11===1?'The woods led the procession.':'The harbour led the procession.'):'')+(farm.vow11?' '+vow11():''),[],storyBook11)
+ (farm.gift11?'\n\n'+(farm.gift11===1?'Road lanterns · +15% chance of an extra woodland find.':'Table lanterns · +10 stamina per fish cooked.'):'')+(farm.route11?' '+(farm.route11===1?'Woodland call · +1 wild seed per woodland search.':'Harbour call · +2 coins per fish sold.'):'')+(farm.vow11?' '+vow11()+(farm.vow11===1?' +10 maximum stamina (cap 250).':' +3 friendship when petting.'):''),[],storyBook11)
 }
 function chapter11(j){
  const [n,title,intro]=chapters11[j];
@@ -136,16 +136,16 @@ function interact11(normal){
  case 'beam':
   if(ready11())act('Hold both pieces to the beam',()=>align11('Find the missing ray','“Three roads. One table. See that empty space? Someone left the last ray for us.”'));break;
  case 'frame':
-  next('Fit the two pieces together',farm.route==='braid'?'“Your willow braid still holds. Bind the glass the same way.”':'“Remember the ropes you raised the arch with? We can hang the glass from one.”');break;
+  act('Rebuild the light path',()=>mirror12(farm.route==='braid'?'“Your willow braid still holds. Bind the glass the same way.”':'“Remember the ropes you raised the arch with? We can hang the glass from one.”'));break;
  case 'promise':
-  text='“Shall we guide people down the road, or keep the table bright for anyone who comes?” Your choice changes the lights at the celebration.';
-  for(const [j,label] of ['Hang blue lights along the road','Hang amber lights above the table'].entries())act(label,()=>{farm.gift11=j+1;advance11()});break;
+  text='“Shall we guide people down the road, or keep the table bright for anyone who comes?” Road lights improve woodland finds. Table lights make cooked meals restore more stamina.';
+  for(const [j,label] of ['Blue road · +15% extra find chance','Amber table · +10 stamina per fish cooked'].entries())act(label,()=>{farm.gift11=j+1;advance11()});break;
  case 'pantry':
   for(const [k,n] of [['turnips',4],['wheat',3],['eggs',2]])act('Pack '+n+' '+k+' · '+farm[k]+' stored',()=>{farm[k]-=n;advance11('“I’ll do the chopping. Ask Hazel about timber for a longer table.”')},farm[k]>=n);break;
  case 'timber':
   if(ready11())next('Collect the cedar offcuts','“No fresh cuts needed. Take these to the market and ask for a strip of cloth.”');break;
  case 'ribbon':
-  next('Unroll the old festival ribbon',farm.ribbon==='gold'?'“Gold again. The whole lane will glow.”':'“Red against the cedar. They’ll see it all the way from the gate.”');break;
+  act('Weave the festival ribbon',()=>weave12(farm.ribbon==='gold'?'“Gold again. The whole lane will glow.”':'“Red against the cedar. They’ll see it all the way from the gate.”'));break;
  case 'bell':
   puzzle('Test the three bells','Play from lowest to highest.',['Low','Middle','High'],[0,1,2],'“That will carry over the surf. Lily has something for the empty chair.”');break;
  case 'flowers':
@@ -156,13 +156,17 @@ function interact11(normal){
   act('Cook the crossing stew · '+farm.fish10+'/2 fish',()=>begin86('cook',0,0,()=>{farm.fish10-=2;advance11('“The boat is loaded. Tell Pip we’ll be there before the lamps come on.”')}),farm.fish10>=2);break;
  case 'guest':
   text='“Who leads the procession? I’ll teach everyone their tune.”';
-  for(const [j,label] of ['Hazel · a rising woodland call','Finn · a falling harbour call'].entries())act(label,()=>{farm.route11=j+1;advance11()});break;
+  for(const [j,label] of ['Hazel · +1 wild seed per woodland search','Finn · +2 coins per fish sold'].entries())act(label,()=>{farm.route11=j+1;advance11()});break;
  case 'list':
-  next('Count the guests','“Rosie, Hazel, Finn… I counted twice. Why is there still one chair left?”');break;
+  text='A name has been added in unfamiliar handwriting. Underneath is a charcoal sketch of the crossroads.';
+  next('Read the message','“I’m Nell. I followed your light from the coast but the road splits in three. Could someone meet me by the lamps?”');break;
  case 'seat':
-  next('Turn the chair over','“That’s your name underneath. Shall we leave a place for the next person?”');break;
+  text='“I carried your lantern all the way from the harbour. The little glass sun kept the rain out. Am I too late?”';
+  next('Walk with me','“Thank you. Slow down if I fall behind. I’ve been walking all day.”');break;
  case 'market':
-  next('Set out Rosie’s bread','“The first loaf is for the traveller. We can always bake another for ourselves.”');break;
+  if(!arrived12()){text='“Nell is still on the lane. She’ll follow you when you’re close.”';act('Call Nell back to the lamps',()=>{resetNell12();hintLife('Meet Nell at the crossroads')});break}
+  text='Rosie breaks her loaf in half. Nell sets a tiny brass bell beside the empty plate. “You’ll hear the next person coming, even in the dark.”';
+  next('Share the first loaf','“I saved you a seat once, too. Go help Hazel fasten the rail.”');break;
  case 'forest':
   act('Fasten the cedar rail',()=>align11('Set the cedar pin','“See those rings? That tree was here before any of the roads.”'));break;
  case 'harbour':
@@ -170,7 +174,7 @@ function interact11(normal){
  case 'chime':
   puzzle('Ring the bells',farm.route11===1?'Hazel’s call rises, then echoes the middle note.':'Finn’s call falls, then echoes the middle note.',['Low','Middle','High'],farm.route11===1?[0,1,2,1]:[2,1,0,1],'“They’re all here. Who shall we keep that seat for?”');break;
  case 'name':
-  for(const [j,label] of ['For whoever arrives hungry','For whoever arrives alone'].entries())act(label,()=>{farm.vow11=j+1;advance11('“I’ll carve those words beneath yours.”')});break;
+  for(const [j,label] of ['For the hungry · +10 max stamina','For the lonely · +3 friendship per pet'].entries())act(label,()=>{farm.vow11=j+1;advance11('“I’ll carve those words beneath yours.”')});break;
  case 'light':act('Begin the procession',()=>startFinal11());break
  }
  act('Usual visit · '+(points[normal][4]||'Look around'),()=>talk(true));
@@ -198,7 +202,9 @@ function requests11(r,note=''){
    }:null,'request11'+j]
   }),
   ['Next · '+regionNames11[r%3+1],()=>requests11(r%3+1),'nextArea11']
- ],storyBook11)
+ ],storyBook11);
+ by('counter').querySelector('small').textContent=regionNames11[farm.region]+'   /   '+farm.coins+' COINS';
+ for(const button of by('counter').querySelectorAll('[id^=request11]'))button.style.whiteSpace='pre-line'
 }
 let castStart11,festival11;
 const party11=[['Rosie',.25,25.68,1.55,'Talk to Rosie'],['Hazel',2.93,25.68,1.55,'Talk to Hazel'],['Finn',5.53,25.68,1.55,'Talk to Finn']];
@@ -258,7 +264,8 @@ function buildParty11(){
  piece.ball(0,2.3,0,.49,.67,.49,'ffcd58');piece.disc(0,2.19,0,.51,.11,.51,w.cream);
  for(const y of [2.24,2.41])piece.disc(0,y,0,.51,.026,.51,w.gold);
  const token=piece.finish('Three roads lantern');token.position.set(-2.6,0,-8.12);
- festival11={guests,posts,table:w.finish('Three roads supper'),chair:m,lamps,token,choice:farm.gift11}
+ const nell=resident8('Nell',4,'e59921',mask);nell.position.set(-1.85,0,12.2);
+ festival11={nell,guests,posts,table:w.finish('Three roads supper'),chair:m,lamps,token,choice:farm.gift11}
 }
 function tick11(){
  const i=progress11(),home=playing&&!indoors&&!farm.region,on=home&&i>=16,film=trip7?.party;
@@ -266,9 +273,10 @@ function tick11(){
  if(festival11){
   const g=festival11;
   if(home&&i>=16&&g.choice!==farm.gift11){
-   for(const m of [...g.guests,...g.lamps,g.chair,g.table,g.token,g.posts])m.dispose();
+   for(const m of [g.nell,...g.guests,...g.lamps,g.chair,g.table,g.token,g.posts])m.dispose();
    festival11=null;return tick11()
   }
+  nellTick12(g,on,i);
   g.posts.setEnabled(on&&farm.gift11===1);g.token.setEnabled(home&&i===24);
   g.table.setEnabled(on&&i<24);g.chair.setEnabled(on);
   g.guests.forEach((m,j)=>{
@@ -292,18 +300,20 @@ function tick11(){
  }
  const pin=by('trail11'),b=row11();
  pin.hidden=true;
- if(!b||!playing||screen!=='play'||farm.quiet||indoors||!by('bubble').hidden||!by('lens').hidden||!by('prompt').hidden)return;
+ if(farm.region===3&&beachRoute12||!b||!playing||screen!=='play'||farm.quiet||indoors||!by('bubble').hidden||!by('lens').hidden||!by('prompt').hidden)return;
  if(b[1]!==farm.region){
-  pin.hidden=false;pin.textContent=binding85('KeyG')+' · '+regionNames11[b[1]];
+  pin.hidden=false;const r=b[1],gate=atlas[r+2];
+  pin.textContent=binding85('KeyG')+' · '+regionNames11[r]+(r&&!(farm.travel&1<<(r+2))?' · '+gate[4]+' coins · '+['','Left at the lamps','Beyond Willow Bend','Northeast of Martha'][r]:'');
   return
  }
  if(farm.region===3&&(!ready11()||b[2]==='seam'&&player.position.z<170||b[2]!=='seam'&&player.position.z>170)){
   if(ready11()){pin.hidden=false;pin.textContent=player.position.z<170?'Finn’s pier · Sail to the skerry':'Return to the mainland by boat'}
   return
  }
- const id=destination11(),[,x,z]=points[id],p=player.position,dx=x-p.x,dz=z-p.z;
+ const id=destination11(),p=player.position,lost=b[0]==='market'&&festival11&&V.Distance(p,festival11.nell.position)>4&&!arrived12();
+ const [name,x,z]=lost?['Find Nell',festival11.nell.position.x,festival11.nell.position.z]:points[id],dx=x-p.x,dz=z-p.z;
  const a=shortArc(Math.atan2(dx,dz)-goal[3]-Math.PI);
- pin.textContent=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(a*4/Math.PI)+8)%8]+'  '+points[id][0]+' · '+Math.ceil(Math.hypot(dx,dz))+' m';pin.hidden=false
+ pin.textContent=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(a*4/Math.PI)+8)%8]+'  '+name+' · '+Math.ceil(Math.hypot(dx,dz))+' m';pin.hidden=false
 }
 function whoFirst11(j){return farm.route11===1?[1,0,2][j]:[1,2,0][j]}
 function startFinal11(){
@@ -318,7 +328,7 @@ function startFinal11(){
 function partyFilm11(t){
  const shots=[
   [1.9,1.64,17.5,2.93,1.16,24.4,'Three roads',farm.route11===1?'Hazel leads the woodland call.':'Finn sings the harbour call.'],
-  [5.06,1.67,24.65,2.84,1.26,27.83,'One place left',vow11()],
+  [5.06,1.67,24.65,2.84,1.26,27.83,'Nell’s first evening',vow11()],
   [-1.1,2.8,18.9,2.87,3.65,26.5,'Welcome',farm.gift11===1?'A light for the road.':'A light for the table.'],
   [1.48,4.65,18,2.82,5,26.87,'The three roads','A place at the table, whenever you arrive.']
  ];
@@ -338,4 +348,67 @@ function finishParty11(){
  farm.thread11='complete';farm.coins+=120;farm.relic9+=3;
  settle(-4,-7.74,0);lastPaw=null;focusRoad=-1;
  hintLife('Three roads complete · +120 coins · +3 relics');soundCue(784,.63,.05)
+}
+
+function board12(title,hint,n,draw){
+ panel('THE THREE ROADS   /   WORKSHOP',title,hint,[]);
+ const el=by('counter'),grid=document.createElement('div');
+ grid.style.cssText='display:grid;grid-template-columns:repeat('+n+',1fr);gap:5px;margin:10px auto;width:min(100%,40vh,310px)';
+ el.insertBefore(grid,el.lastElementChild);
+ for(let i=0;i<n*n;i++){
+  const [label,on,click,name]=draw(i),b=document.createElement('button');
+  b.textContent=label;b.id='tile12_'+i;b.setAttribute('aria-label',name+' '+(i+1));
+  b.style.cssText='aspect-ratio:1;margin:0;border-radius:12px;padding:0;font-size:clamp(19px,4vh,32px);background:'+(on?'#ffdb78':'#164e47')+'!important;color:'+(on?'#143d36':'#fff7cf')+'!important;opacity:1';
+  b.disabled=!click;b.onclick=()=>{if(!b.isConnected)return;soundCue(392+i*21,.21,.05);click()};grid.append(b)
+ }
+}
+function mirror12(line,state=0){
+ const mirrors=[1,9,10,6,7,15],path=new Map();
+ let j=0,dir=0;
+ while(j>=0&&j<16&&!path.has(j)){
+  const k=mirrors.indexOf(j);
+  if(k>=0)dir^=state&(1<<k)?1:3;
+  path.set(j,dir);
+  if(j===15&&dir===0){openMenu('play');return advance11(line)}
+  if(dir===0&&j%4===3||dir===2&&j%4===0)break;
+  j+=[1,4,-1,-4][dir]
+ }
+ board12('The missing ray','Turn the mirrors to carry sunlight from the top left through the bottom right and out to the right. Gold shows the live beam.',4,i=>{
+  const k=mirrors.indexOf(i);
+  return [k>=0?(state&(1<<k)?'╲':'╱'):path.has(i)?'→↓←↑'[path.get(i)]:'·',path.has(i),k>=0?()=>mirror12(line,state^(1<<k)):null,k>=0?'Rotate mirror':'Beam']
+ })
+}
+function weave12(line,state,turn=0){
+ const mask=i=>1<<i|(i%3?1<<(i-1):0)|(i%3<2?1<<(i+1):0)|(i>2?1<<(i-3):0)|(i<6?1<<(i+3):0);
+ if(state===undefined)state=511^mask(0)^mask(4)^mask(7);
+ if(state===511){openMenu('play');return advance11(line)}
+ board12('The sun cloth','Make every stitch gold. Pressing a stitch flips it and its neighbours above, below and beside it.'+(turn>=6?' Reopen to reset. Try the top left, centre and bottom middle.':''),3,i=>[state&(1<<i)?'✦':'◇',state&(1<<i),()=>weave12(line,state^mask(i),turn+1),'Flip stitch'])
+}
+function resetNell12(){
+ festival11.nell.position.set(-1.85,0,12.2);festival11.trail=[];festival11.last=gameTime
+}
+function arrived12(){return festival11&&Math.hypot(festival11.nell.position.x-.25,festival11.nell.position.z-25.68)<3.45}
+function nellTick12(g,on,i){
+ const m=g.nell,q=m.position,p=player.position;
+ m.setEnabled(on&&i>=17&&i<=24);if(!m.isEnabled())return;
+ const dt=clamp(gameTime-(g.last??gameTime),0,.08);g.last=gameTime;
+ if(i===17){if(!g.trail||g.trail.length)resetNell12();m.rotation.y=Math.atan2(p.x-q.x,p.z-q.z);return}
+ if(i>18){
+  q.set(1.64,0,25.49);m.rotation.y=Math.PI;
+  talkPose8(m,!!trip7?.party,false);return
+ }
+ const trail=g.trail??=[];let moving=false;
+ if(screen==='play'&&!suspended&&!inWater()){
+  const last=trail.at(-1)||q;
+  if(trail.length<120&&V.Distance(last,p)>.23&&V.Distance(last,p)<4.5&&clearPath(last,p))trail.push(new V(p.x,0,p.z));
+  if(trail.length&&(V.Distance(q,p)>.94||trail.length>6)){
+   const v=trail[0].subtract(q),len=v.length();
+   if(len<.12)trail.shift();
+   else{
+    q.addInPlace(v.scale(Math.min(1,dt*3.64/len)));
+    m.rotation.y+=shortArc(Math.atan2(v.x,v.z)-m.rotation.y)*Math.min(1,dt*10);moving=true
+   }
+  }
+ }
+ talkPose8(m,false,moving)
 }

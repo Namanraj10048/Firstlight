@@ -200,7 +200,7 @@ function living88(dt){
   if(!d.find91){d.find91=findProps91(i?'coin':'seed');d.find91.region=farm.region}
   const yaw=d.root.rotation.y,spot=d.root.position.add(new V(.49*Math.sin(yaw),0,.49*Math.cos(yaw)));
   paw91(d,elapsed,Math.min(1,(elapsed-.45)*5,Math.max(0,(2.35-elapsed)*4)));
-  uncover91(d.find91,spot,yaw,elapsed-.45,2.47);
+  uncover91(d.find91,spot,yaw,elapsed-.45,2.47);d.find91.prize.position.y*=.48;
   if(elapsed<3.04)continue;
   clearFind91(d,i);
   farm[k]=day;d.joy=3.4;interests88[i]=0;

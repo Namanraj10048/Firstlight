@@ -71,20 +71,20 @@ function search9(i,done=false){
  const key=['','hollow9','falls9','cache9'][i],bit=1<<(i-1);
  if(farm[key]===day69())return say(sites9[i][0],'The trail is quiet. Try again tomorrow.');
  if(!done)return search91(i,()=>search9(i,true));
- const bond=[0,1].reduce((n,j)=>n+(resting(j)?0:rank(j)),0),extra=Math.random()<bond*.075;
+ const bond=[0,1].reduce((n,j)=>n+(resting(j)?0:rank(j)),0),extra=Math.random()<bond*.075+(farm.gift11===1?.15:0);
  farm[key]=day69();farm.clues9|=bit;
- const n=1+Number(extra);farm.relic9+=n;farm.seedMagic+=n;
+ const n=1+Number(extra);farm.relic9+=n;const seeds=n+Number(farm.route11===1);farm.seedMagic+=seeds;
  const bonus=Math.random()<.12+.045*bond&&['axe9','pickaxe9','shovel9'].find(k=>farm[k]<5);
  if(bonus)farm[bonus]++;
  soundCue(587,.4);soundCue(880,.6,.05,.18);save();
- say(sites9[i][0]+' · '+['','Moon','Rain','Sun'][i]+' rune',(extra?'Your dogs nose out a second cache. ':'')+'+'+n+' relics · +'+n+' wild seeds.'+(bonus?' Found '+bonus.slice(0,-1)+' Efficiency '+farm[bonus]+'.':'')+(farm.clues9===7?' Take the three runes to the ruins.':' Record the rune in your field notes.'))
+ say(sites9[i][0]+' · '+['','Moon','Rain','Sun'][i]+' rune',(extra?'Your dogs nose out a second cache. ':'')+'+'+n+' relics · +'+seeds+' wild seeds.'+(bonus?' Found '+bonus.slice(0,-1)+' Efficiency '+farm[bonus]+'.':'')+(farm.clues9===7?' Take the three runes to the ruins.':' Record the rune in your field notes.'))
 }
 function forge9(){
  const options=['axe','shovel','pickaxe','fortune'].map((n,i)=>{
   const k=n+'9',max=i===3?3:5,lv=farm[k];
   return [(i===3?'Pickaxe · Fortune':farmTools[n]+' · Efficiency')+' '+lv+'/'+max,lv<max&&farm.relic9?()=>{farm.relic9--;farm[k]++;soundCue(988,.36);save();forge9()}:null,k]
  });
- farmPanel((farm.region===3?'Seaside cave · ':'Ancient ruins · ')+farm.relic9+' relics','One relic per level. Efficiency speeds up each swing. Fortune uncovers extra wild seeds when breaking field rocks. Equip the tool to see its glow.',options)
+ farmPanel((farm.region===3?'Seaside cave · ':'Ancient ruins · ')+farm.relic9+' relics','One relic per level. Efficiency adds 5% damage per level and speeds up each swing. Fortune uncovers extra wild seeds when breaking field rocks. Equip the tool to see its glow.',options)
 }
 function dial9(step=0){
  if(farm.ruin9)return forge9();

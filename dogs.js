@@ -26,7 +26,7 @@ function buildDogs(){
     if(brown){
      w.ball(d*.214,-.188,-.028,.163,.325,.21,ear);
      w.ball(d*.234,-.196,.01,.132,.269,.14,'361508');
-     w.ball(d*.102,.053,.166,.086,.035,.042,tan)
+     w.ball(d*.091,-.003,.114,.081,.039,.063,tan)
     }else{
      const earShape=[[0,.93],[.28,1],[.72,.55],[.95,.21],[1,.07]];
      w.solid(d*.164,.081,-.05,.212,.324,.153,ear,earShape,true);
@@ -268,7 +268,7 @@ function petFrame(dt){
   d.root.position.copyFrom(from);d.root.rotation.y=0;sitDog(d,true)
  }
  stop88();if(s.aborted){petScene=null;openMenu('play');return}
- markLife(2);const key=bondKey(i),old=rank(i),gain=Math.min(5,100-farm[key]);
+ markLife(2);const key=bondKey(i),old=rank(i),gain=Math.min(farm.vow11===2?8:5,100-farm[key]);
  farm[key]+=gain;
  petScene=null;openMenu('play');save();
  say(d.name+'  ·  '+(old<rank(i)?'Level up!  ':'')+'Friendship '+rank(i)+'/5'+(gain?'  (+'+gain+')':''),i?'Evee lifts a white paw and leans against you.':'Pompy leans into the scratch behind one floppy ear. That tail has a mind of its own!')
