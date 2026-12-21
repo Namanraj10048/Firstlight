@@ -73,7 +73,7 @@ function openMenu(name){
  if(name==='pause'){
   by('saveText').textContent=blocked||'';
   by('pausePlace').textContent=farm.region?atlas[farm.region+2][0]:indoors?'Cottage':player.position.x>26?'Willow Bend':player.position.x>14?'Market':'Marigold Farm';
-  by('pauseGoal').textContent=farm.finished?'Free play':'Chapter '+chapter()+'  ·  '+objective()[1]
+  by('pauseGoal').textContent=farm.finished?storyTitle11():'Chapter '+chapter()+'  ·  '+objective()[1]
  }
  if(name==='welcome'){
   by('restart').hidden=!loaded||!!blocked;

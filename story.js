@@ -2,7 +2,7 @@
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults(),...marketDefaults()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults(),...marketDefaults(),...defaults11()});
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
@@ -58,19 +58,21 @@ function task(){
  ['We lit the lanterns for the Firstlight Gathering.',farm.lesson?'Elias shared his turnip seeds.':'',farm.harvests?'My first crop went into storage.':'',farm.sales?'Martha bought my first harvest.':'',farm.gift==='root'?'I gave Elias a turnip for the village soup.':farm.gift==='bread'?'I paid for bread to go with the village soup.':''].filter(Boolean);
  if(farm.gift)past.unshift(farm.dug?'My deep bed grows carrots and potatoes. Check inventory for the harvest.':'Elias left a wooden shovel and seeds at the deep bed west of the turnips.');
  past.unshift(...stopNotes(),...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+chapterProgress()+'<p>Guide · '+lessons8[c]+'<small>1 Shovel · 2 Pickaxe · 3 Axe · 4 Bucket · 5 Shears · C Camera · H Horse · G Map · F Farm</small></p>'+past.map(t=>'<p>✓ '+t+'</p>').join('');
+ journal11();
  by('closeBook').textContent=indoors?'Back to the cottage':'Back to the farm'
 }
 function journal(){
  if(screen==='journal'){openMenu('play');return}
  if(screen==='play'){closeTalk();if(screen!=='play')return;task();openMenu('journal')}
 }
+by('thread11').onclick=()=>{openMenu('play');storyBook11()};
 by('task').onclick=by('closeBook').onclick=journal;
 function say(name,text){
  const who=name.split('·')[0].trim();
  const id=villagerNames.indexOf(who),visitor=locals8.indexOf(who);
  if(id>=0)murmur(castIds[id],text);
  else if(visitor>=0)murmur(castIds[visitor%4],text);
- else if(['Oliver','Fern','Hazel','Marina','Hugo','Coral'].includes(who))murmur(who==='Oliver'?5:6,text);
+ else if(['Oliver','Fern','Hazel','Marina','Hugo','Coral','Rosie','Lily','Arthur','Eleanor'].includes(who))murmur(who==='Oliver'?5:6,text);
  by('speaker').textContent=name;by('line').textContent=text;
  by('bubble').hidden=false;pad.clear();walk(0);task();prompt();save()
 }
@@ -122,7 +124,7 @@ function panel(kicker,title,text,choices){
  else if(/Martha|EAST MARKET/.test(kicker+title))murmur(6,text);
  else if(!indoors&&castIds.includes(speakerId)&&/Martha|Elias|Rowan|Pip/.test(kicker+title+text))murmur(speakerId,text);
  walk(0);openMenu('counter');
- const el=by('counter');el.replaceChildren();
+ const el=by('counter');el.classList.remove('chapter11');el.replaceChildren();
  function add(tag,t){const a=document.createElement(tag);a.textContent=t;el.append(a);return a}
  add('small',kicker);add('h2',title);add('p',text);
  for(const [label,act,id] of choices){

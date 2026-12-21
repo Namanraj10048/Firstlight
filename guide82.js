@@ -72,7 +72,7 @@ function money82(back){
  book82('Earn coins','Follow the east road from Pip’s lamps to Martha. Press E to trade. '+(farm.gift?'Choose Sell produce for crops. ':'Follow the journal to grow and sell your first row. ')+'Turnips sell for 4 coins each.\n\n'+(farm.gift?'Choose Animal goods, wheat & supplies to sell a whole stack.':'Help Elias with the soup to progress. Save animal goods for Martha.')+'\n'+(total?piles.map(([k,v])=>farm[k]+' '+k+' · '+farm[k]*v+' coins').join('\n')+'\nTotal if sold · '+total+' coins':'Milk 8 · Eggs 5 · Wool 14 · Wheat 4 · Wood 2 each')+'\n\nKeep ingredients you need for meals.',[route82(6)],back)
 }
 function guide82(){
- const c=chapter(),next=farm.finished?'Free play · Check your daily farm rewards.':objective()[2];
+ const c=chapter(),next=farm.finished?storyTitle11():objective()[2];
  book82('Game guide',next+'\n'+order82.filter(bought).length+' / 7 farm improvements owned',[
   ['Grow your farm\nBarn, extra field & more',()=>buildMenu(guide82),'grow82'],
   ['Earn coins\nPrices & directions',()=>money82(guide82),'guideMoney82'],

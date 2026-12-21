@@ -389,7 +389,7 @@ function coastTick10(dt){
  g.guide.setEnabled(farm.azure<11&&screen==='play'&&d>2.3&&!inWater()&&by('bubble').hidden);
  if(d>2.3)g.guide.position.set(p.x+2*(x-p.x)/d,height10(p.x,p.z)+.87+.15*Math.sin(t*3),p.z+2*(z-p.z)/d);
  const el=by('coastGuide');
- el.hidden=farm.azure===11||screen!=='play'||!by('bubble').hidden||!by('lens').hidden||!by('prompt').hidden;
+ el.hidden=!!(row11()&&(row11()[1]!==3||ready11()))||farm.azure===11||screen!=='play'||!by('bubble').hidden||!by('lens').hidden||!by('prompt').hidden;
  const line=label+' · '+Math.round(d)+' m';
  if(el.textContent!==line)el.textContent=line;
  if(screen==='play'&&p.x>51&&p.x<81&&p.z>128){

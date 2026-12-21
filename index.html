@@ -6,9 +6,17 @@
 <meta name="theme-color" content="#244f43">
 <title>Firstlight · The Growing World</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=100">
+<link rel="stylesheet" href="style.css?v=110">
 <style>
 #hud .ready91{position:fixed;transform:translate(-50%,-100%);pointer-events:none;background:#ffdc43;color:#32210f;border:2px solid #fff9d9;box-shadow:0 0 0 2px #55340d,0 4px 7px #22100077;border-radius:50%;width:29px;height:29px;text-align:center;font:1000 24px/29px Arial,sans-serif}
+</style><style>
+#trail11{position:fixed;top:18%;left:50%;transform:translateX(-50%);font:bold 14px Georgia;color:#fff4c8;background:#254339ed;border:1px solid #f5c875;border-radius:15px;padding:6px 13px;white-space:nowrap;pointer-events:none}
+#thread11{flex:none;background:#214c46;color:#ffeab9;border:1px solid #c39a52;padding:8px 12px;min-height:33px}
+#counter.chapter11{background:linear-gradient(143deg,#163b40,#2e5650);border:2px solid #e7bc70;padding:clamp(18px,4vw,46px);text-align:center}
+#counter.chapter11 :is(h2,small,p){color:#fff2c9}
+#counter.chapter11 h2{font:italic bold clamp(24px,4vw,39px) Georgia}
+#counter.chapter11 p{line-height:1.56}
+#counter.chapter11::before{content:"☼";font:40px Georgia;color:#ffd278}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -114,7 +122,7 @@
 #journal button{font-size:14px;padding:9px}
 #journal #entries{min-height:80px}
 @media(max-width:720px){#coach8{top:213px;font-size:11px}#slots8{bottom:55px}#hud:has(#slots8:not([hidden])) :is(#prompt,#hint,#roads8){bottom:129px}#slots8 small{font-size:9px}}
-</style><span id="coastGuide" hidden style="position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#103d50ed;color:#ffedb2;padding:6px 14px;border:1px solid #e2c482;border-radius:18px;font:bold 13px Georgia;pointer-events:none"></span><div id="slots8"  hidden></div><div id="coach8" hidden></div><div id="roads8" hidden>← Western Market　 ·　 East Market →<br><small>G　Explore the valley</small></div><div id="luck8" hidden></div><div id="news" hidden></div><button id="almanac83">Farm almanac · F</button><button id="farmBook" title="Farm almanac and food (F)"><span id="strengthLabel"></span><progress id="strength" max="100" value="100"></progress></button><button id="dogs" hidden>Dogs · B</button>
+</style><span id="trail11" hidden></span><span id="coastGuide" hidden style="position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#103d50ed;color:#ffedb2;padding:6px 14px;border:1px solid #e2c482;border-radius:18px;font:bold 13px Georgia;pointer-events:none"></span><div id="slots8"  hidden></div><div id="coach8" hidden></div><div id="roads8" hidden>← Western Market　 ·　 East Market →<br><small>G　Explore the valley</small></div><div id="luck8" hidden></div><div id="news" hidden></div><button id="almanac83">Farm almanac · F</button><button id="farmBook" title="Farm almanac and food (F)"><span id="strengthLabel"></span><progress id="strength" max="100" value="100"></progress></button><button id="dogs" hidden>Dogs · B</button>
 <div class="left group"><button class="round" aria-label="Pause" title="Pause (Esc)" data-open="pause"><svg><use href="#stop"/></svg></button><button class="round" aria-label="Mute" id="mute" title="Mute (M)"><svg><use href="#audio"/></svg></button><button id="map7" class="round">Map · G</button><span id="save" role="status"></span></div>
 <div class="right">
 <div class="date"><svg><use id="phase" href="#sun"/></svg><span id="date"></span><span id="time"></span><span class="coin" title="Coins"><svg aria-hidden="true" viewBox="0 0 32 32" style="width:23px;height:23px;stroke:#9a490b;stroke-width:1.8;stroke-linecap:round"><circle cx="16" cy="16" r="14.7" fill="#ffbf29"/><circle cx="16" cy="16" r="12.5" fill="#ffdd64" stroke="#fff1a0"/><path d="M9 20a7 7 0 0 1 14 0Z" fill="#ed8820"/><path d="M16 6v3M9 8l2 3M23 8l-2 3M5 14l3 1M27 14l-3 1M6 20h20M11 24h10"/></svg><span id="balance84">0</span></span></div>
@@ -153,7 +161,7 @@
 #places83{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #places83 span{position:absolute;transform:translate(-50%,-100%);background:#183e33ec;color:#fff7d3;font:600 11px system-ui;padding:3px 7px;border:1px solid #eabd6e;border-radius:12px;white-space:nowrap}
 </style><div id="job83" hidden><button id="cancel83">Cancel</button><span id="jobLabel83"></span> · <span id="seconds83"></span><progress id="work83" max="1"></progress></div>
-<div id="layer" hidden><section class="panel" id="counter" hidden></section><section class="panel" id="journal" hidden><small>CHAPTER 1 &nbsp; / &nbsp; FARM JOURNAL AND UPGRADES</small><h2>A New Beginning</h2><div id="entries"></div><div style="display:flex;gap:6px"><button id="fieldNotes8">Field notes</button><button id="visits8">Neighbours</button><button id="choosePath">My path</button></div><button id="upgrades83">Farm upgrades</button><button id="journalGuide82">Game guide &amp; unlocks</button><button id="closeBook" class="primary">Back to the farm</button></section>
+<div id="layer" hidden><section class="panel" id="counter" hidden></section><section class="panel" id="journal" hidden><small>CHAPTER 1 &nbsp; / &nbsp; FARM JOURNAL AND UPGRADES</small><h2>A New Beginning</h2><button id="thread11" hidden>Three roads</button><div id="entries"></div><div style="display:flex;gap:6px"><button id="fieldNotes8">Field notes</button><button id="visits8">Neighbours</button><button id="choosePath">My path</button></div><button id="upgrades83">Farm upgrades</button><button id="journalGuide82">Game guide &amp; unlocks</button><button id="closeBook" class="primary">Back to the farm</button></section>
 <section id="pause" class="panel" hidden>
 <div class="kicker" id="pausePlace"></div><h2>Paused</h2><strong id="pauseGoal"></strong>
 <div id="calendar"></div>
@@ -189,18 +197,18 @@ addEventListener('error',e=>{if(!window.done)failure(e)},true)
 <script src="vendor/babylon.js"></script>
 <script src="vendor/babylon.glTF2FileLoader.min.js"></script>
 <script src="data/garden.js"></script>
-<script src="lanes.js?v=100"></script>
-<script src="art.js?v=100"></script>
-<script src="world.js?v=100"></script>
-<script src="audio.js?v=100"></script>
+<script src="lanes.js?v=110"></script>
+<script src="art.js?v=110"></script>
+<script src="world.js?v=110"></script>
+<script src="audio.js?v=110"></script>
 <script src="calendar.js"></script>
 <section id="eventCard" role="dialog" aria-live="polite" hidden>
 <div><h2 id="eventTitle"></h2><p id="eventLine"></p></div><button id="eventNext" class="primary"></button>
 </section>
 <div id="tour" hidden><strong>Willow Bend</strong><button id="skipTour">Skip overview · Esc</button></div>
-<script src="village.js?v=100"></script><script src="gathering.js?v=100"></script><script src="journey.js?v=100"></script><script src="dogs.js?v=100"></script><script src="cinema.js?v=100"></script><script src="crops.js?v=100"></script><script src="homestead.js?v=100"></script><script src="life.js?v=100"></script><script src="town.js?v=100"></script><script src="play.js?v=100"></script><script src="atlas.js?v=100"></script><script src="guide8.js?v=100"></script><script src="guide82.js?v=100"></script><script src="square.js?v=100"></script><script src="market81.js?v=100"></script><script src="coast10.js?v=100"></script><script src="woods9.js?v=100"></script><script src="story.js?v=100"></script><script src="cottage.js?v=100"></script><script src="state.js?v=100"></script>
-<script src="daylight.js?v=100"></script>
-<script src="settings.js?v=100"></script>
-<script src="controls.js?v=100"></script>
-<script src="summer.js?v=100"></script><script src="villagers.js"></script><script src="market.js?v=100"></script><script src="conversation.js?v=100"></script><script src="layout.js?v=100"></script><script src="album83.js?v=100"></script><script src="activities83.js?v=100"></script><script src="care84.js?v=100"></script><script src="valley85.js?v=100"></script><script src="work86.js?v=100"></script><script src="valley87.js?v=100"></script><script src="living88.js?v=100"></script><script src="game.js?v=100"></script>
+<script src="village.js?v=110"></script><script src="gathering.js?v=110"></script><script src="journey.js?v=110"></script><script src="dogs.js?v=110"></script><script src="cinema.js?v=110"></script><script src="crops.js?v=110"></script><script src="homestead.js?v=110"></script><script src="life.js?v=110"></script><script src="town.js?v=110"></script><script src="play.js?v=110"></script><script src="atlas.js?v=110"></script><script src="guide8.js?v=110"></script><script src="guide82.js?v=110"></script><script src="square.js?v=110"></script><script src="market81.js?v=110"></script><script src="coast10.js?v=110"></script><script src="woods9.js?v=110"></script><script src="threeRoads11.js?v=110"></script><script src="story.js?v=110"></script><script src="cottage.js?v=110"></script><script src="state.js?v=110"></script>
+<script src="daylight.js?v=110"></script>
+<script src="settings.js?v=110"></script>
+<script src="controls.js?v=110"></script>
+<script src="summer.js?v=110"></script><script src="villagers.js"></script><script src="market.js?v=110"></script><script src="conversation.js?v=110"></script><script src="layout.js?v=110"></script><script src="album83.js?v=110"></script><script src="activities83.js?v=110"></script><script src="care84.js?v=110"></script><script src="valley85.js?v=110"></script><script src="work86.js?v=110"></script><script src="valley87.js?v=110"></script><script src="living88.js?v=110"></script><script src="game.js?v=110"></script>
 </body></html>

@@ -114,6 +114,7 @@ function depart7(i,pay,returning=false){
 }
 function finish7(){
  if(!trip7)return;
+ if(trip7.party)finishParty11();
  if(farm.region===3)arrive10();
  trip7=null;by('roadScene').hidden=true;openMenu('play');task();prompt();save()
 }
@@ -122,6 +123,7 @@ function film7(dt){
  const t=trip7.time+=dt,k=t/trip7.duration;
  by('shade7').style.opacity=Math.max(0,1-t/.64);
  if(k>=1)return finish7();
+ if(trip7.party)return partyFilm11(t);
  if(!trip7.first)return poseCamera();
  if(farm.region===3)return film10(t,k);
  const v=smoothWeight(k),end=smoothWeight((k-.52)/.48),r=farm.region;

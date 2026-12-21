@@ -209,6 +209,14 @@ function buildRides(){
 function peopleFree(x,z){
  if(!free(x,z)||!indoors&&inWater()!==pond(x,z))return false;
  const apart=(a,b,r)=>Math.hypot(x-a,z-b)>=r||Math.hypot(x-a,z-b)>Math.hypot(player.position.x-a,player.position.z-b);
+ if(!indoors&&!farm.region&&progress11()>=16){
+  if(!apart(2.85,27.94,.59))return false;
+  if(progress11()<24){
+   if(!party11.every(([,a,b])=>apart(a,b,.62)))return false;
+   const gap=(a,b)=>Math.hypot(Math.max(0,Math.abs(a-2.86)-3.96),Math.max(0,Math.abs(b-26.9)-.67));
+   if(gap(x,z)<.29&&gap(x,z)<=gap(player.position.x,player.position.z))return false
+  }
+ }
  if(!indoors&&farm.region===1)return people8.every(m=>apart(m.position.x,m.position.z,.62));
  return indoors?!farm.home||apart(.84,-1.21,.62):towns.every(({actor:{root}})=>!root.isEnabled()||apart(root.position.x,root.position.z,.69))
 }
