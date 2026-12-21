@@ -48,6 +48,18 @@ async function meadow(){
  float dapple=sin(u.x*6.+sin(u.y*5.+time))+sin(u.y*7.3+time*.7);
  g*=vec3(.99,1.034,.97)*(.95+.07*breeze+.044*dapple*canopy);
  g=mix(g,g*vec3(.74,.81,.87)+vec3(.038,.054,.072)*breeze,season87.w);
+ float edge14=1.-smoothstep(.08,.48,abs(path));
+ float grain14=sin(u.x*18.+sin(u.y*12.))*cos(u.y*21.+sin(u.x*7.));
+ g+=vec3(.048,.038,.009)*grain14*edge14;
+ float bank14=sin(u.x*.46+time*.096+sin(u.y*.56))+cos(u.y*.82+time*.13);
+ g*=1.-.087*smoothstep(.72,1.94,bank14);
+ if(season87.w>.1){
+   float pool14=sin(u.x*3.7+sin(u.y*4.))+cos(u.y*5.2+sin(u.x*2.));
+   float wet14=smoothstep(.87,1.38,pool14+.11*grain14)*(1.-smoothstep(-.2,.16,path));
+   float sky14=pow(1.-abs(normalize(eye-p).y),2.);
+   float ring14=sin(length(fract(u*1.8)-.5)*42.-time*9.);
+   g=mix(g,vec3(.44,.61,.68)+.18*sky14+.034*ring14,wet14*.67);
+ }
  g*=1.-.21*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
  g*=1.-.17*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-shadowWeight*min(1.,ao)*vec3(.703,.615,.35);
@@ -83,6 +95,9 @@ async function meadow(){
  float amount=smoothstep(.5,.69,v+.17*air87.z)*smoothstep(.01,.21,n.y);
  vec3 wool=mix(vec3(.84,.88,.95),vec3(1.,.99,.91),smoothstep(.55,.74,v))*tint;
  c=mix(c,wool*(1.-.64*night),amount*.88);
+ float rim14=4.*amount*(1.-amount);
+ c+=vec3(1.,.63,.28)*rim14*exp(-r*2.6)*.49*(1.-night);
+ c+=vec3(.3,.134,.044)*gold*exp(-abs(n.y)*6.);
  c=mix(c,vec3(.56,.63,.7)*tint,air87.z*.47);
  gl_FragColor=vec4(c,1.);}`},{attributes:['position'],uniforms:['worldViewProjection','tint','gold','air87']});
  skyLight=skyMat;

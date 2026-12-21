@@ -29,10 +29,17 @@ void main(){
  fade=treeOpacity;
 #endif
  vec4 wp=finalWorld*vec4(position,1.);p=wp.xyz;
+ if(kind==4. && position.y>1.45){
+   float crown=smoothstep(1.45,4.9,position.y);
+   float gust=sin(breeze*.91+p.z*.41+sin(p.x*.7))+.22*sin(breeze*2.8+p.y*2.3);
+   wp.xz+=vec2(.083,.031)*crown*gust*actor87.w;p=wp.xyz;
+ }
  if(kind==8.){
    float tip=smoothstep(.025,.32,position.y);
    vec2 v=p.xz-actor87.xz;
    vec2 bend=normalize(v+vec2(.001))*max(0.,.72-length(v))*.46;
+   float swath=sin(p.x*.41+p.z*.87+breeze*1.28);
+   bend+=vec2(.054,.018)*swath*swath*swath*actor87.w;
    float wave=sin(p.x*1.42+p.z*.57+breeze*1.7)+.43*sin(4.*p.z+breeze*2.4);
    wp.xz+=tip*(bend+vec2(.039,.016)*wave*actor87.w);p=wp.xyz;
  }
@@ -114,6 +121,12 @@ void main(){
    float depth=air87.w>2.5?smoothstep(105.8,117.,p.z):1.-smoothstep(.52,1.,length((uv-vec2(-5.1,22.7))/vec2(4.57,3.65)));
    col=mix(vec3(.22,.77,.72),vec3(.039,.39,.54),depth)+.024*wave;
    col=mix(col,vec3(.8,.92,.98),.69*fresnel);
+   vec2 ripples=vec2(sin(uv.x*4.+wave+breeze),cos(uv.y*5.-breeze*1.26+wind));
+   vec3 surface=normalize(vec3(.09*ripples.x,1.,.12*ripples.y));
+   float trail=pow(max(0.,dot(reflect(-dir,surface),normalize(vec3(cos(air87.y),abs(sin(air87.y))+.08,-.46)))),36.);
+   col+=vec3(1.,.84,.51)*trail*(.35+.21*wind)*(1.-air87.z);
+   float lace=1.-smoothstep(.008,.048,abs(depth-.155-.034*wave-.013*wind));
+   col+=vec3(.39,.52,.53)*lace*smoothstep(-.6,1.,ripples.x+ripples.y);
    col+=vec3(.76,.86,.83)*(.48*foam+.43*shine+.26*(1.-smoothstep(.01,.08,abs(depth+.022*wave-.09))));
  }
  if(air87.w>1.5&&air87.w<2.5&&p.y<.09&&kind==0.){
@@ -139,6 +152,11 @@ void main(){
    beam+=smoothstep(1.47,1.98,sin(lane.x*1.7+sin(lane.y*.76)+air87.x*.12)+cos(lane.y*1.2));
   }
   col+=vec3(1.,.86,.48)*beam*.036*smoothstep(.7,7.,distance(p,eye))*(1.-air87.z);
+ }
+ if(kind==4.||kind==8.){
+  float back=max(0.,dot(-dir,sun));
+  float rim=smoothstep(.42,1.,back)*(.24+.76*edge);
+  col+=vec3(.29,.21,.065)*rim*(1.-air87.z)*smoothstep(.1,.65,height);
  }
  float opacity=1.;
  if(clearView85.w>.5 && p.y>.12 && kind>=5. && kind<=7.){
