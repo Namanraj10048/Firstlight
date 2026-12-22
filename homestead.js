@@ -90,6 +90,7 @@ function farmBook(){
  farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
  '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the lane from the corn are three Northern Fields.'+
  (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
+  ['Field journal · Fishing, trails & museum',discoveries30,'discovery30'],
   ['Farm dashboard',()=>dashboard27(),'dashboard27'],
   ['Farm automation',hub24,'hub24'],
   ['Crafting · 29 recipes',craft20,'craft20'],

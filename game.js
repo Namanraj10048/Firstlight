@@ -27,6 +27,7 @@ function nearest(){
   for(let i=roadStart+3;i<first8;i++)if(distanceTo(i)<points[i][3])return i;
   return -1
  }
+ if(nearMuseum30())return -20;
  const pet18=close18();if(pet18>=0)return -4-pet18;
  if(farm.thread11==='seat'&&distanceTo(castStart11+3)<1.9)return castStart11+3;
  const guest=partyNear11();if(guest>=0)return guest;
@@ -58,7 +59,7 @@ function prompt(){
   points[deepId][4]=farm.gift?gardenLabel():"Inspect deep bed";
   points[7][4]=!farm.lesson?'Inspect the soil':farm.turnSoil?'Shovel the turnip row':!farm.readyAt?'Plant turnips':clock.elapsed>=farm.readyAt?'Harvest turnips':'Tend turnips'
  }
- const label=!indoors&&next>=0&&next===destination11()&&ready11()?row11()[3]:next===-3?(farm.region===3?'Leave the water':'Exit pond'):next===-2?(bought(6)&&!farm.region?'Swim or launch boat':'Swim') :next<=-4?'Care for '+herd18[-4-next][0]:next<0?'':farm.shed85?next?(farm.shed85===7?'Collect wild seed':'Collect milk'):'Go outside':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
+ const label=!indoors&&next>=0&&next===destination11()&&ready11()?row11()[3]:next===-3?(farm.region===3?'Leave the water':'Exit pond'):next===-2?(bought(6)&&!farm.region?'Swim or launch boat':'Swim') :next===-20?'Visit museum':next<=-4?'Care for '+herd18[-4-next][0]:next<0?'':farm.shed85?next?(farm.shed85===7?'Collect wild seed':'Collect milk'):'Go outside':farm.shop?next?'Talk to '+shops8[farm.shop-1][1]:'Leave '+shops8[farm.shop-1][0]:indoors&&farm.home?next?"Chat with "+villagerNames[farm.home-1]:"Return to Lantern Row":indoors?furnishings[next][4]:activeStop()?.[1]===next?objective()[1]:points[next][4];
  if(next!==-1&&(next!==near||by('prompt').dataset.label!==label)){const el=by('prompt');el.dataset.label=label;el.innerHTML='<kbd>'+binding85('KeyE')+'</kbd>'+el.dataset.label}
  near=next;
  by('map7').hidden=indoors||!by('bubble').hidden;by('dogs').hidden=indoors||!by('bubble').hidden||next>=0||mode!==0;
@@ -77,7 +78,7 @@ function talk(normal=false){
  if(!by('bubble').hidden){closeTalk();return}
  if(screen!=='play')return;if(farm.shed85){const n=shedNear85();return n===0?shedDoor85(0):n===1?townTalk(farm.shed85,true):undefined}if(farm.shop){prompt();return near===0?door8(-1):near===1?counter8():undefined}if(indoors)return roomTalk();
  if(shoreExit85())return farmPanel(farm.region===3?'Azure Coast':farm.region===2?'Veil Falls':'Lantern Pond','Step out onto the bank?',[[farm.region===3?'Return to shore':'Exit pond',bank85,'exit85'],['Stay in the water',()=>{},'stay85']]);
- if(shore8())return swim8();const i=nearest();if(i<=-4)return animal18(-4-i);if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
+ if(shore8())return swim8();const i=nearest();if(i===-20)return museum30();if(i<=-4)return animal18(-4-i);if(i<0)return;if(i===3&&farm.letter)return crossDoor(true);
  if(normal!==true&&i===destination11())return interact11(i);
  if(i===castStart11+3)return say('Nell','I can hear the bells but I can’t see the table.');
  if(i>=castStart11)return guest11(i-castStart11);
@@ -132,12 +133,12 @@ function tick(){
  for(let i=0;i<6;i++)look[i]+=(i===3?shortArc(goal[i]-look[i]):goal[i]-look[i])*ease;
  animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera();if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
- living88(dt);tick9();coastTick10(dt);tick11();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw23();tick24();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
+ living88(dt);tick9();coastTick10(dt);tick11();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw23();draw30();tick24();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M27 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M30 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

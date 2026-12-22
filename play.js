@@ -209,6 +209,7 @@ function buildRides(){
 function peopleFree(x,z){
  if(!free(x,z)||!indoors&&inWater()!==pond(x,z))return false;
  const apart=(a,b,r)=>Math.hypot(x-a,z-b)>=r||Math.hypot(x-a,z-b)>Math.hypot(player.position.x-a,player.position.z-b);
+ if(!indoors&&!farm.region&&Math.abs(x+3)<2.45&&Math.abs(z-29.4)<1.02&&Math.min(1.02-Math.abs(z-29.4),2.45-Math.abs(x+3))>=Math.min(1.02-Math.abs(player.position.z-29.4),2.45-Math.abs(player.position.x+3)))return false;
  if(sites19.some(([a,b],i)=>solid19(i,farm["site19_"+i],x,z)&&!apart(a,b,.72)))return false;
  if(!indoors&&!farm.region&&progress11()>=16){
   if(!apart(2.85,27.94,.59))return false;

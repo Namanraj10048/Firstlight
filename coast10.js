@@ -71,7 +71,7 @@ function fish10(coast=true){
  begin86('fish',0,0,()=>{
   farm.catch86++;farm.fish10++;energy=Math.min(capacity86(),energy+8);
   if(coast&&farm.azure===2)farm.azure=farm.shared10?4:3;
-  say(coast?'Silver bream':'Pond perch','Fish stored · '+farm.fish10+'/24. +8 stamina. '+(coast?quest10[farm.azure][1]:'Use B to feed your dogs.'))
+  say(landed28(coast),'Fish stored · '+farm.fish10+'/24. +8 stamina. '+(coast?quest10[farm.azure][1]:'Use B to feed your dogs.'))
  })
 }
 function recipe10(cafe){
