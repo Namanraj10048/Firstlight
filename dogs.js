@@ -178,6 +178,12 @@ function dogTick(dt){
   head.rotation.x=-.1+.3*stride+.07*Math.sin(t*2.7);
   tail.rotation.y=(d.joy?.92:.55)*Math.sin(t*(d.joy?15:7));
   dog87(d,i,t,dt,stride);character88(d,i,t,stride);pos.y=(farm.region===3?height10(pos.x,pos.z):0)+.012*stride*(1-Math.cos(2*d.gait))
+  if(d.trick18>0){
+   d.trick18=Math.max(0,d.trick18-dt);
+   const u=1-d.trick18/2;
+   if(!i){root.rotation.y=d.start18+Math.PI*2*u;pos.y+=.18*Math.sin(Math.PI*u)**2}
+   else{legs[0][0].rotation.x=-1.2*Math.sin(Math.PI*u);head.rotation.z=.38*Math.sin(3*Math.PI*u)}
+  }
  }
 }
 

@@ -58,7 +58,7 @@ function careLabel(k){
 }
 function tendAnimal(index){
  const [name,k,tool,verb,minutes]=livestock[index],care=k+'Care',timer=k+'Time';
- const bits=farm[care],left=dueIn(timer),qty=tool?1+farm[tool]:2;
+ const bits=farm[care],left=dueIn(timer),qty=(tool?1+farm[tool]:2)+Number(farm["friend18_"+index]>=5);
  const buttons=[];
  if(bits!==3){
   for(const [bit,label] of [[1,k==='eggs'?'Scatter grain':'Offer hay'],[2,'Fill water bowl']]){
@@ -76,7 +76,7 @@ function tendAnimal(index){
    if(farm[k]+qty>24)return say('Storage full','Make space for '+qty+' '+k+'. Your produce will wait.');
    if(!canWork(3))return;
    begin86(tool==='bucket'?'milk':tool?'shear':'eggs',0,0,()=>{if(tool)useTool(tool);
-   farm[k]+=qty;farm[care]=farm[timer]=0;
+   farm["friend18_"+index]=Math.min(5,farm["friend18_"+index]+1);farm[k]+=qty;farm[care]=farm[timer]=0;
    farmDone(name,'You collect '+qty+' '+k+'. Feed and water '+name+' again to begin another cycle.',3)
   })},'collectGoods'])
  }
@@ -90,6 +90,9 @@ function farmBook(){
  farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
  '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the lane from the corn are three Northern Fields.'+
  (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
+  ['Friends on Four Legs',pasture18,'pasture18'],
+  ['Home Sweet Home',home19,'home19'],
+  ['Made by Hand',craft20,'craft20'],
   ['Seasonal farming · Fields & crates',almanac17,'seasonal17'],
   ['Season calendar · Forecast & day speed',forecast16,'forecast16'],
   [(farm.postDay88===day69()?'Read again · ':'✉ Letter from ')+villagerNames[mail88()[0]],letter88,'mail88'],
