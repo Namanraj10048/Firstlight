@@ -46,7 +46,7 @@ function restore(){
    // A damaged legacy checkpoint must not prevent trying the backup.
    try{
    let s=JSON.parse(raw);
-   if(s?.version>25){blocked='Newer save protected';return}
+   if(s?.version>26){blocked='Newer save protected';return}
    if(s?.version===2||s?.version===1)delete s.farm;
    if(s?.version===1)s={...s,version:2,elapsed:clock.elapsed};
    if(s?.version===3&&s.farm)s={...s,version:4,farm:{...s.farm,stage:0,deal:''}};
@@ -137,7 +137,7 @@ function preferences(){
  try{localStorage.setItem(keyName+'.options',JSON.stringify(prefs))}catch{blocked='Storage unavailable'}
 }
 function snapshot(){
- return {indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:25,offset16:clock.offset16,rate16:clock.rate16,elapsed:clock.elapsed,position:[player.position.x,player.position.z,petScene?.start??player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
+ return {indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:26,offset16:clock.offset16,rate16:clock.rate16,elapsed:clock.elapsed,position:[player.position.x,player.position.z,petScene?.start??player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
 }
 function save(checkpoint){
  if(activityNow83&&checkpoint!==activityNow83||!playing||!window.done||screen==='supper'||screen==='raising'||screen==='passage'&&!completedPassage)return;

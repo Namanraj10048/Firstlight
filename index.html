@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#244f43">
 <title>Firstlight · The Growing World</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=250">
+<link rel="stylesheet" href="style.css?v=270">
 <style>
 #hud .ready91{position:fixed;transform:translate(-50%,-100%);pointer-events:none;background:#ffdc43;color:#32210f;border:2px solid #fff9d9;box-shadow:0 0 0 2px #55340d,0 4px 7px #22100077;border-radius:50%;width:29px;height:29px;text-align:center;font:1000 24px/29px Arial,sans-serif}
 </style><style>
@@ -22,6 +22,13 @@ body .panel button:not(.primary):enabled:not(.date),body #job83 button:enabled,b
 body #job83 #pads86 button:enabled{min-height:44px;font:bold 17px system-ui;border:1px solid #8ed8ad}
 body #job83 #pads86 button.hot86:enabled,body #job83 #pads86.bite12 button:enabled{background:#087347;outline:2px solid #ffda79}
 body .panel button:enabled:hover,body #job83 button:enabled:hover{filter:brightness(1.18)}
+</style><style>
+.stats27{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stats27 div{padding:10px 2px;background:#f3e6c4;border-radius:13px;font-size:13px;text-align:center;color:#674427}
+.stats27 strong{display:block;color:#175544;font-size:24px}
+#counter #dash27_ready:enabled{background:#216e54;color:white}
+#counter #dash27_blocked:enabled{background:#984422;color:white}
+@media(max-width:470px){#counter:has(.stats27) .grid82{grid-template-columns:1fr}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -202,19 +209,19 @@ addEventListener('error',e=>{if(!window.done)failure(e)},true)
 <script src="vendor/babylon.js"></script>
 <script src="vendor/babylon.glTF2FileLoader.min.js"></script>
 <script src="data/garden.js"></script>
-<script src="lanes.js?v=250"></script>
-<script src="art.js?v=250"></script>
-<script src="world.js?v=250"></script>
-<script src="audio.js?v=250"></script>
-<script src="calendar.js?v=250"></script>
+<script src="lanes.js?v=270"></script>
+<script src="art.js?v=270"></script>
+<script src="world.js?v=270"></script>
+<script src="audio.js?v=270"></script>
+<script src="calendar.js?v=270"></script>
 <section id="eventCard" role="dialog" aria-live="polite" hidden>
 <div><h2 id="eventTitle"></h2><p id="eventLine"></p></div><button id="eventNext" class="primary"></button>
 </section>
 <div id="tour" hidden><strong>Willow Bend</strong><button id="skipTour">Skip overview · Esc</button></div>
-<script src="village.js?v=250"></script><script src="gathering.js?v=250"></script><script src="journey.js?v=250"></script><script src="dogs.js?v=250"></script><script src="cinema.js?v=250"></script><script src="crops.js?v=250"></script><script src="homestead.js?v=250"></script><script src="life.js?v=250"></script><script src="town.js?v=250"></script><script src="play.js?v=250"></script><script src="atlas.js?v=250"></script><script src="guide8.js?v=250"></script><script src="guide82.js?v=250"></script><script src="square.js?v=250"></script><script src="market81.js?v=250"></script><script src="coast10.js?v=250"></script><script src="woods9.js?v=250"></script><script src="threeRoads11.js?v=250"></script><script src="seasons16.js?v=250"></script><script src="harvest17.js?v=250"></script><script src="farmstead20.js?v=250"></script><script src="workshop25.js?v=250"></script><script src="lantern23.js?v=250"></script><script src="story.js?v=250"></script><script src="cottage.js?v=250"></script><script src="state.js?v=250"></script>
-<script src="daylight.js?v=250"></script>
-<script src="settings.js?v=250"></script>
-<script src="controls.js?v=250"></script>
-<script src="summer.js?v=250"></script><script src="villagers.js"></script><script src="market.js?v=250"></script><script src="conversation.js?v=250"></script><script src="layout.js?v=250"></script><script src="album83.js?v=250"></script><script src="activities83.js?v=250"></script><script src="care84.js?v=250"></script><script src="valley85.js?v=250"></script><script src="work86.js?v=250"></script><script src="valley87.js?v=250"></script><script src="living88.js?v=250"></script><script src="valley14.js?v=250"></script><script src="motion15.js?v=250"></script><script src="game.js?v=250"></script>
-<script src="foundation13.js?v=250"></script>
+<script src="village.js?v=270"></script><script src="gathering.js?v=270"></script><script src="journey.js?v=270"></script><script src="dogs.js?v=270"></script><script src="cinema.js?v=270"></script><script src="crops.js?v=270"></script><script src="homestead.js?v=270"></script><script src="life.js?v=270"></script><script src="town.js?v=270"></script><script src="play.js?v=270"></script><script src="atlas.js?v=270"></script><script src="guide8.js?v=270"></script><script src="guide82.js?v=270"></script><script src="square.js?v=270"></script><script src="market81.js?v=270"></script><script src="coast10.js?v=270"></script><script src="woods9.js?v=270"></script><script src="threeRoads11.js?v=270"></script><script src="seasons16.js?v=270"></script><script src="harvest17.js?v=270"></script><script src="farmstead20.js?v=270"></script><script src="workshop25.js?v=270"></script><script src="lantern23.js?v=270"></script><script src="management27.js?v=270"></script><script src="story.js?v=270"></script><script src="cottage.js?v=270"></script><script src="state.js?v=270"></script>
+<script src="daylight.js?v=270"></script>
+<script src="settings.js?v=270"></script>
+<script src="controls.js?v=270"></script>
+<script src="summer.js?v=270"></script><script src="villagers.js"></script><script src="market.js?v=270"></script><script src="conversation.js?v=270"></script><script src="layout.js?v=270"></script><script src="album83.js?v=270"></script><script src="activities83.js?v=270"></script><script src="care84.js?v=270"></script><script src="valley85.js?v=270"></script><script src="work86.js?v=270"></script><script src="valley87.js?v=270"></script><script src="living88.js?v=270"></script><script src="valley14.js?v=270"></script><script src="motion15.js?v=270"></script><script src="game.js?v=270"></script>
+<script src="foundation13.js?v=270"></script>
 </body></html>

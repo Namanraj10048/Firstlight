@@ -18,7 +18,7 @@ recipes20.push(
  ['Picnic hamper',9,{'Picnic cloth':1,Bread:1,'Strawberry jam':1},180,172],
  ['Spinning wheel',9,{Planks:3,Yarn:1},130,71]
 );
-const tasks24=['Water growing fields','Gather ripe crops','Feed adult livestock','Store pasture produce','Pack finished crafts'];
+const tasks24=['Water growing fields','Gather ripe crops','Feed all adopted adults','Collect all adopted produce','Pack finished crafts'];
 function defaults25(){
  const f={hub24:false,pause24:false,fuel24:0,actions24:0};
  tasks24.forEach((_,i)=>f['task24_'+i]=false);
@@ -80,19 +80,23 @@ function hub24(){
  else{
  rows.push([farm.pause24?'Resume all':'Pause all',again(()=>farm.pause24=!farm.pause24),'pause24'],
  ['Add 10 charges · 1 wood',farm.wood&&farm.fuel24<=90?again(()=>{farm.wood--;farm.fuel24+=10}):null,'fuel24']);
- tasks24.forEach((n,i)=>rows.push([(farm['task24_'+i]?'ON · ':'OFF · ')+n,again(()=>farm['task24_'+i]=!farm['task24_'+i]),'task24_'+i]));
+ rows.push(['Livestock routines',herd26,'herd26']);
+ tasks24.forEach((n,i)=>rows.push([((i===2||i===3)&&(farm[i===2?'care26':'pack26']&120)&&!farm['task24_'+i]?'SOME · ':farm['task24_'+i]?'ON · ':'OFF · ')+n,again(()=>{
+ const on=farm['task24_'+i]=!farm['task24_'+i];
+ if(i===2||i===3){const key=i===2?'care26':'pack26';farm[key]=(farm[key]&7)|(on?120:0)}
+ }),'task24_'+i]));
  machines20.forEach((n,i)=>{if(farm['repeat24_'+i])rows.push([n+' · '+status25(i),()=>queue25(i),'line24_'+i])});
  rows.push(['Crafting stations',craft20,'stations24'])
  }
  const waiting=plots83.filter(s=>{const i=farm['crop17'+s];return i&&!dueIn('grainTime'+s)&&farm['crate17_'+i+'_'+grade17(s)]+crops17[i][4]>24}).length;
- const full=herd18.filter((_,i)=>farm['due18_'+i]&&!dueIn('due18_'+i)&&farm['stock18_'+i]+(farm['bond18_'+i]>=4?2:1)>24).length;
- book82('Farm automation',farm.hub24?(farm.pause24?'Paused':farm.fuel24?'Running':'Out of charge')+' · '+farm.fuel24+'/100 charges · '+farm.actions24+' jobs\nOne charge per action during play. Seasonal fields and adopted animals only.\nStorage blocked · '+waiting+' fields, '+full+' animals.':'Build a controller with 20 charges. Choose each task separately. Full crates and missing ingredients cost nothing.\nWood stored · '+farm.wood,rows,farmBook)
+ const full=report27().filter(r=>r.area==='Animals'&&r.kind==='blocked').length;
+ book82('Farm automation',farm.hub24?(farm.pause24?'Paused':farm.fuel24?'Running':'Out of charge')+' · '+farm.fuel24+'/100 charges · '+farm.actions24+' jobs\nOne charge per action during play. Use Livestock routines for individual settings.\nStorage blocked · '+waiting+' fields, '+full+' animals.':'Build a controller with 20 charges. Choose each task separately. Full crates and missing ingredients cost nothing.\nWood stored · '+farm.wood,rows,farmBook)
 }
 let next24=0;
 function tick24(){
  if(!playing||screen!=='play'||suspended||blocked||!farm.hub24||farm.pause24||!farm.fuel24||activityNow83||!by('bubble').hidden||performance.now()<next24)return;
  next24=performance.now()+1000;
- const before=farm.fuel24,spend=()=>{farm.fuel24--;farm.actions24++};
+ const before=farm.fuel24,spend=()=>{farm.fuel24--;farm.actions24++;count27("spent27")};
  for(const s of plots83){
   const i=farm['crop17'+s],k='grainTime'+s,w='wateredGrain'+s;
   if(!i||!farm.fuel24)continue;
@@ -100,15 +104,10 @@ function tick24(){
    if(farm.task24_0&&!farm[w]){farm[w]=true;farm[k]=Math.max(Math.ceil(clock.elapsed),farm[k]-water17(s)*GAME_MINUTE);spend()}
   }else if(farm.task24_1&&farm['crate17_'+i+'_'+grade17(s)]+crops17[i][4]<=24){reapBed17(s);spend()}
  }
- herd18.forEach((a,i)=>{
-  const born=farm['born18_'+i],k='due18_'+i,stock='stock18_'+i,n=farm['bond18_'+i]>=4?2:1;
-  if(!farm.fuel24||!born||born>=day69()||farm[stock]+n>24)return;
-  if(!farm[k]&&farm.task24_2){farm[k]=dueAfter(a[5]);spend()}
-  else if(farm[k]&&!dueIn(k)&&farm.task24_3){farm[stock]+=n;farm[k]=0;spend()}
- });
+ barn26(spend);
  machines20.forEach((_,i)=>{
   const k='job20_'+i,end='end20_'+i,left='repeat24_'+i,id='recipe24_'+i,stock='made20_'+(farm[k]-1);
-  if(farm.fuel24&&farm.task24_4&&farm[k]&&!dueIn(end)&&farm[stock]<24){farm[stock]++;farm[k]=farm[end]=0;spend()}
+  if(farm.fuel24&&farm.task24_4&&farm[k]&&!dueIn(end)&&farm[stock]<24){farm[stock]++;count27("packed27");farm[k]=farm[end]=0;spend()}
   if(farm.fuel24&&farm[left]&&!farm[k]&&start25(farm[id]-1)){
    if(!--farm[left])farm[id]=0;spend()
   }
