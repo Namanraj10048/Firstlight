@@ -10,10 +10,13 @@ function migrate16(s){
  if(s?.version===22&&s.farm&&typeof s.farm==='object'){
   Object.assign(s.farm,defaults20());s.version=23
  }
+ if(s?.version===23&&s.farm&&typeof s.farm==='object'){
+  Object.assign(s.farm,defaults23());s.version=24
+ }
  return s
 }
 function valid16(s){
- return s.version===23&&Number.isSafeInteger(s.offset16)&&s.offset16>=0&&s.offset16%24===0&&s.offset16<=Math.floor(s.elapsed/calendarConfig.dayMs/4)*24&&[.5,1,2].includes(s.rate16)
+ return s.version===24&&Number.isSafeInteger(s.offset16)&&s.offset16>=0&&s.offset16%24===0&&s.offset16<=Math.floor(s.elapsed/calendarConfig.dayMs/4)*24&&[.5,1,2].includes(s.rate16)
 }
 const seasonNotes16=[
  'Blossom drifts over the lanes. Showers water growing crops.',

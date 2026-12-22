@@ -20,7 +20,7 @@ function townTalk(n,inside=false){
   if(!n&&day69()%6===4&&farm.eventDay!==day69())return localEvent();
   return changeHouse(n+1)
  }
- if(n===4)return localEvent();
+ if(n===4)return board23();
  if(n===5&&day69()%6===5&&farm.eventDay!==day69())return localEvent();
  if(n===5)return bench85();
  if(n===10){return activity83('skip',-5.1,22.7,()=>{markLife(8);hintLife(skips86+' skips!')})}
@@ -69,6 +69,7 @@ function roomHost(){
  }
  farmPanel(name+'’s home',farm[like]+' / 100 friendship. First chat each day +8. A favourite gift adds 15.',[
   ...(mail88()[0]===n?[[farm.postDay88===day69()?'About today’s letter':'Answer today’s letter',letter88,'homeMail88']]:[]),
+  ['Requests & memories',()=>request22(n),'home22'],
   ['Sit down for a chat',()=>visitFriend(false),'chatHome'],['Give 1 '+item,farm[item]&&farm[gift]!==day69()?()=>visitFriend(true):null,'giveHome']
  ])
 }

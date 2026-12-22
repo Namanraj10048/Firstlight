@@ -90,6 +90,9 @@ function farmBook(){
  farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
  '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the lane from the corn are three Northern Fields.'+
  (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
+  ['My shop · '+names21[farm.shopName21],shop21,'shop21'],
+  ['Neighbour requests',friends22,'friends22'],
+  [fairs23[clock.read().index][0]+(fairDay23()?' · Today':' · Calendar'),festival23,'festival23'],
   ['Friends on Four Legs',pasture18,'pasture18'],
   ['Home Sweet Home',home19,'home19'],
   ['Made by Hand',craft20,'craft20'],
