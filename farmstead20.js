@@ -199,11 +199,11 @@ function station20(i){
  return item+' '+have+'/'+q
  });
  buttons.push([n+' · '+min+' min · '+price+'c — '+bill.join(', '),ok?()=>{
- for(let [item,q] of Object.entries(items))for(const key of bins20(item)){const use=Math.min(q,farm[key]);farm[key]-=use;q-=use}
- farm[k]=r+1;farm[end]=dueAfter(min);commit20(again)
+ start25(r);commit20(again)
  }:null,'make20_'+r])
  });
- book82(machines20[i],!farm[built]?'Build this station once. You have '+farm.wood+' wood.':j?'Your batch stays here until collected.':'Start a batch · ingredients shown as owned / needed.',buttons,craft20)
+ if(farm[built]&&farm.hub24)buttons.push([farm['repeat24_'+i]?'Queued × '+farm['repeat24_'+i]+' · '+status25(i):'Repeat batches',()=>queue25(i),'repeat25']);
+ book82(machines20[i],!farm[built]?'Build this station once. You have '+farm.wood+' wood.':j?'Auto-packing uses one charge when enabled. Otherwise collect here.':'Start a batch · ingredients shown as owned / needed.',buttons,craft20)
 }
 function shelf20(){
  const buttons=[];
