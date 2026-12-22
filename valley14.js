@@ -20,7 +20,7 @@ function air14(){
   s.direction1=new V(.13,-.14,-.3);s.direction2=new V(night?.48:1.3,.45,.44);
   s.minSize=night?.048:.015;s.maxSize=night?.091:.036;s.emitRate=[4,10,17][prefs.quality]*(night?1.4:1);if(!night&&month16!==1){
    s.direction1.y=-.88;s.direction2.y=-.41;s.minEmitBox.y=1.45;s.maxEmitBox.y=4.9;
-   s.minSize=.048;s.maxSize=.11;
+   s.minSize=.018;s.maxSize=.044;
   }else{s.minEmitBox.y=.24;s.maxEmitBox.y=2.5}
   s.start()
  }

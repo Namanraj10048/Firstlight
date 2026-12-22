@@ -2,7 +2,7 @@
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
 const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
- lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults(),...marketDefaults(),...defaults11()});
+ lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults(),...marketDefaults(),...defaults11(),...defaults17()});
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
@@ -35,7 +35,7 @@ function validFarm(f,elapsed){
  }
  return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
- (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&validLife(f)&&validRoad(f,elapsed)&&validMarket(f,elapsed)
+ (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&valid17(f)&&validLife(f)&&validRoad(f,elapsed)&&validMarket(f,elapsed)
 }
 function resumeFarm(s){
  if(s?.farm)farm={...s.farm};
@@ -51,7 +51,7 @@ function task(){
  by('task').textContent=farm.quiet?'Farm Journal and Upgrades   J':farm.finished?'Free play  ·  Farm Journal and Upgrades   J':'Ch. '+c+'  ·  '+entry[1]+'   J';
  by('balance84').textContent=farm.coins;
  by('bag').hidden=!farm.lesson||screen!=='play';
- by('bag').textContent=farm.gift?'Seeds  '+(farm.seeds+farm.carrotSeed+farm.potatoSeed)+'    ·    Produce  '+(farm.turnips+farm.carrot+farm.potato+farm.wheat+farm.milk+farm.eggs+farm.wool)+'    I':'Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
+ by('bag').textContent=farm.gift?'Seeds  '+(farm.seeds+farm.carrotSeed+farm.potatoSeed+farm.onionSeed+farm.beetSeed+farm.radishSeed+stock17(true))+'    ·    Produce  '+(farm.turnips+farm.carrot+farm.potato+farm.wheat+farm.beet+farm.radish+farm.onion+stock17(false)+farm.milk+farm.eggs+farm.wool)+'    I':'Seeds  '+farm.seeds+'    ·    Turnips  '+farm.turnips+'    I';
  by('journal').querySelector('small').textContent='Farm Journal and Upgrades · '+c+' / 6';
  by('journal').querySelector('h2').textContent=chapters[c];
  const past=c===1?['Pip welcomed me.','Elias left the key under the pot.','I met my neighbour Elias.','I picked a basket of berries.','I met Martha at the market.'].filter((_,i)=>farm[arrival[i][0]]):
@@ -176,7 +176,7 @@ function bag(){
  if(screen!=='play')return;closeTalk();if(screen!=='play')return;
  panel('MARIGOLD FARM   /   INVENTORY','Farm storage',
  (farm.finished?'Firstlight lantern · At the cottage\n':farm.stage===15?(farm.route==='braid'?'Willow braid\n':'Lifting ropes\n'):farm.stage===11?'Willow rods  ·  1 bundle\n':farm.stage===5?'Cotton spool\n':farm.stage===3?'Fresh thyme\n':farm.stage===8?'Rack kit and gate key\n':'')+
- 'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+' / '+capacity86()+'\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty')+(farm.gift?gardenInfo():'')+'\nF · Food, tools and animal care',[['Farm almanac',farmBook,'openFarm']])
+ 'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+' / '+capacity86()+'\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty')+(farm.gift?gardenInfo():'')+'\nF · Food, tools and animal care',[['Seasonal crates · '+stock17(false)+' stored',()=>crates17(()=>openMenu('play')),'stock17'],['Farm almanac',farmBook,'openFarm']])
 }
 by('bag').onclick=bag;
 let stopQuantity=null;
@@ -203,7 +203,7 @@ function trade(mode,item){
  const heading='EAST MARKET   /   '+farm.coins+' COINS';
  if(farm.gift&&!item){
   if(!mode)return panel(heading,'Martha’s stall','“Would you like to buy or sell?”',[
-   ['Buy seed packets',()=>trade('buy'),'buy'],['Sell produce',()=>trade('sell'),'sell'],['Animal goods, wheat & supplies',farmTrade,'farmTrade']]);
+   ['Buy seed packets',()=>trade('buy'),'buy'],['Sell produce',()=>trade('sell'),'sell'],['Seasonal crates',()=>crates17(()=>trade()),'martha17'],['Animal goods, wheat & supplies',farmTrade,'farmTrade']]);
   const selling=mode==='sell';
   panel(heading,selling?'Sell produce':'Buy seeds',selling?'Choose a harvest to sell.':'One packet plants a full row.',[
    ['turnip',{name:'Turnips',cost:2,price:4}],...Object.entries(roots)

@@ -1,9 +1,9 @@
 // Farm economy is optional. The existing chapter errands always take priority.
 const farmSites=[
  ['Woolly',8.16,-2.3,1.85,'Care for Woolly'],
- ['Northern field · Centre',3.25,13.65,2.05,'Tend wheat'],
- ['Northern field · West',.05,13.65,2.05,'Tend wheat'],
- ['Northern field · East',6.45,13.65,2.05,'Tend wheat']
+ ['Northern field · Centre',3.25,13.65,2.05,'Tend field'],
+ ['Northern field · West',.05,13.65,2.05,'Tend field'],
+ ['Northern field · East',6.45,13.65,2.05,'Tend field']
 ];
 const livestock=[
  ['Buttercup','milk','bucket','Milk',180,8],
@@ -90,6 +90,7 @@ function farmBook(){
  farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
  '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the lane from the corn are three Northern Fields.'+
  (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
+  ['Seasonal farming · Fields & crates',almanac17,'seasonal17'],
   ['Season calendar · Forecast & day speed',forecast16,'forecast16'],
   [(farm.postDay88===day69()?'Read again · ':'✉ Letter from ')+villagerNames[mail88()[0]],letter88,'mail88'],
   ['Food · '+Math.round(energy)+' / '+capacity86()+' stamina',pantry,'pantry'],
@@ -157,11 +158,12 @@ function fields83(){
   if(i===3&&!bought(7))return ['Extra field · Unlock',()=>project82(7),'bed833'];
   const stage=farm['plot'+s],key='grainTime'+s,left=dueIn(key);
   const status=i!==3&&!farm.gift?'Help Elias with soup':stage===0?'Break rocks':stage===1?'Turn soil':!farm[key]?'Ready to sow':left?left+' min'+(farm['wateredGrain'+s]?' · Watered':' · Needs water'):'Ready to harvest';
-  return [field88(i+1)[0]+' · '+status,!indoors&&!farm.region?()=>i===3?bought(7)?track82(townBase+9):project82(7):track82(farmStart+1+i):null,'bed83'+i]
+  return [field88(i+1)[0]+' · '+(crop17(s)?.[0]?crop17(s)[0]+' · ':'')+status,!indoors&&!farm.region?()=>i===3?bought(7)?track82(townBase+9):project82(7):track82(farmStart+1+i):null,'bed83'+i]
  });
- book82('Wheat fields',(!indoors&&!farm.region?'Choose a plot to track it. Press E beside its timber rim.':'Return to the farm to track a plot.')+'\n\n'+toolName('pickaxe')+' · '+range86('pickaxe')+' to clear\n'+toolName('shovel')+' · '+range86('shovel')+' to dig\nSow for free. Water to save up to 75 game minutes. Harvest at gold.',rows,farmBook)
+ book82('Northern fields',(!indoors&&!farm.region?'Choose a plot to track it. Press E beside its timber rim.':'Return to the farm to track a plot.')+'\n\n'+toolName('pickaxe')+' · '+range86('pickaxe')+' to clear\n'+toolName('shovel')+' · '+range86('shovel')+' to dig\nSow for free. Water to save up to 75 game minutes. Harvest at gold.',rows,farmBook)
 }
 function grainPlot(j){
+ if(crop17(plots83[j-1]))return tend17(plots83[j-1]);
  const [name,x,z]=field88(j),suffix=plots83[j-1],plot='plot'+suffix,timer='grainTime'+suffix,wet='wateredGrain'+suffix;
  let type='water';
  const left=dueIn(timer),qty=6+farm.shovel;
@@ -169,7 +171,7 @@ function grainPlot(j){
  if(farm[plot]<2){
   const k=farm[plot]?'shovel':'pickaxe';cost=8-farm[k];type=k;
   label=(farm[plot]?'Dig soil':'Break rocks')+' · '+toolName(k);
-  action=()=>{farm[plot]++;return farm[plot]===1?'The rocks are gone. Dig the soil next.':'The ground is ready for wheat.'}
+  action=()=>{farm[plot]++;return farm[plot]===1?'The rocks are gone. Dig the soil next.':'Choose free wheat or seasonal crops.'}
  }else if(!farm[timer]){
   type='sow';label='Sow wheat';cost=4;action=()=>{farm[timer]=dueAfter(300);return 'Wheat ripens in five game hours.'}
  }else if(left){
@@ -177,9 +179,12 @@ function grainPlot(j){
   if(!farm[wet])action=()=>{actionDust("water");farm[wet]=true;farm[timer]=Math.max(Math.ceil(clock.elapsed),farm[timer]-75*GAME_MINUTE);return 'Watered the wheat.'}
  }else{
   type='harvest';label='Harvest '+qty+' wheat';cost=4;
-  action=()=>{specialHarvest(farm[wet]);farm.wheat+=qty;farm[plot]=1;farm[timer]=0;farm[wet]=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
+  action=()=>{specialHarvest(farm[wet]);farm.wheat+=qty;farm.straw17=Math.min(99,farm.straw17+1);farm[plot]=farm.plough17?2:1;farm['soil17'+suffix]=Math.min(4,farm['soil17'+suffix]+1);farm['last17'+suffix]=0;farm[timer]=0;farm[wet]=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
  }
  farmPanel(name,(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
+  ...(farm[plot]===2&&!farm[timer]&&farm.gift?[
+   ['Plant seasonal crops',()=>menu17(suffix),'seasonSow17'],soilRow17(suffix)
+  ]:[]),
   [label+(workTimes83[type]?' · '+range86(type)+'':'')+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{
    if(farm[timer]&&!left&&farm.wheat+qty>24)return say('Storage full','Use or sell wheat first. The grain will wait.');
    if(canWork(cost))activity83(type==="harvest"?"reap":type,x,z,()=>farmDone(name,action(),cost))
@@ -259,7 +264,7 @@ function buildFarm(){
    for(const s of [-1,1])w.ball(x+.04*s,.4*h+.12,z,.076,.4*h,.07,ripe?'d59d26':'7fa437');
    w.ball(x,h+.07,z,.104,.235,.108,ripe?'ffd34d':'b0ce48')
   }
- },()=>!!farm[timer]&&ripe===!dueIn(timer));
+ },()=>!crop17(suffix)&&!!farm[timer]&&ripe===!dueIn(timer));
  if(i===3){
   for(let a=start88;a<farmArt.length;a++){const test=farmArt[a][1];farmArt[a][1]=()=>bought(7)&&test()}
   farmArt.push([rim88,()=>bought(7)])
@@ -269,6 +274,7 @@ function buildFarm(){
 }
 let farmStamp='';
 function refreshFarm(){
+ draw17();
  const n=Math.round(energy);
  if(by('strength').max!==capacity86()||by('strength').value!==n||!by('strengthLabel').textContent){
   by('strength').max=capacity86();by('strength').value=n;by('strengthLabel').textContent='Stamina '+n+' / '+capacity86()
