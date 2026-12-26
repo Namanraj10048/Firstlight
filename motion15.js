@@ -29,15 +29,16 @@ function fit15(){
 function life15(dt){
  if(!playing||!player)return;
  if(!rig15)rig15=fit15();
+ animals33();
  const {head,hat,knees,bag,pin}=rig15;
  const onFoot=screen==='play'&&!ride&&!inWater()&&!outing;
  const talking=!by('bubble').hidden;
  const moving=onFoot&&mode&&!talking;
  const airborne=onFoot&&jumping>0;
- if(wasAir15&&!airborne&&onFoot){land15=.24;sound.step(.28)}
+ if(wasAir15&&!airborne&&onFoot){land15=.29;sound.step(.28)}
  wasAir15=airborne;
  land15=Math.max(0,land15-dt);
- const squash=onFoot?Math.sin(land15*Math.PI/.24):0;
+ const squash=onFoot?Math.sin(Math.PI*(1-land15/.29)**.62):0;
  const tuck=airborne?Math.sin(Math.PI*jumping/.74):0;
  const t=gameTime;
  const twist=shortArc(player.rotation.y-lastYaw15);
@@ -47,15 +48,19 @@ function life15(dt){
  const glance=smoothWeight(clamp((idle15-2)/1.4,0,1));
  const listen=talking&&speakers.has(speakerId);
  const nod=listen?.084*Math.sin(t*4.5)-.064:0;
- const bob=moving?.024*Math.sin(t*(mode===2?14:10)):0;
+ const weight33=reduced.matches?.18:1;
+ const speed33=moving?clamp(pace/(mode===2?worldRules.run:worldRules.walk),0,1.12):0;
+ stride33+=dt*(mode===2?14:10)*speed33;
+ const bob=weight33*speed33*(mode===2?.033:.021)*Math.sin(stride33);
+ const listen33=listen&&!reduced.matches?Math.max(0,Math.sin(t*1.8))**6:0;
  const turn=glance*.21*Math.sin(t*.94);
- const tilt=onFoot?nod+bob+.084*squash+.043*tuck+.038*glance*Math.sin(t*1.42):0;
+ const tilt=onFoot?weight33*nod+.072*listen33+bob+.132*squash+.043*tuck+.038*glance*Math.sin(t*1.42):0;
  head.rotation.set(tilt,turn,onFoot?lean15+.028*glance*Math.sin(t*.83):0);
  hat.rotation.copyFrom(head.rotation);hat.rotation.x+=squash*.051;
  pin.setEnabled(!(farm.equipped&2));
  bag.setEnabled(!ride&&!inWater()&&screen!=='petting');
  bag.rotation.x=onFoot?-.032+1.65*bob-.124*tuck-.16*squash:0;
- bag.rotation.z=onFoot?-lean15+.028*Math.sin(t*7)*Number(!!moving):0;
+ bag.rotation.z=onFoot?-lean15+.04*Math.sin(stride33*.5)*speed33:0;
  bag.position.z=-.024;bag.position.y=onFoot?.014*Math.sin(t*2.1)+bob*.52:0;
  for(let j=0;j<2;j++){
   knees[j].rotation.x=(j?.46:.76)*tuck+.42*squash;
@@ -64,5 +69,26 @@ function life15(dt){
    swimRig[j+2].rotation.x-=.22*squash
   }
  }
- if(moving)lib.Newcomer.clips[mode].speedRatio=1.3125*clamp(pace/(mode===2?worldRules.run:worldRules.walk),.57,1.1);
+ if(moving)lib.Newcomer.clips[mode].speedRatio=1.3125*clamp(speed33,.22,1.12);
+}
+
+let stride33=0,herd33;
+function animals33(){
+ if(indoors||farm.region)return;
+ if(!herd33){
+  const part=(k,name)=>joint84(lib[k].root.getDescendants().find(n=>n.name===name));
+  // Transform complete heads so eyes, muzzle and ears stay together during care.
+  herd33=[part('Buttercup','Poll'),part('Buttercup','Tail'),part('Buttercup','Ear1'),part('Buttercup','Ear-1'),part('Clover','HenHead')]
+ }
+ const [head,tail,l,r,hen]=herd33,t=gameTime;
+ const amount=reduced.matches?0:activityNow83?.care?.4:1;
+ const d=player.position.subtract(lib.Buttercup.root.position);
+ const gaze=shortArc(Math.atan2(d.x,d.z)-lib.Buttercup.root.rotation.y);
+ const attention=1-smoothWeight((d.length()-1.1)/3.1);
+ head.rotation.y=amount*(.056*Math.sin(t*.97)+attention*clamp(gaze,-.34,.34));
+ head.rotation.x=amount*(.077*Math.sin(t*1.41)-.068*attention);
+ tail.rotation.z=amount*.39*Math.sin(t*3.9)*(.55+.45*Math.cos(t*1.73));
+ l.rotation.x=amount*.31*Math.max(0,Math.sin(t*3.31))**14;
+ r.rotation.x=-amount*.29*Math.max(0,Math.sin(t*3.31-.7))**14;
+ hen.rotation.set(.21*amount*Math.max(0,Math.sin(t*4.7))**5,.19*amount*Math.sin(t*2.43),0)
 }

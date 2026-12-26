@@ -263,8 +263,9 @@ function pose86(a,u){
  const mix=smoothWeight(Math.min(1,a.age/.42)),sn=Math.sin(y),cs=Math.cos(y);
  const pos=(x,h,z)=>new V(player.position.x+x*cs+z*sn,h,player.position.z-x*sn+z*cs);
  const s=(l,r)=>smoothWeight(clamp((u-l)/(r-l),0,1));
- const wind=s(0,.36),drive=s(.36,.56),release=s(.72,1),hit=drive-release;
- const lift=wind-drive,arc=Math.sin(Math.PI*u),burst=clamp((u-.55)/.45,0,1);
+ const wind=s(0,.38),drive=s(.38,.56),release=s(.66,1),hit=drive-release;
+ const recoil33=a.tool&&!reduced.matches?.083*Math.sin(Math.PI*s(.56,.74)):0;
+ const lift=wind-drive,arc=Math.sin(Math.PI*u),burst=clamp((u-.56)/.44,0,1);
  player.rotation.y=y;
  if(a.care){
   const enter=smoothWeight(a.age/.46),progress=(a.score-(a.swing?1-u:0))/a.need;
@@ -296,6 +297,8 @@ function pose86(a,u){
   farmArm.rotation.x=axe?-1.1-1.28*lift-.49*hit:dig?-.9-.37*lift-.59*hit-.22*scoop:-.91-1.87*lift+.08*hit;
   farmArm.rotation.z=axe?.86*lift-.29*hit:dig?-.45*scoop:0;
   farmGrip.rotation.x=axe?-.19+.39*lift-.12*hit:dig?-.18*hit-.56*scoop:-.42+.22*hit;
+  farmArm.rotation.x-=recoil33;
+  farmGrip.rotation.x+=recoil33*.65;
   farmGrip.rotation.z=axe?-.18-.44*hit:dig?.24*scoop:0;
   if(dig){
    // Keep the blade aligned with the bed as the shoulder moves.

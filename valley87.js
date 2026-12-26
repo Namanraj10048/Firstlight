@@ -33,6 +33,11 @@ function dog87(d,i,t,dt,stride){
  const sniff=idle*Math.pow(Math.max(0,Math.sin(.61*t+2*i)),8);
  d.head.rotation.x+=wet?-.22:sniff*(.57+.07*Math.cos(t*12));
  d.head.rotation.y=idle*.24*Math.sin(t*1.4+i);
+ if(!reduced.matches){
+  const perk=idle*Math.max(0,Math.sin(t*1.12+i*2))**7;
+  d.head.rotation.z+=(i?-.16:.13)*perk;
+  d.tail.rotation.y+=.12*Math.sin(t*9+i)*perk
+ }
  d.coat.scaling.y=1+.018*Math.sin(t*(stride>.21?9:3.4));
  if(wet&&!resting(i)){
   for(const [leg,sign] of d.legs)leg.rotation.x=sign*.56*Math.sin(10*t+i);
@@ -61,7 +66,7 @@ function render87(dt){
  const f=playing?clock.read().fraction:.42,a=(f-.25)*Math.PI*2,w=playing?weather():0;
  const p=player.position,z=indoors?0:w===3?.87:rainy(w)?(w===4?1:.63):w===6?.4:0;
  air87.set(time87,a,z,indoors?0:farm.region);
- actor87.set(p.x,p.y,p.z,w===2||w===4?1.85:1);
+ actor87.set(p.x,p.y,p.z,reduced.matches?0:w===2||w===4?1.85:1);
  wake87.z=Math.min(2,wake87.z+dt);
  if(playing&&screen==='play'&&inWater()&&pace>.15&&time87>nextRipple87){ripple87(p);nextRipple87=time87+.68}
  season87.set(time87,-1.18*Math.cos(a),-.56,playing&&rainy(w)?1:0);

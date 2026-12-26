@@ -138,7 +138,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M31 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M33 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -149,7 +149,7 @@ function tick(){
  player=lib.Newcomer.root;player.rotation.y=-.13;
  await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
  await batch(['Martha','Elias'],attach);
- loadProgress(94);summer();marketScene();buildRoots();buildVillage();buildLights();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();plates84();roadSigns();crossroads8();showCrop();quality();tick();await scene.whenReadyAsync();tick();loadProgress(100);
+ loadProgress(94);summer();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();plates84();roadSigns();crossroads8();showCrop();quality();tick();await scene.whenReadyAsync();tick();loadProgress(100);
  by('boot').classList.add('depart');setTimeout(()=>by('boot').hidden=true,460);
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)

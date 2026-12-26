@@ -163,8 +163,22 @@ function resident8(name,i,c,mask){
 }
 function talkPose8(m,on,moving){
  const t=gameTime;
- m.metadata.neck.rotation.x=on?.1*Math.sin(t*4):.026*Math.sin(t*2);
- if(on||m.metadata.speaking)m.metadata.gesture(on?.72:0,Math.sin(t*5));
+ const meta=m.metadata,delta=Math.min(.08,t-(meta.last33??t));
+ meta.last33=t;
+ if(on&&!moving){
+  const d=player.position.subtract(m.getAbsolutePosition());
+  if(d.length()<4&&d.length()>.01){
+   const yaw=Math.atan2(d.x,d.z);
+   m.rotation.y+=shortArc(yaw-m.rotation.y)*(1-Math.exp(-delta*14));
+   if(!by('bubble').hidden&&screen==='play')player.rotation.y+=shortArc(yaw+Math.PI-player.rotation.y)*(1-Math.exp(-delta*14))
+  }
+ }
+ const phase=t*4.3+m.position.x*.43;
+ const target=on?(reduced.matches?.12:.63+.34*Math.sin(phase*.32)):0;
+ meta.lift33=(meta.lift33||0)+(target-(meta.lift33||0))*(1-Math.exp(-delta*9));
+ meta.neck.rotation.x=on?.12*Math.sin(phase)*meta.lift33:.026*Math.sin(t*2);
+ meta.neck.rotation.z=on?.064*Math.cos(.41*phase)*meta.lift33:0;
+ if(on||meta.speaking||meta.lift33>.001)meta.gesture(meta.lift33,Math.sin(phase));
  m.metadata.speaking=on;
  m.metadata.legs.forEach((n,i)=>n.rotation.x=moving?.34*Math.sin(t*6+i*Math.PI):0)
 }

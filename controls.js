@@ -112,7 +112,24 @@ function titleCamera(){
 }
 // Blend around the focus, not through the characters when the view reverses.
 let lastShot=null,transition=null,shotKey='';
+let orbit33,focus33;
 function poseCamera(){
+ const follow=playing&&!indoors&&screen==='play'&&by('bubble').hidden&&!meetingActive&&!outing;
+ if(!follow||reduced.matches){orbit33=null;return shot33()}
+ const now=performance.now();
+ focus33=null;shot33();
+ if(!focus33){orbit33=null;return}
+ const end=camera.position.clone(),focus=focus33;
+ if(orbit33&&now-orbit33.t<160&&V.Distance(end,orbit33.eye)<2.6&&!transition){
+  const dt=(now-orbit33.t)*.001;
+  // Contract quickly at obstructions, release more gradually on the far side.
+  const rate=V.Distance(end,focus)<V.Distance(orbit33.eye,focus)?34:18;
+  V.LerpToRef(orbit33.eye,end,1-Math.exp(-dt*rate),camera.position);
+  camera.setTarget(V.Lerp(orbit33.focus,focus,1-Math.exp(-dt*25)))
+ }
+ orbit33={eye:camera.position.clone(),focus:camera.getTarget().clone(),t:now}
+}
+function shot33(){
  if(indoors||!playing){
   lastShot=transition=null;shotKey='';
   return indoors?roomView():farmCamera()
@@ -132,7 +149,7 @@ function poseCamera(){
  if(key!==shotKey){
   const arc=shortArc(dest.yaw-lastShot.yaw);
   const duration=key && shotKey ? .28 : .42+.1*Math.abs(arc);
-  transition={from:lastShot,start:now,ms:duration*1000,arc};
+  transition={from:lastShot,start:now,ms:reduced.matches?95:duration*1000,arc};
   shotKey=key
  }
  let view=dest;
@@ -173,16 +190,16 @@ function farmCamera(){
  if(farm.region===2&&Math.abs(x)<3&&z>156&&z<162){
   let t=1;
   while(t>.16&&(Math.abs(x+dx*t)>2.84||z+dz*t>161.7||z+dz*t<156.3))t-=.04;
-  camera.position.set(x+dx*t,Math.min(2.62,y+1.16),z+dz*t);camera.setTarget(new V(x,y,z));return
+  camera.position.set(x+dx*t,Math.min(2.62,y+1.16),z+dz*t);camera.setTarget(focus33=new V(x,y,z));return
  }
  if(x< -10&&z>8&&z<12&&Math.abs(dz)>1.2)lift=3.4;
  if(farm.region===1&&Math.abs(x)<9.95&&Math.abs(x+dx)>9.45){
   const k=clamp((Math.sign(x+dx)*9.45-x)/dx,.1,1);
-  camera.position.set(x+dx*k,y+2.48,z+dz*k);camera.setTarget(new V(x,y,z));return
+  camera.position.set(x+dx*k,y+2.48,z+dz*k);camera.setTarget(focus33=new V(x,y,z));return
  }
  if(playing&&!farm.region&&dz>0&&z+dz>30.4&&z<30.4){
   const k=(30.4-z)/dz;
-  if(homeX.some(u=>Math.abs(x+dx*k-u)<2.82)){camera.position.set(x+dx*k,y+2.1+r*.24,z+dz*k);camera.setTarget(new V(x,y,z));return}
+  if(homeX.some(u=>Math.abs(x+dx*k-u)<2.82)){camera.position.set(x+dx*k,y+2.1+r*.24,z+dz*k);camera.setTarget(focus33=new V(x,y,z));return}
  }
  if(dz<0&&z+dz< -9.6){
   const t=clamp((-9.6-z)/dz,0,1);
@@ -190,14 +207,14 @@ function farmCamera(){
    // Raise the orbit near the cottage instead of looking through the wall.
    const d=Math.max(.28,t);
    camera.position.set(x+dx*d,y+r*Math.sin(b)*d+2.35*(1-t),z+dz*t);
-   camera.setTarget(new V(x,y,z));return
+   camera.setTarget(focus33=new V(x,y,z));return
   }
  }
  if(playing){
   if(x>14&&z>7&&dz<0&&z+dz<7.29){
    const t=clamp((z-7.24)/-dz,0,1);
    if(x+dx*t>17.25&&x+dx*t<22.75){
-    camera.position.set(x+dx*t,y+2.65+r*.23,z+dz*t);camera.setTarget(new V(x,y,z));return
+    camera.position.set(x+dx*t,y+2.65+r*.23,z+dz*t);camera.setTarget(focus33=new V(x,y,z));return
    }
   }
   for(const [cx,cz,radius] of collisions.slice(0,3)){
@@ -207,5 +224,5 @@ function farmCamera(){
   }
  }
  camera.position.set(x+dx,y+r*Math.sin(b)+lift,z+dz);
- camera.setTarget(new V(x,y,z))
+ camera.setTarget(focus33=new V(x,y,z))
 }

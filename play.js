@@ -34,11 +34,12 @@ function fieldPlay(dt){
   })
  }
  swimRig.forEach((n,j)=>{
-  const phase=gameTime*5+(j%2)*Math.PI;
-  n.rotation.x=swim?(j<2?-1.3+Math.sin(phase):.46*Math.cos(phase)):ride?(j<2?-.98:-.95):-.48*jump;
+  const phase=gameTime*5+(j%2)*Math.PI+(j>=2?.68:0);
+  const pull33=.37+.63*smoothWeight(stroke84);
+  n.rotation.x=swim?(j<2?-1.26+pull33*(Math.sin(phase)+.14*Math.sin(2*phase)):.56*pull33*Math.cos(phase)):ride?(j<2?-.98:-.95):-.48*jump;
   n.rotation.y=0;
   if(ride==="boat"&&row86>gameTime&&j<2)n.rotation.x+=(j?1:-1)*rowSide86*.7*Math.sin((row86-gameTime)*7.85);
-  n.rotation.z=swim&&j<2?(j?-.81:.81)*Math.cos(phase):0
+  n.rotation.z=swim&&j<2?(j?-.81:.81)*Math.cos(phase)*pull33:0
  });
  for(const [leg,sign] of gait85)leg.rotation.x=ride==='horse'&&mode?sign*.52*Math.sin(gameTime*11):0;
  for(const [id,m] of [['horse',horse],['boat',boat]]){

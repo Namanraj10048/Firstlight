@@ -56,6 +56,12 @@ const lanternShader=`
 uniform sampler2D lanternMap;
 uniform float nightLight;
 vec3 lampLight(vec3 worldPos){
+ if(nightLight<.001)return vec3(0.);
+ if(worldPos.z>80.){
+  vec2 d=vec2(abs(worldPos.x)-3.65,worldPos.z-90.-8.*clamp(floor((worldPos.z-86.)/8.),0.,3.));
+  float falloff=max(0.,1.-dot(d,d)*.054);
+  return vec3(.84,.47,.16)*falloff*falloff*nightLight*(1.-smoothstep(1.6,3.,worldPos.y));
+ }
  vec2 uv=(worldPos.xz+16.)*vec2(1./64.,1./42.666667);
  float pool=texture2D(lanternMap,uv).r;
  float height=1.-smoothstep(1.7,4.7,worldPos.y);

@@ -214,7 +214,7 @@ function draw17(){
    else for(const sign of [-1,1])w.solid(a+sign*.078,y-.29,b,.113,.315,.122,color,[[0,.22],[.25,.9],[.7,1],[1,.21]],true)
   }
   if(weeds17(s))for(let i=0;i<7;i++)w.ball(i*.28-.85,.19,.55,.106,.26,.114,'907134');
-  const mesh=w.finish(c[0]+' · '+fieldName17(s));mesh.position.set(x,0,z);mesh.isPickable=false;view17.set(s,{mesh,id})
+  const mesh=w.finish(c[0]+' · '+fieldName17(s));mesh.material=mats[12];mesh.position.set(x,0,z);mesh.isPickable=false;view17.set(s,{mesh,id})
  }
 }
 function iColor17(c){return c==='ff8224'?'de5416':'275736'}

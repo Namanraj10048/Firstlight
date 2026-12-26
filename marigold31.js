@@ -8,7 +8,7 @@ function garden31(){
   function point(x,y,z,r,g,b){p.push(x,y,z);c.push(r,g,b,1);return p.length/3-1}
   function tuft(x,z,h){
    const v=.82+rand()*.55;
-   for(let j=0;j<6;j++){
+   for(let j=0;j<5;j++){
     const a=rand()*6.283,u=Math.sin(a),w=Math.cos(a),X=x+u*.088,Z=z+w*.088,H=h*(.5+rand()*.66),l=.022+rand()*.02;
     const start=point(X-w*l,-.01,Z+u*l,.03,.13,.012);
     point(X+w*l,-.01,Z-u*l,.04,.19,.009);
@@ -18,7 +18,7 @@ function garden31(){
     idx.push(start,start+2,start+1,start+1,start+2,start+3,start+2,start+4,start+3)
    }
   }
-  for(let i=0;i<(layer?600:1240);i++){
+  for(let i=0;i<(layer?420:790);i++){
    const sign=rand()<.5?1:-1,t=rand(),j=i%6,b=.36*Math.sin(17*t)+rand()*.77;
    let x,z;
    if(j<2){x=sign*(3.18+b*.54);z=1.2+t*7.09}
@@ -122,4 +122,48 @@ function farmer31(){
   }
   part.setVerticesData('color',out)
  }
+}
+
+// Regional beds stay outside the construction grid and never enter collision lists.
+function countryside32(){
+ let seed=329;
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const routes=[];
+ for(let r=0;r<4;r++){
+  const leaves=workshop(),stone=workshop(),glass=workshop();
+  function tuft(x,z,h){
+   if(trails29.some(t=>t[2]===r&&t[3].some(([a,b])=>Math.hypot(a-x,b-z)<4.15)))return;
+   const a=rnd()*6.28;
+   for(let j=0;j<5;j++)leaves.blade(x,0,z,a+j*2.4,h*(.41+rnd()),h*(.54+rnd()),h*.17,
+    [['719633','aabe45'],['527e5a','94bd57'],['226553','54903e'],['a5ad68','edd386']][r][j%2]);
+   if(rnd()<.18)for(let j=0;j<5;j++)leaves.blade(x,h*.98,z,j*1.257,.078,.044,.038,['ffc44b','fa968b','bcabff','fff2c9'][r]);
+   if(rnd()<.24)stone.ball(x+.14,0,z,.13+rnd()*.24,.09+rnd()*.09,.21,r===3?'d5ad87':'817d68')
+  }
+  for(let i=0;i<280;i++){
+   const s=i%2?1:-1,u=rnd(),v=rnd();
+   if(!r){
+    if(i<100)tuft(i%4<2?-19+7*u:26+10*u,10.44+s*(1.47+.61*v),.24);
+    else if(i<205){const a=u*6.28;if(Math.abs(Math.sin(a))>.5)tuft(-5.1+(4.65+v)*Math.cos(a),22.7+(3.78+v)*Math.sin(a),.42)}
+    else tuft(6+7*u,17.4+s*(1.04+v*.65),.28)
+   }else if(r===1)tuft(s*(7.77+.85*v),88+24*u,.28);
+   else if(r===2)tuft(s*(2.9+v*4.7),88+34*u,.47);
+   else tuft(s*(4+33*u),128.1-v*2.7,.33)
+  }
+  if(r)for(const x of [-3.65,3.65])for(let z=90;z<=114;z+=8){
+   stone.disc(x,0,z,.125,1.17,.125,'70442b');
+   stone.disc(x,1.12,z,.34,.09,.34,'b87d37');
+   glass.ball(x,1.36,z,.28,.38,.28,'ffe2a2');
+   stone.solid(x,1.57,z,.46,.23,.46,['','9f4837','285946','295578'][r],[[0,1],[1,.17]])
+  }
+  const group=[leaves.finish('Wild banks '+r),stone.finish('Wayside '+r)];
+  group[0].material=mats[8];
+  if(r){const g=glass.finish('Route lights '+r);g.material=flameMat;group.push(g)}
+  for(const m of group){m.layerMask=r?portMask:0x0fffffff;m.isPickable=false;m.freezeWorldMatrix()}
+  routes.push(group)
+ }
+ let last=-2;
+ scene.onBeforeRenderObservable.add(()=>{
+  const current=indoors?-1:farm.region;
+  if(current!==last){routes.forEach((group,i)=>group.forEach(m=>m.setEnabled(i===current)));last=current}
+ })
 }
