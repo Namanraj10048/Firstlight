@@ -184,8 +184,8 @@ function craft20(){
  return [n+' · '+(!farm['built20_'+i]?'Build':j?min?min+' min':'Ready':'Idle'),()=>station20(i),'station20_'+i]
  }),['Finished goods · eat or sell',shelf20,'shelf20']],farmBook,true)
 }
-function station20(i){
- const k='job20_'+i,end='end20_'+i,built='built20_'+i,j=farm[k],buttons=[],again=()=>station20(i);
+function station20(i,returnPage=craft20){
+ const k='job20_'+i,end='end20_'+i,built='built20_'+i,j=farm[k],buttons=[],again=()=>station20(i,returnPage);
  if(!farm[built])buttons.push(['Build · 20 coins + 3 wood',farm.wood>=3&&farm.coins>=20?()=>{farm.wood-=3;farm.coins-=20;farm[built]=true;commit20(again)}:null,'build20']);
  else if(j){
  const key='made20_'+(j-1);
@@ -203,7 +203,7 @@ function station20(i){
  }:null,'make20_'+r])
  });
  if(farm[built]&&farm.hub24)buttons.push([farm['repeat24_'+i]?'Queued × '+farm['repeat24_'+i]+' · '+status25(i):'Repeat batches',()=>queue25(i),'repeat25']);
- book82(machines20[i],!farm[built]?'Build this station once. You have '+farm.wood+' wood.':j?'Auto-packing uses one charge when enabled. Otherwise collect here.':'Start a batch · ingredients shown as owned / needed.',buttons,craft20)
+ book82(machines20[i],!farm[built]?'Build this station once. You have '+farm.wood+' wood.':j?'Auto-packing uses one charge when enabled. Otherwise collect here.':'Start a batch · ingredients shown as owned / needed.',buttons,returnPage)
 }
 function shelf20(){
  const buttons=[];

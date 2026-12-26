@@ -124,14 +124,14 @@ function panel(kicker,title,text,choices){
  else if(/Martha|EAST MARKET/.test(kicker+title))murmur(6,text);
  else if(!indoors&&castIds.includes(speakerId)&&/Martha|Elias|Rowan|Pip/.test(kicker+title+text))murmur(speakerId,text);
  walk(0);openMenu('counter');
- const el=by('counter');el.classList.remove('chapter11');el.replaceChildren();
+ const el=by('counter');el.classList.remove('chapter11','book34');el.replaceChildren();
  function add(tag,t){const a=document.createElement(tag);a.textContent=t;el.append(a);return a}
  add('small',kicker);add('h2',title);add('p',text);
  for(const [label,act,id] of choices){
   const b=add('button',label);b.id=id;b.disabled=!act;
   if(act){b.className='primary';b.onclick=()=>{if(screen!=='counter'||!b.isConnected)return;openMenu('play');act()}}
  }
- add('button','Back').onclick=()=>openMenu('play')
+ add('button','Back').onclick=()=>openMenu('play');focus34(title)
 }
 function lanternChoice(){
  panel('CHAPTER 1   /   MARIGOLD FARM','The first light','Pip has set out two lanterns. Join the evening gathering now, or come back whenever you’re ready.',[
@@ -174,7 +174,7 @@ function field(){
 function bag(){
  if(screen==='counter'){openMenu('play');return}
  if(screen!=='play')return;closeTalk();if(screen!=='play')return;
- panel('MARIGOLD FARM   /   INVENTORY','Farm storage',
+ inventory34('MARIGOLD FARM   /   INVENTORY','Farm storage',
  (farm.finished?'Firstlight lantern · At the cottage\n':farm.stage===15?(farm.route==='braid'?'Willow braid\n':'Lifting ropes\n'):farm.stage===11?'Willow rods  ·  1 bundle\n':farm.stage===5?'Cotton spool\n':farm.stage===3?'Fresh thyme\n':farm.stage===8?'Rack kit and gate key\n':'')+
  'Turnips  '+farm.turnips+' / 24    •    Seed packets  '+farm.seeds+' / 24\nCoins  '+farm.coins+'    •    Energy  '+Math.round(energy)+' / '+capacity86()+'\n'+(farm.berries&&!farm.martha?'One basket of berries for Martha.':farm.readyAt?'Turnip row  ·  '+(farm.readyAt<=clock.elapsed?'Ready to harvest':'Growing'):'Turnip row  ·  Empty')+(farm.gift?gardenInfo():'')+'\nF · Food, tools and animal care',[['Seasonal crates · '+stock17(false)+' stored',()=>crates17(()=>openMenu('play')),'stock17'],['Farm almanac',farmBook,'openFarm']])
 }

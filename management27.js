@@ -96,7 +96,7 @@ function dashboard27(filter='Overview'){
    choices.push([n+' · '+total,total?()=>dashboard27(k):null,'dash27_'+k])
   }
   choices.push(['Livestock routines',herd26,'animals27'],['Automation',hub24,'power27'])
- }else for(const r of all)if(r.kind===filter||r.area===filter)choices.push([r.name+' · '+r.state,r.go,'detail27_'+all.indexOf(r)]);
+ }else for(const r of all)if(r.kind===filter||r.area===filter)choices.push([r.name+' · '+r.state,r.area==='Crafts'&&machines20.some(n=>r.name===n||r.name.startsWith(n+' ·'))?()=>station20(machines20.findIndex(n=>r.name===n||r.name.startsWith(n+' ·')),()=>dashboard27(filter)):r.go,'detail27_'+all.indexOf(r)]);
  const home=filter==='Overview';
  book82(home?'Farm dashboard':filter==='blocked'?'Needs attention':filter==='ready'?'Ready now':filter,home?calendarText()+'\n'+(farm.hub24?(farm.pause24?'Paused':farm.fuel24?'Running':'Refuel')+' · '+farm.fuel24+'/100 charges':'Controller not built')+'  ·  Shop lifetime '+farm.earned21+'c':'Select a row to open its controls. Field work and manual animal care take place on the farm.',choices,home?farmBook:back,home);
  if(!home)return;

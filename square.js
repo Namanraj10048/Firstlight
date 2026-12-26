@@ -174,7 +174,7 @@ function talkPose8(m,on,moving){
   }
  }
  const phase=t*4.3+m.position.x*.43;
- const target=on?(reduced.matches?.12:.63+.34*Math.sin(phase*.32)):0;
+ const target=on?((reduced.matches||ui34.quiet)?.12:.63+.34*Math.sin(phase*.32)):0;
  meta.lift33=(meta.lift33||0)+(target-(meta.lift33||0))*(1-Math.exp(-delta*9));
  meta.neck.rotation.x=on?.12*Math.sin(phase)*meta.lift33:.026*Math.sin(t*2);
  meta.neck.rotation.z=on?.064*Math.cos(.41*phase)*meta.lift33:0;

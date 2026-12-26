@@ -115,7 +115,7 @@ let lastShot=null,transition=null,shotKey='';
 let orbit33,focus33;
 function poseCamera(){
  const follow=playing&&!indoors&&screen==='play'&&by('bubble').hidden&&!meetingActive&&!outing;
- if(!follow||reduced.matches){orbit33=null;return shot33()}
+ if(!follow||(reduced.matches||ui34.quiet)){orbit33=null;return shot33()}
  const now=performance.now();
  focus33=null;shot33();
  if(!focus33){orbit33=null;return}
@@ -149,7 +149,7 @@ function shot33(){
  if(key!==shotKey){
   const arc=shortArc(dest.yaw-lastShot.yaw);
   const duration=key && shotKey ? .28 : .42+.1*Math.abs(arc);
-  transition={from:lastShot,start:now,ms:reduced.matches?95:duration*1000,arc};
+  transition={from:lastShot,start:now,ms:(reduced.matches||ui34.quiet)?95:duration*1000,arc};
   shotKey=key
  }
  let view=dest;

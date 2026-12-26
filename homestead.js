@@ -87,7 +87,7 @@ function tendAnimal(index){
 function farmBook(){
  if(screen!=='play'||!by('bubble').hidden)return;
  const ready=farm.gift;
- farmPanel('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
+ almanac34('Farm almanac',livestock.map(([name,k])=>name+'  ·  '+careLabel(k)).join('\n')+
  '\n\nVisit the animals with E. Woolly grazes beside Buttercup. Across the lane from the corn are three Northern Fields.'+
  (ready?'':' Help Elias with the soup to open the workshop and grain plots.'),[
   ['Field journal · Fishing, trails & museum',discoveries30,'discovery30'],

@@ -48,11 +48,11 @@ function life15(dt){
  const glance=smoothWeight(clamp((idle15-2)/1.4,0,1));
  const listen=talking&&speakers.has(speakerId);
  const nod=listen?.084*Math.sin(t*4.5)-.064:0;
- const weight33=reduced.matches?.18:1;
+ const weight33=(reduced.matches||ui34.quiet)?.18:1;
  const speed33=moving?clamp(pace/(mode===2?worldRules.run:worldRules.walk),0,1.12):0;
  stride33+=dt*(mode===2?14:10)*speed33;
  const bob=weight33*speed33*(mode===2?.033:.021)*Math.sin(stride33);
- const listen33=listen&&!reduced.matches?Math.max(0,Math.sin(t*1.8))**6:0;
+ const listen33=listen&&!(reduced.matches||ui34.quiet)?Math.max(0,Math.sin(t*1.8))**6:0;
  const turn=glance*.21*Math.sin(t*.94);
  const tilt=onFoot?weight33*nod+.072*listen33+bob+.132*squash+.043*tuck+.038*glance*Math.sin(t*1.42):0;
  head.rotation.set(tilt,turn,onFoot?lean15+.028*glance*Math.sin(t*.83):0);
@@ -81,7 +81,7 @@ function animals33(){
   herd33=[part('Buttercup','Poll'),part('Buttercup','Tail'),part('Buttercup','Ear1'),part('Buttercup','Ear-1'),part('Clover','HenHead')]
  }
  const [head,tail,l,r,hen]=herd33,t=gameTime;
- const amount=reduced.matches?0:activityNow83?.care?.4:1;
+ const amount=(reduced.matches||ui34.quiet)?0:activityNow83?.care?.4:1;
  const d=player.position.subtract(lib.Buttercup.root.position);
  const gaze=shortArc(Math.atan2(d.x,d.z)-lib.Buttercup.root.rotation.y);
  const attention=1-smoothWeight((d.length()-1.1)/3.1);

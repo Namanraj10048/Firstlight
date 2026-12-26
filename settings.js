@@ -88,7 +88,7 @@ function openMenu(name){
 function back(){
  if(petScene){petScene.aborted=true;return}
  if(activityNow83)return end83(false);
- if(fitting81||screen==='counter'&&by('counter').querySelector('.pages82'))return by('counter').lastElementChild.click();
+ if(fitting81||screen==='counter'&&by('counter').querySelector('.pages82,.tabs34'))return by('counter').lastElementChild.click();
  if(screen==='counter'&&(by('confirmTrade')||by('selectturnip')))by('counter').lastElementChild.click();else if(screen==='counter'||screen==='rest')openMenu('play');else if(screen==='journal')journal();else if(screen==='options')openMenu(playing?'pause':'welcome');
  else if(screen==='pause')openMenu('play');
  else if(screen==='play'){

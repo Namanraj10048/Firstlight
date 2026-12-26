@@ -109,7 +109,7 @@ function animateSpeakers(dt){
   // Two lifts, a smaller follow-through, then relax before the next phrase.
   const phase=t%3.6;
   const listen33=Math.floor(t/3.6)%3===2;
-  const energy33=reduced.matches?.12:listen33?.28:1;
+  const energy33=(reduced.matches||ui34.quiet)?.12:listen33?.28:1;
   const pulse=(center,width)=>Math.exp(-(((phase-center)/width)**2));
   const beat=pulse(.52,.19)+.82*pulse(1.36,.22)+.57*pulse(2.08,.2)
              -.56*pulse(.94,.2)-.42*pulse(1.77,.16);

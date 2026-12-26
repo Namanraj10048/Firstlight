@@ -97,7 +97,7 @@ function enterChapter(){
  by('cinema').hidden=true;farm.opened=chapter();
  look=goal.slice();lastShot=transition=null;shotKey='';
  startedAt=performance.now();openMenu('play');prompt();task();save();
- if(!reduced.matches)by('filmFade').animate([{opacity:1},{opacity:0}],{duration:540})
+ if(!(reduced.matches||ui34.quiet))by('filmFade').animate([{opacity:1},{opacity:0}],{duration:540})
 }
 by('nextReel').onclick=()=>setReel(reel+1);
 by('skipReel').onclick=chapterPage;by('beginPage').onclick=enterChapter;
@@ -117,7 +117,7 @@ function filmCamera(now){
  const intro=screen==='opening',length=4.65;
  if(intro&&filmTime>=length){setReel(reel+1);return filmCamera(now)}
  const shot=intro?prologue[reel][3]:pages[chapter()][0];
- const t=reduced.matches?.55:intro?smoothWeight(filmTime/length):smoothWeight(filmTime/10);
+ const t=(reduced.matches||ui34.quiet)?.55:intro?smoothWeight(filmTime/length):smoothWeight(filmTime/10);
  if(Array.isArray(shot)){
   const [,y,a,d]=shot,{x,z}=portrait.root.position;
   const angle=a+.37*(t-.5),r=d*(1.06-.13*t)*clamp(.69*innerHeight/innerWidth,1,1.32);
