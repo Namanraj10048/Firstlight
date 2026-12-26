@@ -52,9 +52,9 @@ void main(){
  n=normalize(mat3(finalWorld)*normal);c=color.rgb;height=position.y;
  if(kind==1.&&height>1.6&&c.g>c.r*.86){
  float region=sin(finalWorld[3].x*.79+finalWorld[3].z*.71);
- if(region>.57)c=vec3(c.g*1.91,c.g*.45,c.g*.48);
- else if(region<-.54)c=vec3(c.g*1.76,c.g*1.09,c.g*.16);
- else c*=vec3(1.09,1.25,.84);
+ if(region>.87)c=vec3(c.g*1.91,c.g*.45,c.g*.48);
+ else if(region<-.78)c=vec3(c.g*1.76,c.g*1.09,c.g*.16);
+ else c*=vec3(.85,1.24,.71);
  }
  gl_Position=viewProjection*wp;
 }`;
@@ -75,6 +75,10 @@ void main(){
  float sky=N.y*.5+.5;
  vec3 base=c;
  if(kind==0.||kind==8.||kind==9.)base*=mix(.84,1.04,smoothstep(.06,.45,p.y));
+ if(kind==7. && season16>=0.){
+  float grain31=sin(83.*(p.x+p.z)+3.*sin(7.*p.y+p.x)+.6*sin(28.*p.y));
+  base*=.93+.072*grain31+.04*hash(floor(p.xy*90.));
+ }
  if(kind==1.){
    vec2 plane=vec2(p.x+p.z*.643,p.y+p.z*.35);
    float fleck=hash(floor(plane*37.));
@@ -142,7 +146,7 @@ void main(){
   col*=1.-min(.38,coverage*.34);
  }
  bool market=marketLight>.5;
- float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:6.))*(market?.018:.053));
+ float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:6.))*(market?.018:.037));
  if(market)col=clamp(mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.24)*1.06,0.,1.);
  if(kind==3.&&c.r>.87)fog=.14;
  fog=min(.98,fog+(1.-fog)*air87.z*.33*smoothstep(3.,27.,length(p-eye)));
@@ -170,6 +174,10 @@ void main(){
    if(season16==3.)col=mix(col,vec3(.82,.91,.99),clamp(.64+.23*N.y+.1*leaf16,.25,.94));
   }
   if(season16==3.&&((kind==5.&&p.y>2.8)||kind==2.)&&N.y>.42)col=mix(col,vec3(.9,.94,.99),.82);
+ }
+ if(kind==1.&&height>1.55){
+  float clusters=sin(p.x*6.+p.y*3.1)+cos(p.z*7.+p.y*5.)+.55*sin(dot(p,vec3(11.,14.,8.)));
+  col*=.91+.103*clusters;
  }
  float opacity=1.;
  if(clearView85.w>.5 && p.y>.12 && kind>=5. && kind<=7.){

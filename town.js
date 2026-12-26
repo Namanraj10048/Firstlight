@@ -131,6 +131,7 @@ function streetTime(dt){
  }
 }
 function updateTown(){
+ if(terrain)terrain.setVector3('homes31',new V(+bought(2),+bought(0),+bought(1)));
  refresh88();
  for(const [m,i] of projects)m.setEnabled(bought(i))
 }
@@ -191,14 +192,22 @@ function buildTown(){
  for(let j=0;j<86;j++){
   const x=-11+32*((j*47%89)/89),z=17+12*((j*39%83)/83);
   if((Math.abs(x-8)<1.6&&Math.abs(z-22)<1.17)||pond(x,z)||Math.abs(z-27)<1||Math.abs(x)<1)continue;
-  w.disc(x,0,z,.023,.29,.023,w.pine);w.ball(x,.24,z,.14,.16,.14,[w.gold,w.red,w.cream][j%3])
+  if(Math.abs(x-18)<1&&z<22)continue;
+  const h=.17+.12*Math.cos(j*2.71);
+  w.disc(x,0,z,.016,h,.016,w.pine);
+  for(let k=0;k<5;k++){
+   const a=1.257*k;
+   w.blade(x,.018,z,a,.16,.09,.036,'629623');
+   w.blade(x,h,z,a,.085,.03,.038,[w.gold,w.red,w.cream][j%3])
+  }
+  w.ball(x,h-.009,z,.071,.061,.071,w.gold)
  }
  for(const [name,x,z] of treasures)w.ball(x,.02,z,.15,.13,.12,'e8cf74');
  for(const [x,z] of [[10,19],[14,24],[18,21],[9.19,22.66]]){w.box(x,0,z,.1,.76,.1,w.oak);w.box(x,.54,z,.55,.25,.11,w.timber)}
  w.finish('Lantern Row');
  for(let j=0;j<4;j++){
   const g=workshop();
-  if(j===1){
+  if(j===2)barn31(g);else if(j===1){
    g.disc(10,0,19,.49,2.5,.53,w.oak);g.ball(10,1.55,19,3.43,2.76,3.22,'639335');
    for(let k=0;k<15;k++)g.ball(10+1.44*Math.sin(k*3),2.35+.71*Math.cos(k*4),19+1.4*Math.cos(k*3),.21,.24,.2,w.red)
   }else if(j===3){
@@ -210,7 +219,7 @@ function buildTown(){
    for(let k=0;k<6;k++)g.box(x,1.9+k*.115,z,2.7-.39*k,.125,2.7-.34*k,j?w.timber:'649a9a');
    for(const s of [-1,1])g.box(x+s*.89,.97,z-1.19,.49,.54,.14,w.cream)
   }
-  if(j===0||j===2){
+  if(j===0){
    const x=j?18:14,z=j?21:24;
    for(const a of [-1,1]){
     g.box(x+a*1.18,0,z-1.18,.12,1.92,.15,w.cream);
@@ -224,7 +233,7 @@ function buildTown(){
    g.box(x,1.72,z-1.2,2.62,.12,.2,w.cream);
    g.ball(x,2.02,z-1.31,.33,.33,.09,w.gold)
   }
-  facade85(g,j);
+  if(j!==2)facade85(g,j);
   const improvement=g.finish('Farm improvement');if(j!==3)improvement.material=mats[7];projects.push([improvement,[0,1,2,7][j]])
  }
  updateTown();buildRides()

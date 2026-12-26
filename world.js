@@ -7,7 +7,7 @@ async function meadow(){
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 p;void main(){p=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
  fragmentSource:`precision highp float;
  ${lanternShader}
- varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform float season16;uniform vec4 season87;uniform vec4 paws87;uniform float shadowWeight; uniform float light;uniform vec3 tint;
+ varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform float season16;uniform vec3 homes31;uniform vec4 season87;uniform vec4 paws87;uniform float shadowWeight; uniform float light;uniform vec3 tint;
  float shadow(vec2 p,vec2 center,vec2 size){vec2 a=(p-center)/size;return exp(-dot(a,a));}
  float footprint(vec2 p,vec2 point,float w){
  vec2 s=p-point;
@@ -31,6 +31,10 @@ async function meadow(){
  path=min(path,length(vec2(u.x-1.+.25*sin(u.y),max(0.,abs(u.y-19.)-8.5)))-.91);
  path=min(path,length(vec2(max(0.,abs(u.x-5.)-12.),u.y-27.42))-.76);
  path=min(path,bend-.87+.04*sin(9.*u.x));
+ float trail31=length(vec2(u.x-18.+.22*sin(u.y*1.3),max(0.,abs(u.y-16.)-4.15)))-.77;
+ path=min(path,trail31);
+ float fleck31=sin(u.x*12.+sin(u.y*17.))*cos(u.y*13.+sin(u.x*23.));
+ path+=.085*fleck31+.038*sin(u.y*34.+cos(u.x*42.));
  g=mix(g,texture2D(field,vec2(.5+sin(u.x*2.+u.y*.5)*.008,.53+fract(.21*u.x+.17*u.y)*.085)).rgb*.42+vec3(.49,.398,.245)+.023*sin(u.x*6.+sin(u.y*3.)+sin(u.x*11.))+.024*fract(sin(dot(floor(u*65.),vec2(12.99,78.23)))*4545.),1.-smoothstep(-.25,.35,path));
  ao+=footprint(u,vec2(-5.44,-1.74),1.)+.6*shadow(u,vec2(20.,6.08),vec2(1.9,1.17));
  float canopy=shadow(u,vec2(-9.72,-3.048),vec2(2.23,1.73))+shadow(u,vec2(10.3,-4.22),vec2(2.,1.86));
@@ -46,6 +50,13 @@ async function meadow(){
  ao+=.43*shadow(q,vec2(1.13*reach,0.),vec2(.21,.19));
  float breeze=.5+.5*sin(u.x*.45+u.y*.24+time*.31+sin(u.y*.37-time*.15));
  float dapple=sin(u.x*6.+sin(u.y*5.+time))+sin(u.y*7.3+time*.7);
+ float wild31=smoothstep(.0,.35,path)*smoothstep(.01,.23,g.g-g.r+.05);
+ g*=mix(vec3(1.,.96,.88),vec3(.82,.97,.77),wild31);
+ g*=.975+.036*fleck31+.034*sin(u.x*3.2+cos(3.*u.y))*sin(u.y*2.8+.81*u.x);
+ ao+=homes31.x*.90*shadow(u,vec2(18.3,21.),vec2(1.78,1.55))
+    +homes31.y*.83*shadow(u,vec2(14.3,24.),vec2(1.78,1.55))
+    +homes31.z*.76*shadow(u,vec2(10.3,19.),vec2(1.33,1.14));
+ ao+=.6*shadow(u,vec2(3.25,13.48),vec2(5.1,1.12));
  g*=vec3(.99,1.034,.97)*(.95+.07*breeze+.044*dapple*canopy);
  g=mix(g,g*vec3(.74,.81,.87)+vec3(.038,.054,.072)*breeze,season87.w);
  float edge14=1.-smoothstep(.08,.48,abs(path));
@@ -70,8 +81,8 @@ async function meadow(){
  g*=1.-.17*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-shadowWeight*min(1.,ao)*vec3(.703,.615,.35);
  vec3 glow=vec3(.51,.33,.13)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
- gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,vec3(.837,.919,.898),1.-exp(-.05*max(0.,length(p-eye)-8.))),1.);
- }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','season16','season87','paws87','shadowWeight','light','tint'],samplers:['field','lanternMap']});
+ gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,vec3(.837,.919,.898),1.-exp(-.036*max(0.,length(p-eye)-8.))),1.);
+ }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','homes31','season16','season87','paws87','shadowWeight','light','tint'],samplers:['field','lanternMap']});
  terrain.backFaceCulling=false;terrain.setTexture('field',tex);ground.material=terrain;
  const sky=B.MeshBuilder.CreateSphere('Spring sky',{diameter:198,segments:10},scene);
  const skyMat=new B.ShaderMaterial('Blue hour',scene,{
@@ -83,7 +94,7 @@ async function meadow(){
   return mix(mix(cloudHash(a),cloudHash(a+vec2(1.,0.)),f.x),mix(cloudHash(a+vec2(0.,1.)),cloudHash(a+1.),f.x),f.y);
  }
  void main(){vec3 n=normalize(d);
- vec3 c=mix(vec3(.998,.942,.742),vec3(.248,.694,.949),smoothstep(-.09,.411,n.y));
+ vec3 c=mix(vec3(.79,.946,.98),vec3(.09,.63,.97),smoothstep(-.09,.411,n.y));
  c+=vec3(.24,.156,.04)*pow(max(dot(n,normalize(vec3(-.58,.44,-1.))),0.),8.);
  c=mix(c*tint*tint,vec3(1.,.58,.32),gold*.83*(1.-smoothstep(.0,.4,n.y)));
  float night=1.-smoothstep(.48,.88,tint.r);
@@ -191,11 +202,18 @@ function trees(force){
  if(!treeGrid)treeGrid=makeTreeGrid();
  const dt=Math.min(.075,(now-treeTime)/1000);treeTime=now;
  const cut=[9,12,16][level];
+ const forward=camera.getForwardRay().direction;
+ const edge=Math.cos(Math.atan(Math.tan(camera.fov*.5)*engine.getAspectRatio(camera))+.22);
  let key='';
  for(const t of [...planting.OrchardTree,...planting.DistantTree]){
   const d=Math.hypot(t[0]-p.x,t[2]-p.z);
   let state=treeStates.get(t);
   if(!state){state={alpha:1,last:-1000};treeStates.set(t,state)}
+  // Keep the entire nearby canopy. Cull only distant crowns outside a padded horizontal frustum.
+  const axial=(t[0]-p.x)*forward.x+(t[2]-p.z)*forward.z;
+  if(d>10&&Math.abs(forward.y)<.68&&axial+5*t[4]<edge*d*.81){
+   state.alpha=1;state.last=-1000;key+='-';continue
+  }
   if(playing&&player&&blocksPlayer(t,p,player.position))state.last=now;
   // Hold briefly between adjacent leaves. All surfaces share one opacity.
   const target=playing&&now-state.last<95?.18:1;

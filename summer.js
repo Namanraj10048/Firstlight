@@ -1,7 +1,13 @@
 // Batch curved blades, fruit, post profiles and sagging lines into a single coloured mesh.
 function summer(){
  lib.Turnip.root.setEnabled(false);
- dressTrees();
+ dressTrees();dressTrees(true);
+ // Background windbreaks beyond the existing walkable boundary.
+ for(let j=0;j<14;j++){
+  planting.DistantTree.push([23.7+Math.sin(j*5)*.87,0,17.4+j*1.61,j*2.41,.84+.39*Math.cos(j*4.16)]);
+  planting.DistantTree.push([-12+j*2.55,0,36.7+Math.cos(j*2),j*1.7,1.13+.4*Math.sin(j*3.9)])
+ }
+ farmer31();
  let seed=31241;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const pos=[],idx=[],col=[],norm=[],tau=Math.PI*2;
@@ -81,10 +87,13 @@ function summer(){
   B.VertexData.ComputeNormals(pos,idx,norm);d.positions=Float32Array.from(pos);d.colors=Float32Array.from(col);d.indices=Uint32Array.from(idx);d.normals=Float32Array.from(norm);d.applyToMesh(m);m.material=mats[0];m.hasVertexAlpha=false;m.parent=parent;
   pos.length=idx.length=col.length=norm.length=0;return m
  }
- flush('Summer garden',null);
+ flush('Summer garden',null);garden31();
  const straw=[.75,.416,.097];
  shape(0,1.535,0,.415,.064,straw,[.04,.89,1,.96,.56,.01],48);
  shape(0,1.56,0,.277,.206,straw,[1,1,.98,.96,.94,.91,.82,.55,.01],48);
+ for(let i=0;i<5;i++)shape(0,1.574+i*.004,0,.407-i*.023,.004,[.56,.253,.048],[1,1],48);
+ for(let i=0;i<4;i++)shape(0,1.659+i*.017,0,.271-i*.007,.006,[.9,.52,.15],[1,1],48);
+ for(let i=0;i<48;i++){let a=i*tau/48;shape(.282*Math.cos(a),1.597,.282*Math.sin(a),.006,.008,[1,.71,.27],[1,1],5)}
  shape(0,1.59,0,.281,.061,[.025,.169,.16],[1,1,.97],48);
  for(let j=0;j<4;j++)leaf(.232,1.62,.152,j*1.56,.084,.04,.026,gold,.01)
  flush('Harvest hat',player).position.y=-.052;
@@ -102,24 +111,24 @@ function summer(){
  });
 
 }
-function dressTrees(){
- const mesh=lib.OrchardTree.meshes[0],p=[...mesh.getVerticesData('position')],n=[...mesh.getVerticesData('normal')],c=[...mesh.getVerticesData('color')],idx=[...mesh.getIndices()];
+function dressTrees(far=false){
+ const mesh=lib[far?'DistantTree':'OrchardTree'].meshes[0],p=[...mesh.getVerticesData('position')],n=[...mesh.getVerticesData('normal')],c=[...mesh.getVerticesData('color')],idx=[...mesh.getIndices()];
  const count=p.length/3;
  if(c.length!==4*count)return;
  let seed=7821;
  const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- for(let i=0;i<1800;i++){
+ for(let i=0;i<(far?86:1460);i++){
   const j=Math.floor(r()*count),x=p[j*3],y=p[j*3+1],z=p[j*3+2];
   if(y<1.9||c[j*4+1]<c[j*4]*.86)continue;
   let a=Math.atan2(z,x)+r()*2-1;
   for(let l=0;l<3;l++){
    a+=.75;
-   const dx=Math.cos(a),dz=Math.sin(a),w=.045+r()*.036,h=r()*.34-.21,k=p.length/3;
-   for(const [d,b,t] of [[0,0,0],[.126,w,h*.38+.04],[.258,0,h],[.126,-w,h*.38+.04]]){
+   const dx=Math.cos(a),dz=Math.sin(a),w=(far?.14:.085)+r()*.055,h=r()*.53-.31,k=p.length/3;
+   for(const [d,b,t] of [[0,0,0],[.126,w,h*.38+.04],[far?.48:.37,0,h],[.126,-w,h*.38+.04]]){
     p.push(x+dx*d-dz*b,y+t,z+dz*d+dx*b);
     n.push(dx*.65,.6+h,dz*.65);
     const v=.68+r()*.62;
-    c.push(.154*v,.38*v,.045*v,1)
+    c.push((.089+.124*r())*v,.46*v,.031*v,1)
    }
    idx.push(k,k+1,k+2,k,k+2,k+3)
   }

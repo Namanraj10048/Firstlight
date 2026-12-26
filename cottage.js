@@ -199,7 +199,30 @@ function workshop(){
   B.VertexData.ComputeNormals(pos,faces,norm);v.positions=pos;v.colors=rgb;v.indices=faces;v.normals=norm;v.applyToMesh(mesh);
   mesh.hasVertexAlpha=false;mesh.material=mats[0];return mesh
  }
- return {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}
+ function beam(x,y,z,X,Y,Z,width,color,depth=width){
+  const dx=X-x,dy=Y-y,dz=Z-z,len=Math.hypot(dx,dy,dz),r=Math.hypot(dx,dz)||1;
+  const start=pos.length;
+  box(0,0,0,width,len,depth,color);
+  for(let i=start;i<pos.length;i+=3){
+   const a=pos[i],b=pos[i+1]/len,c=pos[i+2],u=-a*dy/len;
+   pos[i]=x+dx*b+(u*dx-c*dz)/r;
+   pos[i+1]=y+dy*b+a*r/len;
+   pos[i+2]=z+dz*b+(u*dz+c*dx)/r
+  }
+ }
+ function blade(x,y,z,a,l,h,width,color){
+  const c=B.Color3.FromHexString('#'+color),u=Math.sin(a),v=Math.cos(a);
+  for(let j=0;j<=4;j++){
+   const t=j/4,r=width*Math.sin(.06+3.07*t);
+   for(let k=-1;k<=1;k++){
+    const q=pos.length/3,f=.52+t*.52+(k===0?.17:0);
+    pos.push(x+u*l*t+v*r*k,y+h*t+.31*l*Math.sin(t*3.14)+(k?0:.24*r),z+v*l*t-u*r*k);
+    rgb.push(c.r*f,c.g*f,c.b*f,1);
+    if(k>-1&&j)faces.push(q-4,q-1,q,q-4,q,q-3)
+   }
+  }
+ }
+ return {blade,beam,box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}
 }
 function makeCottage(){
  const {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}=workshop();

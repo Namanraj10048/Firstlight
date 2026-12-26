@@ -19,7 +19,7 @@ function buildLights(){
  const c=lightmap.getContext();c.fillStyle='#000';c.fillRect(0,0,768,512);
  c.globalCompositeOperation='lighter';
  for(const [x,z] of lampSites){
-  const h=x>25?1.36:1.18;
+  const h=x>25?1.36:z>=11.6&&z<16?.59:1.18;
   const bronze='563827',brass='c5873c',roof='295451';
   pole.disc(x,0,z,.235,.155,.235,bronze);
   pole.solid(x,.125,z,.149,h-.125,.149,'72452b',[[0,1],[.17,.97],[.22,.79],[.85,.76],[.92,1],[1,.97]],true);

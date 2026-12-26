@@ -182,15 +182,16 @@ function draw17(){
   if((old?.id||'')===id)continue;
   old?.mesh.dispose();view17.delete(s);if(!id)continue;
   const [,x,z]=field88(j+1),w=workshop(),kind=c[7],color=c[6],ripe=phase===2;
-  const size=[.35,.74,1][phase],rows=kind==='melon'?2:3,cols=kind==='melon'?4:6;
+  const size=[.35,.74,1][phase],rows=kind==='melon'?2:kind==='berry'?4:3,cols=kind==='melon'?4:6;
   for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
    const a=(col-(cols-1)*.5)*2.25/cols,b=(r-(rows-1)*.5)*1.25/rows;
-   const h=size*(kind==='corn'?1.09:kind==='flower'?.83:kind==='pod'?.66:.35)*(.94+.08*Math.cos(r*11+col*24));
+   const h=size*(kind==='corn'?1.37:kind==='flower'?.83:kind==='pod'?.66:.35)*(.96+.13*Math.cos(r*11+col*24));
    const y=.16+h;
    w.disc(a,.14,b,.031,h,.032,'438033');
-   for(let k=0;k<5;k++){
+   for(let k=0;k<9;k++){
     const ang=2.4*k+col,dx=Math.sin(ang),dz=Math.cos(ang);
-    w.solid(a+.088*size*dx,.15+h*(k*.114),b+.088*size*dz,.106*size,.148*size,.29*size,k%2?'609c30':'86bd33',[[0,.18],[.42,1],[.76,.68],[1,.04]],false,ang)
+    const tall=kind==='corn'||kind==='flower'||kind==='pod';
+    w.blade(a,.15+h*k*.096,b,ang,size*(tall?.36:.22),size*(tall?.26:.09),size*(tall?.073:.086),['327929','75b32a','4b9a27'][k%3])
    }
    if(!ripe)continue;
    if(kind==='flower'){
@@ -200,7 +201,11 @@ function draw17(){
     for(let k=0;k<9;k++)w.ball(a+.081*Math.cos(k*.698),.19,b+.081*Math.sin(k*.698),.275,.332,.275,k%3?color:iColor17(color));
     w.disc(a,.49,b,.048,.107,.052,'5f7335')
    }else if(kind==='berry'){
-    for(let k=0;k<4;k++)w.ball(a+.116*Math.sin(1.57*k),y-.13+.048*(k%2),b+.112*Math.cos(1.57*k),.149,.154,.144,color)
+    for(let k=0;k<4;k++){
+     const t=1.57*k+col*.71+r,x1=a+.134*Math.sin(t),z1=b+.132*Math.cos(t),h1=y-.099+.039*(k%2);
+     w.solid(x1,h1,z1,.161,.181,.164,k%2?color:'c91416',c===crops17[1]?[[0,.24],[.49,.92],[.72,1],[1,.52]]:w.oval);
+     for(let m=0;m<4;m++)w.blade(x1,h1+.18,z1,m*1.57,.085,-.035,.026,'468023')
+    }
    }else if(kind==='head'){
     for(let k=0;k<7;k++)w.ball(a+.074*Math.sin(k),.335+.028*Math.cos(k*2),b+.074*Math.cos(k),.188,.21,.166,color)
    }else if(kind==='cap'){
