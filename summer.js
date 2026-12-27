@@ -45,8 +45,17 @@ function summer(){
    for(let j=0;j<13;j++)leaf(x,y,z,j*2.4+a,.16+rand()*.14,.1+rand()*.23,.083,[.054,.27+rand()*.18,.035],.105)
    for(let j=0;j<7;j++){
     let b=a+j*2.4,u=x+.215*Math.cos(b),v=z+.215*Math.sin(b),h=.21+rand()*.18;
-    shape(u,h,v,.068,.146,[.87,.027,.015],[.01,.61,.96,1,.79,.01]);
-    for(let d=0;d<3;d++)leaf(u,h+.14,v,b+d*2.1,.06,-.02,.018,green,.014)
+    // Preserve the original random stream for the surrounding garden.
+    const R=.063+.007*Math.sin(b*8),H=.154+.013*Math.sin(b*12),lean=.029*Math.cos(b);
+    shape(u,h,v,R,H,[.81+.11*Math.sin(b*4),.022,.011],[.04,.46,.75,1,.98,.018],8,lean);
+    for(let row=1;row<=3;row++)for(let k=0;k<5;k++){
+     const angle=1.2566*k+row*.57,t=.13+.175*row,r=R*[0,.614,.845,1][row];
+     const X=u+lean*t+r*Math.cos(angle),Z=v+r*Math.sin(angle),Y=h+t*H;
+     const a=point(X-.0035*Math.sin(angle),Y+.004,Z+.0035*Math.cos(angle),[1,.62,.14]);
+     point(X+.0035*Math.sin(angle),Y+.004,Z-.0035*Math.cos(angle),[1,.59,.11]);
+     point(X,Y-.006,Z,[1,.37,.08]);idx.push(a,a+1,a+2)
+    }
+    for(let d=0;d<3;d++)leaf(u+lean,h+H*.966,v,b+d*2.1,.067,-.022,.021,green,.017)
    }
   }
  }

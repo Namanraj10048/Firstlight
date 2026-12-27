@@ -52,7 +52,7 @@ function marketScene(){
  box(-2.91,.012,6,2.24,.135,1.27,'613b2b');
  for(let z of [5.34,6.66])box(-2.91,0,z,2.41,.245,.09,oak);
  for(let x of [-4.07,-1.75])box(x,0,6,.095,.245,1.4,edge);
- for(let x of [-3.68,-3.17,-2.66,-2.15])for(let z of [5.74,6.26])ball(x,.1,z,.44,.18,.4,'875135');
+ // Raised planting rows are built with the other seed beds in banks451.
  for(let x of [-4.07,-1.75])for(let z of [5.34,6.66])box(x,0,z,.14,.37,.14,timber);
  anchor(4.69,4.03);
  box(4.69,0,4.03,.115,1.55,.115,timber);

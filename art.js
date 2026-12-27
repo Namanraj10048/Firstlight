@@ -65,6 +65,7 @@ void main(){
 }`;
 const fragment=`
 precision highp float;
+uniform float reflect451;
 ${lanternShader}
 varying vec3 p,n,c;varying float height;
 #ifdef TREE_FADE
@@ -133,11 +134,11 @@ void main(){
    float fresnel=pow(1.-abs(dir.y),3.);
    float depth=air87.w>2.5?smoothstep(105.8,117.,p.z):1.-smoothstep(.52,1.,length((uv-vec2(-5.1,22.7))/vec2(4.57,3.65)));
    col=mix(vec3(.22,.77,.72),vec3(.039,.39,.54),depth)+.024*wave;
-   col=mix(col,vec3(.8,.92,.98),.69*fresnel);
+   col=mix(col,vec3(.8,.92,.98),.69*reflect451*fresnel);
    vec2 ripples=vec2(sin(uv.x*4.+wave+breeze),cos(uv.y*5.-breeze*1.26+wind));
    vec3 surface=normalize(vec3(.09*ripples.x,1.,.12*ripples.y));
    float trail=pow(max(0.,dot(reflect(-dir,surface),normalize(vec3(cos(air87.y),abs(sin(air87.y))+.08,-.46)))),36.);
-   col+=vec3(1.,.84,.51)*trail*(.35+.21*wind)*(1.-air87.z);
+   col+=vec3(1.,.84,.51)*trail*reflect451*(.35+.21*wind)*(1.-air87.z);
    float lace=1.-smoothstep(.008,.048,abs(depth-.155-.034*wave-.013*wind));
    col=mix(col,vec3(.67,.9,.81),.5*(1.-smoothstep(.0,1.45,shore32)));
    col+=vec3(.47,.51,.49)*(1.-smoothstep(.04,.29,shore32))*(.71+.27*wind);
@@ -225,7 +226,7 @@ void main(){
 const mats=[0,1,2,3,4,5,6,7,8,9,10,11,12].map((n)=>{
  // Material kind is immutable. Compile out unrelated branches on common surfaces.
  const specialize=source=>[0,1,4,8].includes(n)?source.replace('uniform float kind;', 'const float kind='+(n===4?1:n)+'.0;'):source;
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:specialize(vertex),fragmentSource:specialize(fragment)},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:specialize(vertex),fragmentSource:specialize(fragment)},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['reflect451','season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
  m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;

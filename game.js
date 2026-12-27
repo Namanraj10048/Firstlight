@@ -151,6 +151,7 @@ function tick(){
  if(document.hidden)return;
  // Static panels need fewer frames. Keep the active simulation at full rate.
  if(['pause','options','welcome'].includes(screen)&&performance.now()-lastTime<31)return;
+ if(!frame451(performance.now()))return;
  const now=performance.now(),elapsed83=(now-lastTime)*.001,dt=clamp(elapsed83,0,.062);lastTime=now;
  syncClock(now);refreshDay();refreshFarm();sound.river();updateLights();
  if(screen==='play'&&!suspended){
@@ -168,9 +169,9 @@ function tick(){
  living88(dt);tick9();coastTick10(dt);tick11();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw23();draw30();batches39();tick24();draw35();rooms37();draw38();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
-  by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
+  by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M44 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M45.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -184,11 +185,11 @@ function tick(){
  for(const key of [...cast,...plants])script(key).catch(niceError);
  await Promise.all([meadow(),batch(['Vale','Cottage','Beds'],attach)]);
  phase('Meeting the neighbours');await batch(cast,attach);
- player=lib.Newcomer.root;player.rotation.y=-.13;
+ player=lib.Newcomer.root;tailor451();player.rotation.y=-.13;
  phase('Planting the countryside');await batch(plants,attach);
  await batch(['Martha','Elias'],attach);
  if(window.bootFailed42)return;
- phase('Building the village');loadProgress(94);await new Promise(r=>requestAnimationFrame(r));summer();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();plates84();roadSigns();crossroads8();showCrop();scenery41();quality();phase('Finishing the lighting');loadProgress(98);tick();await scene.whenReadyAsync();
+ phase('Building the village');loadProgress(94);await new Promise(r=>requestAnimationFrame(r));summer();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();plates84();roadSigns();crossroads8();showCrop();scenery41();banks451();quality();phase('Finishing the lighting');loadProgress(98);tick();await scene.whenReadyAsync();
  if(window.bootFailed42)return;
  tick();loadProgress(100);phase('Ready');clearTimeout(slow42);
  by('boot').classList.add('depart');setTimeout(()=>by('boot').hidden=true,460);

@@ -7,7 +7,17 @@ async function meadow(){
  vertexSource:`precision highp float;attribute vec3 position;uniform mat4 worldViewProjection;varying vec3 p;void main(){p=position;gl_Position=worldViewProjection*vec4(position,1.);}`,
  fragmentSource:`precision highp float;
  ${lanternShader}
- varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform float season16;uniform vec3 homes31;uniform vec4 season87;uniform vec4 paws87;uniform float shadowWeight; uniform float light;uniform vec3 tint;
+ varying vec3 p;uniform sampler2D field;uniform vec3 eye;uniform vec3 hero; uniform float season16;uniform vec3 homes31;uniform vec4 season87;uniform vec4 paws87;uniform float contact451;uniform float shadowWeight; uniform float light;uniform vec3 tint;
+ // Broad colour washes and fine broken strokes in world space.
+ float grain451(vec2 v){
+  vec3 h=fract(vec3(v.xyx)*vec3(.1031,.103,.0973));
+  h+=dot(h,h.yzx+33.33);return fract((h.x+h.y)*h.z);
+ }
+ float paint451(vec2 v){
+  vec2 a=floor(v),b=fract(v);b=b*b*(3.-2.*b);
+  return mix(mix(grain451(a),grain451(a+vec2(1.,0.)),b.x),
+    mix(grain451(a+vec2(0.,1.)),grain451(a+1.),b.x),b.y);
+ }
  float shadow(vec2 p,vec2 center,vec2 size){vec2 a=(p-center)/size;return exp(-dot(a,a));}
  float footprint(vec2 p,vec2 point,float w){
  vec2 s=p-point;
@@ -34,11 +44,12 @@ async function meadow(){
  float trail31=length(vec2(u.x-18.+.22*sin(u.y*1.3),max(0.,abs(u.y-16.)-4.15)))-.77;
  path=min(path,trail31);
  float fleck31=sin(u.x*12.+sin(u.y*17.))*cos(u.y*13.+sin(u.x*23.));
- path+=.085*fleck31+.038*sin(u.y*34.+cos(u.x*42.));
+ float wash451=paint451(u*1.18),brush451=paint451(u*vec2(7.,11.)+wash451);
+ path+=.25*(wash451-.5)+.16*(brush451-.5)+.085*fleck31+.038*sin(u.y*34.+cos(u.x*42.));
  g=mix(g,texture2D(field,vec2(.5+sin(u.x*2.+u.y*.5)*.008,.53+fract(.21*u.x+.17*u.y)*.085)).rgb*.42+vec3(.49,.398,.245)+.023*sin(u.x*6.+sin(u.y*3.)+sin(u.x*11.))+.024*fract(sin(dot(floor(u*65.),vec2(12.99,78.23)))*4545.),1.-smoothstep(-.25,.35,path));
  ao+=footprint(u,vec2(-5.44,-1.74),1.)+.6*shadow(u,vec2(20.,6.08),vec2(1.9,1.17));
  float canopy=shadow(u,vec2(-9.72,-3.048),vec2(2.23,1.73))+shadow(u,vec2(10.3,-4.22),vec2(2.,1.86));
- g*=1.-.28*canopy*(.74+.26*sin(u.x*12.+sin(14.*u.y))*cos(8.*u.y));
+ g*=1.-.56*shadowWeight*canopy*(.74+.26*sin(u.x*12.+sin(14.*u.y))*cos(8.*u.y));
  float time=season87.x;
  vec2 shadowDir=season87.yz;
  ao+=.62*shadow(u,paws87.xy,vec2(.33,.38))+.62*shadow(u,paws87.zw,vec2(.33,.38));
@@ -46,10 +57,22 @@ async function meadow(){
  vec2 v=u-hero.xz;
  vec2 q=vec2(dot(v,sunAxis),dot(v,vec2(-sunAxis.y,sunAxis.x)));
  float reach=length(shadowDir);
- ao+=.57*shadow(q,vec2(.59*reach,0.),vec2(.56*reach,.21));
- ao+=.43*shadow(q,vec2(1.13*reach,0.),vec2(.21,.19));
+ float cast451=.57*shadow(q,vec2(.59*reach,0.),vec2(.56*reach,.21));
+ cast451+=.43*shadow(q,vec2(1.13*reach,0.),vec2(.21,.19));
  float breeze=.5+.5*sin(u.x*.45+u.y*.24+time*.31+sin(u.y*.37-time*.15));
  float dapple=sin(u.x*6.+sin(u.y*5.+time))+sin(u.y*7.3+time*.7);
+ float rim451=smoothstep(-.03,.065,g.g-g.r);
+ float soft451=rim451*(1.-rim451)*4.;
+ float moss451=smoothstep(.37,.68,.62*wash451+.38*brush451);
+ float wear451=shadow(u,vec2(-4.14,-8.48),vec2(.99,1.6))+shadow(u,vec2(1.,10.),vec2(1.07,1.8));
+ g=mix(g,mix(vec3(.82,.632,.36),vec3(.48,.688,.161),moss451),soft451*.54);
+ g=mix(g,vec3(.82,.634,.39),.39*wear451);
+ vec2 flecks451=u*vec2(21.,29.)+wash451;
+ float grit451=grain451(floor(flecks451));
+ float stones451=smoothstep(.877,.996,grit451)*(1.-smoothstep(.14,.42,length(fract(flecks451)-.5)));
+ g*=1.+.16*(wash451-.5)+.105*(brush451-.5);
+ g+=vec3(.078,.061,.036)*stones451*(1.-rim451)*(1.-smoothstep(4.,13.,distance(eye.xz,u)));
+ g+=vec3(-.065,.028,-.046)*moss451*rim451;
  float wild31=smoothstep(.0,.35,path)*smoothstep(.01,.23,g.g-g.r+.05);
  g*=mix(vec3(1.,.96,.88),vec3(.82,.97,.77),wild31);
  g*=.975+.036*fleck31+.034*sin(u.x*3.2+cos(3.*u.y))*sin(u.y*2.8+.81*u.x);
@@ -77,12 +100,12 @@ async function meadow(){
   float snow=smoothstep(-.19,.14,path+.075*grain14);
   g=mix(g*vec3(.9,.89,.98),vec3(.87,.931,.988)+.025*dapple+.025*grain14,.22+.74*snow);
  }
- g*=1.-.21*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
- g*=1.-.17*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
- g*=light-shadowWeight*min(1.,ao)*vec3(.703,.615,.35);
+ g*=1.-.42*shadowWeight*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
+ g*=1.-.34*shadowWeight*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
+ g*=light-min(max(contact451,shadowWeight),contact451*ao+shadowWeight*cast451)*vec3(.703,.615,.35);
  vec3 glow=vec3(.51,.33,.13)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
  gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,vec3(.837,.919,.898),1.-exp(-.036*max(0.,length(p-eye)-8.))),1.);
- }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','homes31','season16','season87','paws87','shadowWeight','light','tint'],samplers:['field','lanternMap']});
+ }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','homes31','season16','season87','paws87','contact451','shadowWeight','light','tint'],samplers:['field','lanternMap']});
  terrain.backFaceCulling=false;terrain.setTexture('field',tex);ground.material=terrain;
  const sky=B.MeshBuilder.CreateSphere('Spring sky',{diameter:198,segments:10},scene);
  const skyMat=new B.ShaderMaterial('Blue hour',scene,{
@@ -228,11 +251,12 @@ function trees(force){
 }
 let foliageLevel=-1;
 function quality(){
- level=prefs.quality;
- const scale=Math.min(prefs.resolution/100,Math.sqrt([1400000,2100000,2800000][level]/(innerWidth*innerHeight)));
- engine.setHardwareScalingLevel(1/scale);engine.resize();
+ level=prefs.grass451;
+ size451();layer451();
  if(!lib.Grass||!lib.OrchardTree||!lib.Poppy||!lib.Marigold||!lib.DistantTree||!lib.Boxwood)return;
- terrain.setFloat('shadowWeight',prefs.shadows*.5);
+ terrain.setFloat('shadowWeight',[0,.31,.5,.72][prefs.shadows]);
+ terrain.setFloat('contact451',[0,.28,.5,.69][prefs.ao451]);
+ for(const m of mats)m.setFloat('reflect451',[0,.5,1,1.32][prefs.reflect451]);
  terrain.setFloat('light',prefs.light/100);
  for(const m of mats)m.setFloat('light',prefs.light/100);
  // Display sliders and resizing do not change the foliage instance lists.

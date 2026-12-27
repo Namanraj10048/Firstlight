@@ -82,7 +82,8 @@ function buildRoots(){
    const m=workshop(),size=[.32,.68,1][phase],orange=kind==='carrot',cols=kind==='potato'?3:4;
    for(let i=0;i<cols;i++)for(const side of [-1,1]){
     const x=deepX+(i-(cols-1)/2)*2.12/cols,z=deepZ+side*.297;
-    m.ball(x,.14,z,.51,.18,.47,kind==='rough'?'a27847':'825136');
+    if(kind==='rough')m.ball(x,.14,z,.51,.18,.47,'a27847');
+    else if(kind==='soil')m.ball(x,.136,z,.12,.028,.08,'68442d');
     if(kind==='rough'){m.ball(x+.08,.21,z,.16,.1,.13,'bbac92');continue}
     if(kind==='soil')continue;
     if(phase===2){

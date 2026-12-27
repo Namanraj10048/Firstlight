@@ -237,7 +237,7 @@ function workshop(){
    }
   }
  }
- return {blade,beam,box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}
+ return {form:(...a)=>form451(pos,rgb,faces,...a),blade,beam,box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}
 }
 function makeCottage(){
  const {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,oval}=workshop();

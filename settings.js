@@ -1,5 +1,5 @@
 const sections={
- view:[['quality','Quality',['Low','Medium','High']],['resolution','Resolution','%'],['light','Lighting','%'],['shadows','Contact shadows',['Off','Soft','Deep']],['full','Fullscreen']],
+ view:[['quality','Quality',['Low','Medium','High','Custom']],['size451','Resolution',['Auto','540p','720p','900p','1080p','Native']],['resolution','Render scale','%'],['full','Fullscreen'],['fps451','Frame limit',['Unlimited','30 FPS','45 FPS','60 FPS']],['counter451','Show FPS'],['adaptive451','Dynamic resolution'],['target451','Target',['30 FPS','45 FPS','60 FPS']],['grass451','Vegetation',['Low','Medium','High']],...['shadows','ao451','reflect451','aa451'].map((key,i)=>[key,['Shadows','Ground occlusion','Water reflections','Extra anti-aliasing'][i],['Off','Low','Medium','High']]),['bloom451','Bloom'],['light','Lighting','%']],
  sound:[['music','Music','%'],['ambience','Ambience','%'],['sfx','Effects','%'],['muted','Mute all']],
  control:[['distance','Distance',' m'],['sensitivity','Sensitivity','%'],['showTime','Show time of day']]
 };
@@ -12,7 +12,7 @@ function configure(tab){
   const field=document.createElement(select?'select':'input');
   row.textContent=title;row.appendChild(field);field.id=key;
   if(select){
-   items.forEach((name,i)=>field.add(new Option(name,i)));field.value=prefs[key]
+   items.forEach((name,i)=>field.add(new Option(name,i)));field.value=key==="quality"&&prefs.custom451?3:prefs[key]
   }else if(items){
    field.type='range';[field.min,field.max]=limits[key];field.step=key==='distance'?.05:1;field.value=prefs[key];
    const out=document.createElement('output');row.appendChild(out);
@@ -27,12 +27,16 @@ function configure(tab){
     try{if(field.checked)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{field.checked=!!document.fullscreenElement;row.prepend('Unavailable · ')}
     return
    }
-   prefs[key]=items?+field.value:field.checked;
    if(key==='quality'){
-    Object.assign(prefs,{resolution:[70,100,120][prefs.quality],light:[95,100,105][prefs.quality],shadows:prefs.quality});
-    configure('view')
+    preset451(+field.value);configure('view')
+   }else{
+    prefs[key]=items?+field.value:field.checked;
+    if(['grass451','shadows','ao451','reflect451','aa451','bloom451','light'].includes(key)){
+     prefs.custom451=true;by('quality').value=3
+    }
+    if(key==='adaptive451')by('target451').disabled=!prefs.adaptive451
    }
-   if(tab==='view')quality();
+   if(tab==='view'){resetScale451();quality()}
    if(key==='distance'&&playing)goal[5]=prefs.distance;
    if(tab==='sound'){
     sound.init();sound.mix();
@@ -41,6 +45,16 @@ function configure(tab){
    preferences()
   };
   container.appendChild(row)
+ }
+ if(tab==='view'){
+  container.insertAdjacentHTML('afterbegin','<div id="summary451" aria-live="polite"></div>');
+  container.insertAdjacentHTML('beforeend','<button id="reset451">Restore graphics defaults</button>');
+  by('target451').disabled=!prefs.adaptive451;
+  by('reset451').onclick=()=>{
+   preset451(1);Object.assign(prefs,{size451:0,resolution:100,fps451:0,target451:0,adaptive451:false,counter451:false});
+   resetScale451();quality();preferences();configure('view')
+  };
+  summary451();container.scrollTop=0
  }
  if(tab==='control')controlPage85(container);
  if(tab==='sound')container.insertAdjacentHTML('beforeend','<div class="help">Prelude in C major · J. S. Bach, BWV 846<br>Opening excerpt · Adapted from the 1866 Kroll edition</div>')

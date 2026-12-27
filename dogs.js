@@ -8,50 +8,7 @@ function buildDogs(){
    const w=workshop();draw(w);
    const mesh=w.finish(name+' '+label);mesh.parent=root;mesh.position.set(x,y,z);return mesh
   }
-  const coatMesh=part('coat',0,0,0,w=>{
-   w.ball(0,.31,-.035,.37,.39,.87,coat);
-   w.ball(0,.31,.215,.395,.44,.47,coat);
-   w.ball(0,.47,.304,.346,.43,.36,coat);
-   w.ball(0,.37,.427,.152,.234,.062,brown?tan:'f8ebd1');
-   w.disc(0,.65,.318,.375,.065,.383,brown?'0d7c72':'c63521');
-   w.disc(0,.597,.521,.075,.075,.026,w.gold)
-  });
-  const head=part('head',0,.827,.39,w=>{
-   w.ball(0,-.174,0,.456,.41,.418,coat);
-   w.ball(0,-.145,.202,.25,.18,.285,tan);
-   w.ball(0,-.133,.32,.148,.11,.1,'030305');
-   w.ball(0,-.175,.226,.164,.04,.178,ear);
-   w.ball(0,-.217,.264,.085,.076,.097,'eb6455');
-   for(const d of [-1,1]){
-    if(brown){
-     w.ball(d*.214,-.188,-.028,.163,.325,.21,ear);
-     w.ball(d*.234,-.196,.01,.132,.269,.14,'361508');
-     w.ball(d*.091,-.003,.114,.081,.039,.063,tan)
-    }else{
-     const earShape=[[0,.93],[.28,1],[.72,.55],[.95,.21],[1,.07]];
-     w.solid(d*.164,.081,-.05,.212,.324,.153,ear,earShape,true);
-     w.solid(d*.164,.13,.003,.117,.209,.063,'291216',earShape,true)
-    }
-    w.ball(d*.104,-.036,.17,.083,.087,.059,'0a0402');
-    w.ball(d*.104,-.021,.192,.053,.057,.033,'020102');
-    w.ball(d*.095,.011,.208,.018,.019,.01,'ffffff')
-   }
-  });
-  const legs=[];
-  for(const d of [-1,1])for(const end of [-1,1]){
-   const leg=part('paw',d*.115,.51,end*.264,w=>{
-    w.ball(0,-.31,0,.147,.365,end<0?.225:.163,coat);
-    w.disc(0,-.461,0,.083,.26,.098,brown?tan:coat);
-    w.ball(0,-.51,.027,.117,.1,.172,end>0?toes:brown?tan:coat)
-   });
-   legs.push([leg,d*end,end])
-  }
-  const tail=part('tail',0,.574,-.365,w=>{
-   for(let i=0;i<16;i++){
-    const r=(brown?.129:.095)-i*.0039;
-    w.ball(0,.012*i+.0006*i*i,-i*.024,r,r*1.29,r,i>6&&brown?tan:coat)
-   }
-  });
+  const {coatMesh,head,legs,tail}=companion451(part,brown,coat,ear,tan,toes);
   root.scaling.setAll(brown?.87:.83);
   root.setEnabled(false);
   companions.push({name,root,coat:coatMesh,head,legs,tail,path:[],gait:0,time:brown?0:1,joy:0})

@@ -1,6 +1,6 @@
 const clamp=(a,l,h)=>Math.min(h,Math.max(l,a));
-const limits={quality:[0,2],resolution:[55,130],light:[75,115],shadows:[0,2],distance:[3,9],sensitivity:[30,180],music:[0,100],ambience:[0,100],sfx:[0,100]};
-const prefs={quality:1,resolution:100,light:100,shadows:1,distance:5.35,sensitivity:100,music:30,ambience:27,sfx:55,muted:false};
+const limits={quality:[0,2],resolution:[50,150],size451:[0,5],fps451:[0,3],target451:[0,2],grass451:[0,2],ao451:[0,3],reflect451:[0,3],aa451:[0,3],light:[75,115],shadows:[0,3],distance:[3,9],sensitivity:[30,180],music:[0,100],ambience:[0,100],sfx:[0,100]};
+const prefs={quality:1,resolution:100,light:100,shadows:2,size451:0,fps451:0,target451:0,grass451:1,ao451:2,reflect451:2,aa451:0,bloom451:false,adaptive451:false,counter451:false,custom451:false,distance:5.35,sensitivity:100,music:30,ambience:27,sfx:55,muted:false};
 prefs.showTime=true;
 const worldRules={walk:2.225,run:4.45,savePeriod:15000};
 const clock=new FarmClock();
@@ -40,6 +40,11 @@ function restore(){
      const n=clamp(r[k],...limits[k]);
      prefs[k]=k==='distance'?n:Math.round(n)
     }
+   }
+   if(r&&r.size451===undefined){
+    prefs.size451=5; prefs.grass451=prefs.quality;
+    prefs.ao451=prefs.shadows=[0,2,3][prefs.shadows];
+    prefs.custom451=true
    }
   }catch{notice='Display and sound settings reset'}
   for(const raw of [lastRaw,previous]){
