@@ -132,23 +132,42 @@ function score87(f,w){
   fade(s.filter.frequency,r===3?1300+650*Math.sin(1.22*now):indoors?340:780-depth*370);
   fade(s.rain.gain,rainy(w)?(w===4?.047:.026):0);fade(s.roof.frequency,indoors?870:5400)
  }
- if(!playing||prefs.muted){s.next=now;return}
+ if(!playing)return;
+ if(s.region!==r){
+  if(s.theme){
+   const old=s.theme;
+   old.gain.setTargetAtTime(0,now,.46);
+   setTimeout(()=>old.disconnect(),3800)
+  }
+  s.region=r;s.theme=c.createGain();s.theme.gain.value=0;s.theme.connect(sound.music);
+  s.beat=0;s.next=now;s.phrase=0
+ }
  if(now+.1>=s.next){
   const t=Math.max(now+.015,s.next),i=s.beat++%32,j=i%16,part=songs87[r];
-  const step=(night?.48:r===1?.265:r===2?.42:.345);
+  const wet=rainy(w),step=(night?.48:r===1?.265:r===2?.42:.345)*(wet?1.12:1);
   const base=(night?110:164.814)*2**((i>=16?-5:0)/12);
-  if(i%8===0)voice87(sound.music,base*.5*2**(part[j]/12),t,step*10,.098);
+  const bus=s.theme;
+  bus.gain.setTargetAtTime((wet?.62:1)*(night?.68:1)*(screen==='festival38'?.25:1),now,.62);
+  if(i%8===0)voice87(bus,base*.5*2**(part[j]/12),t,step*11,.095);
   if(i<28&&(!night||j%2===0)){
    const hz=base*2**(part[j]/12);
-   voice87(sound.music,hz,t,step*5,.089,r===2?'sine':'triangle');
-   voice87(sound.music,hz*2.002,t+.017,step*2,.018)
+   voice87(bus,hz,t,step*5,.089,r===2||night?'sine':'triangle');
+   voice87(bus,hz*2.002,t+.017,step*2,.018);
+   if(s.phrase%2&&j%4===2&&!wet)voice87(bus,hz*1.5,t+step*.5,step*4,.032)
   }
-  s.next=t+step
+  s.next=t+step;
+  if(i===31&&++s.phrase%3===0)s.next+=night?14:7
+ }
+ if(prefs.muted)return;
+ if(screen==='festival38'&&now>=(s.crowd||0)){
+  s.crowd=now+1.6;
+  for(let i=0;i<14;i++)voice87(s.env,145+Math.random()*195,now+i*.093,.34,.015,'triangle',130+Math.random()*150)
  }
  if(now<s.event)return;
  s.event=now+2+Math.random()*4;
  const cue=(f,d,v,delay=0,to=f)=>voice87(s.env,f,now+delay,d,v,'sine',to);
  if(indoors){if(fireBright&&!farm.shop&&!farm.home&&!farm.shed85){cue(130,.08,.06,0,64);cue(390,.043,.018,.12,110)}}
+ else if(!r&&!night&&call39(s.env,now))return;
  else if(r===1&&!night){for(let i=0;i<5;i++)cue(175+i%3*29,.165,.022,.13*i,154+i%2*63)}
  else if(r===3){cue(910,.39,.024,0,540);cue(780,.25,.018,.42,590)}
  else if(night){for(let j=0;j<4;j++)cue(3140,.069,.008,.085*j,3250)}
@@ -227,3 +246,35 @@ function wildlife87(day){
  flock87.position.set(25*Math.cos(t),6.8+1.45*Math.sin(1.9*t), (farm.region?100:6)+21*Math.sin(t));
  flock87.rotation.y=-t;flock87.rotation.z=.13*Math.sin(t);for(const [wing,side,j] of wings87)wing.rotation.z=side*(.12+.64*Math.sin(9.5*time87+.72*j)*smoothWeight(.5+Math.sin(time87+j*.4)));
 }
+
+// Calls follow the visible animals, with falloff across the pasture.
+function call39(bus,t){
+ const {x,z}=player.position;
+ const nearest=[lib.Buttercup.root,lib.Clover.root,sheep84].map((m,i)=>
+  [m?.isEnabled()?Math.hypot(x-m.position.x,z-m.position.z):Infinity,i]).sort((a,b)=>a[0]-b[0]);
+ const [d,i]=nearest[0];if(d>=9)return false;
+ const volume=.085*(1-d/9);
+ for(let k=0;k<[1,3,5][i];k++){
+  const f=[118,590,283][i]*(1+.06*Math.sin(k)),start=t+k*(i===1?.16:.093);
+  for(const h of [1,2,3])voice87(bus,f*h,start,[1.24,.145,.26][i],volume/h,'triangle',f*h*[.69,.63,.89][i])
+ }
+ return true
+}
+
+// Observe jobs before automatic packing clears them. Combine simultaneous completions.
+function batches39(){
+ if(!playing)return;
+ const finished=[];
+ machines20.forEach((name,i)=>{
+  const job=farm['job20_'+i],due=farm['end20_'+i];
+  if(job&&due&&!dueIn('end20_'+i)){
+   if(batches39.last[i]!==due)finished.push(name);
+   batches39.last[i]=due
+  }else batches39.last[i]=0
+ });
+ if(finished.length){
+  hintLife(finished.join(' · ')+' — batch complete');
+  soundCue(660,.19,.045);soundCue(990,.29,.038,.14)
+ }
+}
+batches39.last=[];

@@ -85,6 +85,7 @@ function actionDust(k){
  const a=player.rotation.y,p=player.position;
  const target=new V(p.x+Math.sin(a)*.8,0,p.z+Math.cos(a)*.8);
  splash(target,k==='water'?'67d6f4':k==='pickaxe'?'a2a7ad':k==='crop'?'ffce47':'ae6331');
+ noise83(k==='water'?2800:k==='pickaxe'?3700:680,k==='water'?.32:.105,.085,.06);
  soundCue(k==='water'?490:k==='pickaxe'?215:130,.18,.045,.06,'triangle')
 }
 function tickDust(dt){
