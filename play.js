@@ -208,6 +208,7 @@ function buildRides(){
  for(const m of [stick,boat,horse])m.setEnabled(false)
 }
 function peopleFree(x,z){
+ if(indoors&&room37)return floor37(x,z)&&clear37(x,z);
  if(!free(x,z)||!indoors&&inWater()!==pond(x,z))return false;
  const apart=(a,b,r)=>Math.hypot(x-a,z-b)>=r||Math.hypot(x-a,z-b)>Math.hypot(player.position.x-a,player.position.z-b);
  if(!indoors&&!farm.region&&Math.abs(x+3)<2.45&&Math.abs(z-29.4)<1.02&&Math.min(1.02-Math.abs(z-29.4),2.45-Math.abs(x+3))>=Math.min(1.02-Math.abs(player.position.z-29.4),2.45-Math.abs(player.position.x+3)))return false;

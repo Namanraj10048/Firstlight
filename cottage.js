@@ -16,6 +16,7 @@ function roomFree(x,z){
  !(x>1.62&&x<3.94&&z>-.27&&z<2.12)
 }
 function roomNear(){
+ if(atHome37()){const n=near37();if(n!==-1||room37)return n}
  if(farm.home&&Math.hypot(player.position.x-.84,player.position.z+1.21)<1.65)return 2;
  let best=1,id=-1;
  furnishings.forEach(([,x,z,r],i)=>{
@@ -33,6 +34,7 @@ function roomView(){
  camera.setTarget(new V(x,.94,z));
 }
 function setRoom(on){
+ if(!on)room37=0;
  if(on&&!roomBuilt){makeCottage();roomBuilt=true}
  indoors=on;
  by('hint').innerHTML=on?'Walk to the green mat to go outside':farmHint;
@@ -135,7 +137,7 @@ function sleepMenu(){
    const delta=target-d.fraction*1440;
    clock.advance(delta*calendarConfig.dayMs/1440);
    energy=Math.min(capacity86(),energy+delta*capacity86()/480);
-   settle(-1.19,-1.21,.4)
+   if(room37)settle(0,1.42,Math.PI);else settle(-1.19,-1.21,.4)
   },true)
  }
  by('sunrise').textContent='Sunrise · '+fmt(morning)+(morning>=1440?' tomorrow':' today');

@@ -67,9 +67,10 @@ function roomHost(){
   }
   say(name+' · '+farm[like]+'/100',giving?'Thank you! You remembered my favourite. '+response:memory+response)
  }
- farmPanel(name+'’s home',farm[like]+' / 100 friendship. First chat each day +8. A favourite gift adds 15.',[
+ farmPanel(name+'’s home',greet36(n)+'\n'+farm[like]+' / 100 friendship. First chat each day +8. A favourite gift adds 15.',[
   ...(mail88()[0]===n?[[farm.postDay88===day69()?'About today’s letter':'Answer today’s letter',letter88,'homeMail88']]:[]),
   ['Requests & memories',()=>request22(n),'home22'],
+  ...(n===2&&farm.martha&&farm.lesson?[['Buy or sell with Martha',()=>trade(),'trade36']]:[]),
   ['Sit down for a chat',()=>visitFriend(false),'chatHome'],['Give 1 '+item,farm[item]&&farm[gift]!==day69()?()=>visitFriend(true):null,'giveHome']
  ])
 }
@@ -98,37 +99,6 @@ function showHost(){
  visitingHost={root,position:root.position.clone(),yaw:root.rotation.y,shown:root.isEnabled(),masks};
  for(const [m] of masks)m.layerMask=0x10000000;
  root.setEnabled(true);root.position.set(.84,0,-1.21);root.rotation.y=-.32
-}
-function streetTime(dt){
- if(!playing||farm.region||indoors||screen!=='play'||!by('bubble').hidden||meetingActive||suspended)return;
- const hour=clock.read().minute/60;
- for(const [index,n] of towns.entries()){
-  const {id,x,z,a,actor}=n;
-  if(atFestival(farm.stage)){if(index>=2){points[id][1]=actor.root.position.x=x;points[id][2]=actor.root.position.z=z;actor.home=a}continue}
-  if(id===10&&farm.stage<7)continue;
-  const dist=V.Distance(player.position,actor.root.position);
-  if(dist<2.75)continue;
-  // Story contacts keep working hours flexible. Others visit the green at dusk.
-  const onDuty=(!farm.finished&&player.position.z<16)||objective()[3]===id||farm.stage===15||farm.stage===16;
-  const home=!onDuty&&(hour>=20||hour<6||hour>=17&&rainy(weather()));
-  const outside=!onDuty&&hour>=17&&hour<20&&!rainy(weather());
-  let u=x,v=z;
-  if(home||outside){
-   u=homeX[index];v=29.65;
-   if(outside){
-    const t=gameTime*[.55,.21,.34,.28][index]+index;
-    u+=[2.1,1.12,1.54,1.25][index]*Math.sin(t);v=27.56+[.56,.28,.69,.31][index]*Math.cos(t);
-   }
-  }else if(!onDuty&&index<2){
-   u+=Math.sin(gameTime*.32+index)*.48;v+=.26*Math.cos(gameTime*.32)
-  }
-  if(Math.hypot(u-player.position.x,v-player.position.z)<1.15)continue;
-  const r=actor.root,dx=u-r.position.x,dz=v-r.position.z;
-  if(Math.hypot(dx,dz)>3&&V.Distance(player.position,r.position)<6)continue;
-  actor.home=outside?Math.atan2(dx,dz):home?Math.PI:a;
-  points[id][1]=r.position.x=u;points[id][2]=r.position.z=v;
-  r.position.y=outside ? .025*Math.abs(Math.sin(gameTime*6)):0
- }
 }
 function updateTown(){
  if(terrain)terrain.setVector3('homes31',new V(+bought(2),+bought(0),+bought(1)));
@@ -237,4 +207,189 @@ function buildTown(){
   const improvement=g.finish('Farm improvement');if(j!==3)improvement.material=mats[7];projects.push([improvement,[0,1,2,7][j]])
  }
  updateTown();buildRides()
+}
+
+// M36. The outdoor itinerary drives the existing cast, compass and interactions.
+const work36=['Kitchen garden','Berry patch','East Market','Carpenter’s bench'];
+const mornings36=[[2,16.8,'North path'],[8.4,18.6,'Orchard'],[14,21.6,'Greenhouse'],[16,20.7,'Barn']];
+const green36=[[2.45,21.55],[3.8,21.55],[5.42,22.1],[5.45,23.55]];
+const leisure36=[[-1,19.3,'Pond bank'],[.4,19.3,'Pond bank'],[7.9,26,'Bench'],[9.25,26,'Bench']];
+const lines36=[
+ ['Did you see the little boats?','Only the one that came back with a frog.'],
+ ['I saved you the last pear.','I’ll trade you a spoon I carved.'],
+ ['Who’s bringing the lights?','You are, Pip. They’re in your pocket.'],
+ ['Shall I put the kettle on?','Only if I can mend that handle first.']
+];
+function priority36(id){
+ return atFestival(farm.stage)||meetingActive||farm.stage===15||farm.stage===16||
+  (!farm.finished&&objective()[3]===id)||destination11()===id&&ready11()||
+  (id===10&&farm.stage<7)||(!farm.gift&&id===6)
+}
+function available36(i){return i!==3||farm.stage>=7}
+function present36(i){
+ return indoors?farm.home===i+1:!farm.region&&available36(i)&&distanceTo(castIds[i])<2.35
+}
+function greet36(i){
+ const name=['Your lamp is still shining.','There’s a place at my table for you.','I kept the best basket for you.','The gate still swings beautifully.'][i];
+ if(farm['done22_'+i]===day69())return ['The walk is all set. Thanks for helping!','Your delivery is in the pantry. Thank you!','Your parcel arrived just in time.','That delivery saved me a trip.'][i];
+ if(farm['keepsake22_'+i]===3)return ['Still got that little wick key?','Have you tried the recipe on my card?','That little keepsake suits you.','Good to see my handiwork in safe hands.'][i];
+ const memory=memory88(i);if(memory)return memory.trim();
+ if(farm['likes'+castIds[i]]>=25)return name;
+ if(i===2&&farm.deal==='share')return 'That fair price still helps the soup kitchen.';
+ if(i===1&&farm.route==='braid')return 'Our willow braid is holding strong.';
+ if(i===3&&farm.route==='crew')return 'That lifting crew made a fine team.';
+ if(rainy(weather()))return ['I tucked the wicks inside.','Good rain for the peas.','I covered the flour just in time.','Mind the wet boards.'][i];
+ return ['Hello, neighbour!','How’s the soil today?','Good to see you at the market.','What are we building today?'][i]
+}
+function plan36(i){
+ const {id,x,z,a}=towns[i],h=clock.read().minute/60;
+ const work=[x,z,work36[i],a];
+ if(atFestival(farm.stage))return i<2?[...visiting[id].slice(0,2),'Firstlight gathering',visiting[id][2]]:work;
+ if(priority36(id))return work;
+ if(fairDay23()&&h>=12&&h<16)return [...green36[i],fairs23[clock.read().index][0],i<2?(i?-1.57:1.57):i===2?0:Math.PI];
+ if(h>=19||h<6)return [homeX[i]-1.17,29.56,'Beside the cottage',Math.PI];
+ if(rainy(weather()))return [homeX[i]+1.12,29.88,'Sheltering by the porch',Math.PI];
+ if(h<9)return [...mornings36[i],Math.PI];
+ if(h<12||h>=14&&h<16)return work;
+ if(h>=16)return [...leisure36[i],i%2?-1.57:1.57];
+ const visitors=[0,1,2,3].filter(j=>available36(j)&&!priority36(castIds[j]));
+ const guest=visitors[day69()%visitors.length];
+ if(i===guest)return [18.36,29.28,'Your market stall',0];
+ return [...green36[i],'Lantern Row',i<2?(i?-1.57:1.57):i===2?0:Math.PI]
+}
+function where36(i){
+ if(indoors&&farm.home===i+1)return 'At home';
+ if(!available36(i))return 'Visit the cottage';
+ const n=towns[i],to=plan36(i);
+ if(!n)return work36[i];
+ if(farm.region||indoors)return 'Farm · '+to[2];
+ return (Math.hypot(points[n.id][1]-to[0],points[n.id][2]-to[1])>1?'Walking to ':'')+to[2]+
+  ' · '+Math.round(distanceTo(n.id))+' m'
+}
+// Half-metre navigation grid. Route around ponds, benches, workshops and placed furniture.
+function path36(p,x,z){
+ const steps=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ const key=(u,v)=>u+v*128,prev=new Map(),queue=[],cache=new Map();
+ function clear(u,v){
+  const k=key(u*2,v*2);
+  if(!cache.has(k))cache.set(k,walkable(u,v));
+  return cache.get(k)
+ }
+ function walkable(u,v){
+  return u>=-10.75&&u<=25&&v>=-7&&v<=30&&free(u,v)&&!pond(u,v)&&
+   !(Math.abs(u+3)<2.75&&Math.abs(v-29.4)<1.32)&&
+   !(v>23&&v<30.55&&(Math.abs(u-17.25)<.74||Math.abs(u-20.6)<.74))&&
+   !(progress11()>=16&&Math.abs(u-2.86)<4.35&&Math.abs(v-26.9)<1.12)
+ }
+ // Authored work poses sit within prop bounds. Start at the nearest walkable edge.
+ let start,dist=Infinity;
+ for(let u=Math.round(p.x*2)-5;u<=Math.round(p.x*2)+5;u++)for(let v=Math.round(p.z*2)-5;v<=Math.round(p.z*2)+5;v++){
+  const d=Math.hypot(u/2-p.x,v/2-p.z);if(d<dist&&clear(u/2,v/2)){start=[u,v];dist=d}
+ }
+ if(!start)return [];
+ queue.push(start);prev.set(key(...start),null);
+ let best=start;dist=Infinity;
+ // Prefer the nearest frontier. A workbench or market counter may cover its anchor.
+ const margin=clear(Math.round(x*2)/2,Math.round(z*2)/2)?.36:1.95;
+ while(queue.length){
+  const pair=queue.pop(),[u,v]=pair,d=Math.hypot(u/2-x,v/2-z);
+  if(d<dist){best=pair;dist=d;if(d<margin)break}
+  for(const [a,b] of steps){
+   const next=key(u+a,v+b);if(prev.has(next))continue;
+   if(!clear((u+a)/2,(v+b)/2))continue;
+   if(a&&b&&(!clear((u+a)/2,v/2)||!clear(u/2,(v+b)/2)))continue;
+   prev.set(next,pair);
+   const cost=(u+a-2*x)**2+(v+b-2*z)**2;
+   let lo=0,hi=queue.length;
+   while(lo<hi){const mid=(lo+hi)>>1;if(queue[mid][2]>cost)lo=mid+1;else hi=mid}
+   queue.splice(lo,0,[u+a,v+b,cost])
+  }
+ }
+ const route=[];
+ for(let n=best;n;n=prev.get(key(...n)))route.push([n[0]/2,n[1]/2]);
+ route.reverse();if(dist<2.7)route.push([x,z]);return route
+}
+function reset36(){
+ for(const n of towns){n.target36='';n.route36=[];n.init36=true;n.last36=null}
+}
+function pace36(n,moving){
+ if(!n.legs36){
+  n.legs36=n.actor.root.getDescendants().filter(m=>/^Thigh[LR]$/.test(m.name)).map(joint84);
+  // Adult boots and trousers each contain both legs. Keep each actor's rest buffers private.
+  n.stride36=n.actor.root.getChildMeshes().filter(m=>/^(Walking boots|Boots|Turned cuffs|Work trousers)$/.test(m.name)).map(m=>{
+   m.makeGeometryUnique();
+   const rest=Float32Array.from(m.getVerticesData('position')),vertices=rest.slice();
+   m.setVerticesData('position',vertices,true);
+   const bounds=m.getBoundingInfo().boundingBox,mid=bounds.center.x;
+   return phase=>{
+    for(let j=0;j<rest.length;j+=3){
+     const s=rest[j]<mid?-1:1;
+     const lower=m.name==='Work trousers'?1-smoothWeight((rest[j+1]-bounds.minimum.y)/Math.max(.01,bounds.maximum.y-bounds.minimum.y)):1;
+     vertices[j+1]=rest[j+1]+.065*lower*Math.max(0,s*phase);
+     vertices[j+2]=rest[j+2]+.19*lower*s*phase
+    }
+    m.updateVerticesData('position',vertices)
+   }
+  })
+ }
+ const w=moving&&!ui34.quiet&&!reduced.matches?1:0;
+ n.legs36.forEach((m,j)=>m.rotation.x=.36*w*Math.sin(gameTime*8+j*Math.PI));
+ if(w||n.walk36)for(const stride of n.stride36)stride(w*Math.sin(gameTime*8));
+ n.walk36=w;
+ n.actor.root.position.y=w*.024*Math.abs(Math.sin(gameTime*8))
+}
+function streetTime(dt){
+ if(line36)line36.hidden=true;
+ if(!playing||farm.region||indoors||screen!=='play'||meetingActive||suspended)return;
+ const chat=!by('bubble').hidden,p=player.position;
+ for(const [i,n] of towns.entries()){
+  const {actor,id}=n,r=actor.root,q=r.position;
+  if(!available36(i)){pace36(n,false);n.init36=true;continue}
+  const [x,z,label,yaw]=plan36(i),key=x+'/'+z+'/'+label;
+  if(n.target36!==key||n.last36&&Math.hypot(q.x-n.last36[0],q.z-n.last36[1])>.5){
+   const snap=priority36(id)||n.init36||atFestival(farm.stage);
+   n.target36=key;n.init36=false;
+   n.route36=snap?[]:path36(q,x,z);
+   if(snap){q.set(x,0,z);actor.home=yaw;r.rotation.y=yaw}
+  }
+  let moving=false;
+  if(!chat&&n.route36?.length){
+   const [u,v]=n.route36[0],dx=u-q.x,dz=v-q.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*(1.52+.09*i));
+   if(d<.005)n.route36.shift();
+   else{
+    const a=q.x+dx*step/d,b=q.z+dz*step/d;
+    if(Math.hypot(p.x-a,p.z-b)>.88||Math.hypot(p.x-a,p.z-b)>Math.hypot(p.x-q.x,p.z-q.z)){
+     q.x=a;q.z=b;actor.home=Math.atan2(dx,dz);moving=true;
+     if(step>=d)n.route36.shift()
+    }
+   }
+  }
+  if(!n.route36?.length)actor.home=yaw;
+  pace36(n,moving);
+  points[id][1]=q.x;points[id][2]=q.z;n.last36=[q.x,q.z];n.stage36=farm.stage
+ }
+ exchange36(chat)
+}
+let last36='',line36;
+function exchange36(chat){
+ if(!line36){
+  line36=document.createElement('div');line36.id='neighbours36';
+  line36.style.cssText='position:absolute;bottom:29%;left:50%;transform:translateX(-50%);width:max-content;max-width:76vw;border-radius:16px;padding:10px 16px;background:#163732ed;color:#ffefca;text-align:center;pointer-events:none;font:600 14px/1.4 system-ui';
+  const style=document.createElement('style');
+  style.textContent='#hud:has(#neighbours36:not([hidden])) :is(#news,#roads8),#hud:has(#bubble:not([hidden])) #neighbours36{display:none} @media(max-height:500px){#neighbours36{bottom:40%!important}}';
+  document.head.append(style);by('hud').append(line36)
+ }
+ line36.hidden=true;
+ if(chat||indoors||farm.region||atFestival(farm.stage)||!by('lens').hidden)return;
+ for(const i of [0,2]){
+  const pair=towns.slice(i,i+2);
+  if(!available36(i+1)||pair.some(n=>n.route36?.length||distanceTo(n.id)>5||priority36(n.id)))continue;
+  const [a,b]=pair.map(n=>n.actor.root.position);
+  if(V.Distance(a,b)>1.95)continue;
+  const phase=gameTime%24;if(phase>8)return;
+  const j=Number(phase>=4),k=i/2+(clock.read().minute<960?2:0);
+  const text=villagerNames[i+j]+'   ·   '+lines36[k][j];
+  if(last36!==text)line36.textContent=last36=text;
+  line36.hidden=false;return
+ }
 }

@@ -70,6 +70,7 @@ by('task').onclick=by('closeBook').onclick=journal;
 function say(name,text){
  const who=name.split('·')[0].trim();
  const id=villagerNames.indexOf(who),visitor=locals8.indexOf(who);
+ if(id>=0&&screen==='play'&&!indoors&&speakerId===castIds[id]&&!priority36(speakerId)&&text.length<155)text=greet36(id)+' '+text;
  if(id>=0)murmur(castIds[id],text);
  else if(visitor>=0)murmur(castIds[visitor%4],text);
  else if(['Oliver','Fern','Hazel','Marina','Hugo','Coral','Rosie','Lily','Arthur','Eleanor'].includes(who))murmur(who==='Oliver'?5:6,text);
@@ -219,7 +220,7 @@ function trade(mode,item){
   const note=[];
   if(!sellMax)note.push('Harvest turnips to sell them here.');
   if(!buyMax)note.push(farm[seed]===24?'Your seed storage is full.':'You need '+cost+' coins for a seed packet.');
-  return panel(heading,'Martha’s stall',['“Would you like to buy or sell?”',...note].join('\n'),[
+  return panel(heading,'Martha’s stall',[greet36(2),'“Would you like to buy or sell?”',...note].join('\n'),[
    ['Buy seed packets',buyMax?()=>trade('buy'):null,'buy'],
    ['Sell turnips',sellMax?()=>trade('sell'):null,'sell']])
  }

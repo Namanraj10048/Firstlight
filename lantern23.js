@@ -59,14 +59,19 @@ const stories22=[
  [['Wood for the loose shutter','Planks for the schoolroom','A shelf for the village library'],[4,18,22],['I kept the old hinge. It sings in the wind.','The children carved their initials on the underside.','There’s a place for your books now. Here’s a bookmark from the last offcut.'],'Oak bookmark']
 ];
 function friends22(){
- book82('Lantern Row · Neighbours','Accept a request here or at a cottage. Deliver in person. One delivery per neighbour per day. Accepted requests stay open.',castIds.map((id,i)=>[villagerNames[i]+' · '+farm['likes'+id]+'/100 · '+(farm['done22_'+i]===day69()?'Done today':farm['asked22_'+i]?'Deliver':'Request'),()=>request22(i),'friend22_'+i]),farmBook)
+ book82('Lantern Row · Neighbours','Meet them on the road or visit their cottage. One delivery each per day. Open a name for directions.',castIds.map((id,i)=>[villagerNames[i]+' · '+where36(i)+' · '+farm['likes'+id]+'/100 · '+(farm['done22_'+i]===day69()?'Done today':farm['asked22_'+i]?'Deliver':'Request'),()=>request22(i),'friend22_'+i]),farmBook)
 }
 function request22(i){
  const [titles,ids,memories,token]=stories22[i],like='likes'+castIds[i],a='asked22_'+i,d='done22_'+i,m='keepsake22_'+i,
  step=farm[a]?farm[a]-1:Math.min(2,Math.floor(farm[like]/25)),[k,n,price]=stock21[ids[step]],
- here=farm.home===i+1,again=()=>request22(i),rows=[],reward=price+8+step*4;
+ here=present36(i),again=()=>request22(i),rows=[],reward=price+8+step*4;
+ if(!indoors&&!farm.region){
+  if(available36(i))rows.push(['Follow '+villagerNames[i]+' · '+where36(i),()=>track82(castIds[i]),'track36']);
+  rows.push(['Find cottage · Lantern Row',()=>track82(townBase+i),'home36'])
+ }
  if(farm[d]!==day69())rows.push(!farm[a]?['Accept request',()=>{farm[a]=step+1;commit20(again)},'accept22']:
  [!here?'Visit '+villagerNames[i]+'’s cottage':!farm[k]?'Bring '+n:'Deliver · +'+reward+' coins and +10 friendship',here&&farm[k]?()=>{
+ if(!present36(i)||farm[d]===day69()||!farm[a]||!farm[k])return again();
  farm[k]--;farm[like]=Math.min(100,farm[like]+10);farm.coins+=reward;farm[d]=day69();farm[a]=0;commit20(again)
  }:null,'deliver22']);
  if(!farm[a]&&step&&farm[d]!==day69())rows.push(['Take a smaller job · '+stock21[ids[0]][1],()=>{farm[a]=1;commit20(again)},'small22']);
@@ -74,7 +79,7 @@ function request22(i){
  const level=farm[m],threshold=[25,50,75][level];
  if(level<3)rows.push(['Share a memory · '+threshold+' friendship',here&&farm[like]>=threshold?()=>{farm[m]++;commit20(again)}:null,'memory22']);
  if(level)rows.push(['Read memories',()=>book82(villagerNames[i],memories.slice(0,level).join('\n\n'),[],again),'read22']);
- book82(villagerNames[i]+' · '+farm[like]+'/100',(farm[d]===day69()?'Thank you. Come back tomorrow!':titles[step]+'\nBring one '+n+' · '+farm[k]+' stored')+'\n'+(level?memories[level-1]:'Visit at 25 friendship for a personal story.')+(level===3?'\nKeepsake · '+token:''),rows,friends22)
+ book82(villagerNames[i]+' · '+farm[like]+'/100',greet36(i)+'\n'+where36(i)+' · '+(farm[d]===day69()?'Thank you. Come back tomorrow!':titles[step]+'\nBring one '+n+' · '+farm[k]+' stored')+'\n'+(level?memories[level-1]:'Visit at 25 friendship for a personal story.')+(level===3?'\nKeepsake · '+token:''),rows,friends22)
 }
 const fairs23=[
  ['Blossom Parade','Rose','Daisy','Iris','ec7191','Pip gathers the last petals in his hat. The whole lane smells of spring.'],
@@ -89,25 +94,10 @@ function board23(){
 function festival23(){
  const {index:i,day,season}=clock.read(),[title,,,,,story]=fairs23[i],at=!indoors&&!farm.region&&Math.hypot(player.position.x-4,player.position.z-23)<3;
  const won=farm['fest23_'+i]===day69(),open=fairDay23(),rows=[];
- if(open&&!won)rows.push([at?'Join the challenge':'Go to the Lantern Row board',at?()=>round23(i):null,'join23']);
+ if(open&&!won)rows.push([at?'Join the challenge':'Go to the Lantern Row board',at?()=>start38(i):null,'join23']);
  if(open&&at)rows.push(['Regular village activity',localEvent,'daily23']);
  rows.push(['Ribbon album',()=>book82('Village ribbons',fairs23.map(([n],j)=>n+' · '+farm['ribbon23_'+j]+'/4').join('\n')+'\n\nEarn four ribbons per season to complete the collection.',[],festival23),'album23']);
  book82(title,season+' '+day+' · Days 1, 7, 14, 21 and 28\n'+(won?story+'\nToday’s prize collected.':open?'Meet at Lantern Row, north of the pond. Win 25 coins and a seasonal ribbon.':'Next celebration · '+season+' '+(Math.ceil(day/7)*7)),rows,farmBook)
-}
-function round23(i,seq=null,pos=0){
- const fair=fairs23[i],show=!seq;
- if(show)seq=Array.from({length:4+Math.min(2,farm['ribbon23_'+i])},()=>Math.floor(Math.random()*3));
- const order=i===2?[...seq].reverse():i===1?[...seq].sort():seq;
- const rule=['Repeat the flower order.','Group calls in order · all Oars, then Sails, then Bells.','Pack the fruit in reverse order.','Sing the notes in order.'][i];
- if(show)return book82(fair[0],rule+'\n\n'+seq.map(v=>fair[v+1]).join('  →  '),[['Ready',()=>round23(i,seq),'ready23']],festival23);
- book82(fair[0],rule+'\n'+pos+' of '+seq.length+' complete',fair.slice(1,4).map((name,v)=>[name,()=>{
- if(v!==order[pos])return book82('Almost there','The next cue was '+fair[order[pos]+1]+'. Try a fresh sequence.',[['Try again',()=>round23(i),'retry23']],festival23);
- soundCue([392,494,587][v]);
- if(pos+1<seq.length)return round23(i,seq,pos+1);
- if(fairDay23()&&clock.read().index===i&&farm['fest23_'+i]!==day69()){
- farm['fest23_'+i]=day69();farm['ribbon23_'+i]=Math.min(4,farm['ribbon23_'+i]+1);farm.coins+=25;commit20(festival23)
- }else festival23()
- },'cue23_'+v]),festival23)
 }
 // Decorative arches leave the existing board interaction and walking lanes clear.
 let green23,style23='';

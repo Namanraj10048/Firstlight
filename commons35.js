@@ -71,13 +71,13 @@ function inventory34(k,title,summary,choices){
  tabs34(['Summary','Crops','Animals','Crafts'],groups,filter34,i=>{filter34=i;body.hidden=!!i})
 }
 
-const yard35=machines20.map((_,i)=>[i<5?17.25:20.6,23.8+i%5*1.48]).concat([[18.92,30.58]]);
+const yard35=machines20.map((_,i)=>[i<5?17.25:20.6,23.36+i%5*1.32]).concat([[18.92,30.58]]);
 const units35=[],goods35=[];
 let buyer35,arrival35=-1,clock35=-1,work35;
 function near35(){
  if(indoors||farm.region||!playing)return -1;
  const {x,z}=player.position;
- if(x<15.9||z<22.5)return -1;
+ if(x<15.9||z<22.5||Math.abs(x-17)<.72&&z>=29.48)return -1;
  let best=1.45,index=-1;
  yard35.forEach(([a,b],i)=>{const d=Math.hypot(x-a,z-b);if(d<best){best=d;index=i}});
  return index
@@ -191,8 +191,12 @@ function draw35(){
  clock35=t;
  const show=!indoors&&!farm.region&&Math.hypot(p.x-19,p.z-27)<21;
  units35.forEach(({mesh,jewel,badge,mat,x,z},i)=>{
+  if(i<10){
+   [x,z]=yard35[i];mesh.position.set(x,0,z);mesh.rotation.y=(x<19?1:-1)*Math.PI/2+turn37[i]*Math.PI/2;
+   jewel.position.x=badge.position.x=x;jewel.position.z=badge.position.z=z
+  }
   const d=Math.hypot(p.x-x,p.z-z);
-  mesh.setEnabled(show);jewel.setEnabled(show&&d<10);const row=Math.round(clamp((p.z-23.8)/1.48,0,4));
+  mesh.setEnabled(show);jewel.setEnabled(show&&d<10);const row=Math.round(clamp((p.z-23.36)/1.32,0,4));
   badge.setEnabled(show&&i<10&&row===i%5&&d<4&&d>1.42&&p.z<29.5&&Math.hypot(camera.position.x-x,camera.position.z-z)>3.8);
   if(!show)return;
   const state=state35(i),hot=state==='Working'||state==='Listed';

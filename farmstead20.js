@@ -102,7 +102,7 @@ function close18(){
  return flock18.findIndex(m=>m?.isEnabled()&&Math.hypot(m.position.x-player.position.x,m.position.z-player.position.z)<1.42)
 }
 const places19=['Reading nook','Bedside','Desk corner',...sites19.slice(3).map((_,i)=>'Garden '+String.fromCharCode(65+Math.floor(i/4))+(i%4+1))];
-const builds19=['','Hearth','Cottage finishes','Workshop · free sawbench','Textiles · free loom','Estate · free ageing cellar'];
+const builds19=['','Hearth','Bedroom & finishes','Workshop · free sawbench','Upper room · free loom','Balcony · free ageing cellar'];
 function home19(){
  const l=farm.house19,c=l*25,w=l*2;
  const buttons=[];
@@ -112,27 +112,11 @@ function home19(){
  if(l>=2)buttons.push(['Walls · '+['Honey','Mint','Rose','Sky'][farm.paint19],()=>{farm.paint19=(farm.paint19+1)%4;commit20(home19)},'paint19'],
  ['Floor · '+['Oak','Walnut','Birch'][farm.wood19],()=>{farm.wood19=(farm.wood19+1)%3;commit20(home19)},'floor19'],
  ['Furnish cottage',()=>plan19(false),'room19']);
- buttons.push(['Landscape garden',()=>plan19(true),'garden19'],['Made by Hand',craft20,'craft19']);
+ buttons.push(['Arrange workshop stations',()=>list37(2),'stations37'],...(l>=2?[['Cottage rooms',roomMenu37,'rooms37']]:[]),...(undo37?[['Undo last layout change',revert37,'undo37']]:[]),['Landscape garden',()=>plan19(true),'garden19'],['Made by Hand',craft20,'craft19']);
  book82('Home Sweet Home · '+l+'/5',builds19[l]+' · '+farm.wood+' wood\n'+(l<5?'Next · '+builds19[l+1]:'All upgrades complete')+'\nGarden rows start behind the greenhouse, west to east.',buttons,farmBook)
 }
 const piece19=v=>v?decor19[(v-1)>>2][0]:'Empty';
-function plan19(out){
- book82(out?'Garden · A to C from south':'Cottage layout','Choose a spot to preview, rotate or move a piece.',places19.flatMap((n,i)=>(i>=3)===out?[[n+' · '+piece19(farm['site19_'+i]),()=>choose19(i),'spot19_'+i]]:[]),home19,true)
-}
-function choose19(i,v=farm['site19_'+i]){
- const key='site19_'+i,old=farm[key],out=i>=3,back=()=>plan19(out);
- if(!v)return book82(places19[i],'Choose a design · '+farm.wood+' wood',decor19.flatMap(([n,c,w],j)=>(j>=3)===out?[[n+' · '+c+'c + '+w+' wood',()=>choose19(i,j*4+1),'design19_'+j]]:[]),back);
- const [n,c,w]=decor19[(v-1)>>2],buttons=[],clear=j=>!solid19(j,v,player.position.x,player.position.z);
- if(old){
- buttons.push(['Move to…',()=>book82('Move '+n,'Empty spots only',places19.flatMap((s,j)=>(j>=3)===out&&!farm['site19_'+j]?[[s,clear(j)?()=>{farm[key]=0;farm['site19_'+j]=v;commit20(back)}:null,'move19_'+j]]:[]),()=>choose19(i,v),true),'move19'],
- ['Dismantle · recover materials',farm.wood+w<=24?()=>{farm[key]=0;farm.wood+=w;farm.coins+=c;commit20(back)}:null,'remove19'])
- }
- buttons.push(['Rotate 90°',()=>choose19(i,1+((v-1)&~3)+v%4),'rotate19'],
- [!clear(i)?'Step away first':old?'Save direction':'Build · '+c+'c + '+w+' wood',clear(i)&&(old||farm.coins>=c&&farm.wood>=w)?()=>{if(!old){farm.coins-=c;farm.wood-=w}farm[key]=v;commit20(back)}:null,'build19']);
- book82(places19[i]+' · '+n,'Preview · Facing '+['north','east','south','west'][(v-1)%4]+'\nBack cancels changes. Dismantling needs wood storage.',buttons,back);
- const el=by('counter'),pic=document.createElement('div');
- pic.style.cssText='text-align:center;font-size:30px;line-height:42px';pic.textContent=['🪑','🪴','🖋','🌿','🌹','🪨','🪑'][(v-1)>>2]+' '+['↑','→','↓','←'][(v-1)%4];el.insertBefore(pic,el.querySelector('.pages82'))
-}
+function plan19(out){list37(out?1:0)}
 function solid19(i,v,x,z){
  return v&&!(v>=21&&v<=24)&&!(v>=13&&v<=16)&&!farm.region&&!farm.home&&!farm.shop&&!farm.shed85&&!!indoors===(i<3)&&Math.hypot(x-sites19[i][0],z-sites19[i][1])<.72
 }
@@ -158,8 +142,8 @@ const built19=[];
 function draw19(){
  sites19.forEach(([x,z],i)=>{
  const v=farm['site19_'+i];
- if(built19[i]?.v===v)return;
- built19[i]?.mesh?.dispose();const row=built19[i]={v};if(!v)return;
+ if(built19[i]?.v===v&&built19[i]?.x===x&&built19[i]?.z===z)return;
+ built19[i]?.mesh?.dispose();const row=built19[i]={v,x,z};if(!v)return;
  const m=row.mesh=furnishing19((v-1)>>2);m.position.set(x,0,z);m.rotation.y=(v-1)%4*Math.PI/2;
  if(i<3)m.layerMask=0x10000000
  });

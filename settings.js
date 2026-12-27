@@ -86,6 +86,7 @@ function openMenu(name){
  lastTime=performance.now()
 }
 function back(){
+ if(fair38)return leave38();
  if(petScene){petScene.aborted=true;return}
  if(activityNow83)return end83(false);
  if(fitting81||screen==='counter'&&by('counter').querySelector('.pages82,.tabs34'))return by('counter').lastElementChild.click();

@@ -183,6 +183,9 @@ function buildGathering(prop){
 function arrangeMarket(){
  const on=atFestival(farm.stage);
  for(const id of [0,5]){
+  if(visitingHost?.root===lib[points[id][0]].root)continue;
+  const resident=towns.find(n=>n.id===id);
+  if(!on&&resident?.last36&&!atFestival(resident.stage36))continue;
   const [x,z,a]=on?visiting[id]:planting[points[id][0]][0].filter((_,i)=>i!==1);
   const root=lib[points[id][0]].root;
   points[id][1]=root.position.x=x;points[id][2]=root.position.z=z;
@@ -227,7 +230,7 @@ function leaveEvent(){
  player.position.copyFrom(returnPose[0]);player.rotation.y=returnPose[1];returnPose=null;
  for(const id of festivalCast){
   const actor=speakers.get(id);
-  actor.root.position.set(points[id][1],0,points[id][2]);actor.root.rotation.y=actor.home
+  actor.gesture(0,0);actor.neck.rotation.x=0;actor.root.position.set(points[id][1],0,points[id][2]);actor.root.rotation.y=actor.home
  }
  speakerId=-1;openMenu('play');look=goal.slice()
 }
@@ -288,8 +291,15 @@ function eventCamera(){
   if(t>=5.4)finishLift()
  }else if(screen==='supper'){
   const d=Math.max(1,1.64*innerHeight/innerWidth);
-  camera.position.set(20+.38*Math.sin(performance.now()*.0003),2.09,12+3.55*d);
-  camera.setTarget(new V(20,.67,11.45))
+  const speaker=speakers.get(speakerId),focus=speaker?.root.position.x??20;
+  const quiet=reduced.matches||ui34.quiet,pan=quiet?0:(focus-20)*.56;
+  camera.position.set(20+pan,2.09,12+(pan?2.83:3.55)*d);
+  camera.setTarget(new V(20+pan,.92,11.45));
+  for(const [id] of supperSeats){
+   const actor=speakers.get(id),beat=Math.sin(gameTime*3.7+performance.now()*.003);
+   actor.neck.rotation.x=quiet?0:(id===speakerId?.11:.045)*beat;
+   actor.gesture(!quiet&&id===speakerId?.63:0,beat)
+  }
  }else{
   camera.position.set(-3.1,1.89,-3.95-.43*smoothWeight(t/4));
   camera.setTarget(new V(-4,1,-9))
