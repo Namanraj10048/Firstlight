@@ -124,6 +124,29 @@ by('start').onclick=()=>{
  save()
 };
 window.onresize=()=>{quality();if(!playing)goal=titleCamera()};
+// Split only opaque, immobile scenery. Babylon culls each occupied cell against
+// the current camera, preserving faces on cell boundaries and all interactions.
+function scenery41(){
+ const names=new Set(['Summer garden','Lantern Row','East path','Market lane and seed bed','Lane lanterns','Cedar posts and flax rope']);
+ for(const mesh of scene.meshes){
+  if(!names.has(mesh.name)||mesh.subMeshes.length!==1)continue;
+  const pos=mesh.getVerticesData('position'),idx=mesh.getIndices(),cells=new Map();
+  for(let j=0;j<idx.length;j+=3){
+   const v=idx[j]*3,key=Math.floor(pos[v]/8)*1000+Math.floor(pos[v+2]/8);
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(idx[j],idx[j+1],idx[j+2])
+  }
+  if(cells.size<2)continue;
+  const sorted=new Uint32Array(idx.length);
+  let offset=0;
+  for(const indices of cells.values()){sorted.set(indices,offset);offset+=indices.length}
+  mesh.setIndices(sorted);mesh.releaseSubMeshes();offset=0;
+  for(const indices of cells.values()){
+   B.SubMesh.CreateFromIndices(0,offset,indices.length,mesh);offset+=indices.length
+  }
+  mesh.freezeWorldMatrix()
+ }
+}
 function tick(){
  if(document.hidden)return;
  // Static panels need fewer frames. Keep the active simulation at full rate.
@@ -147,18 +170,27 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[engine.getFps().toFixed(0)+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M38 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M44 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
 (async()=>{
- loadProgress(8);quality();poseCamera();
+ if(window.bootFailed42)return;
+ const phase=text=>by('phase42').textContent=text;
+ phase('Preparing the valley');loadProgress(8);quality();poseCamera();
+ // Fetch the cast and planting in parallel. Import meshes in bounded groups.
+ const cast=['Newcomer','Pip','Buttercup','Clover'];
+ const plants=['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'];
+ for(const key of [...cast,...plants])script(key).catch(niceError);
  await Promise.all([meadow(),batch(['Vale','Cottage','Beds'],attach)]);
- await batch(['Newcomer','Pip','Buttercup','Clover'],attach);
+ phase('Meeting the neighbours');await batch(cast,attach);
  player=lib.Newcomer.root;player.rotation.y=-.13;
- await batch(['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'],attach);
+ phase('Planting the countryside');await batch(plants,attach);
  await batch(['Martha','Elias'],attach);
- loadProgress(94);summer();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();plates84();roadSigns();crossroads8();showCrop();quality();tick();await scene.whenReadyAsync();tick();loadProgress(100);
+ if(window.bootFailed42)return;
+ phase('Building the village');loadProgress(94);await new Promise(r=>requestAnimationFrame(r));summer();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();plates84();roadSigns();crossroads8();showCrop();scenery41();quality();phase('Finishing the lighting');loadProgress(98);tick();await scene.whenReadyAsync();
+ if(window.bootFailed42)return;
+ tick();loadProgress(100);phase('Ready');clearTimeout(slow42);
  by('boot').classList.add('depart');setTimeout(()=>by('boot').hidden=true,460);
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
  engine.runRenderLoop(tick)

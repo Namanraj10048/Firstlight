@@ -88,7 +88,11 @@ function careFrame84(a,u){
  }
  if(low)item.position.y+=.51*Math.pow(1-u,2)*Math.abs(wave);
  item.scaling.setAll(brush?1:Math.min(1,(1-u)*3));
- if(head)head.rotation.x=s*(brush?.19:low?.55+.48*stroke:.37+.19*stroke);
+ // Follow the brush with the whole head. Ease the heavier cow's recovery.
+ if(head){
+  const dip=brush?.14+.055*stroke:low?.55+.42*stroke:.27+.16*smoothWeight(stroke);
+  head.rotation.x=s*dip
+ }
  else root.rotation.x=.1*s*stroke;
  if(a.beat!==Math.floor(u*5)){a.beat=Math.floor(u*5);noise83(brush?2400:1300,.25,.063)}
  const eye=brush?spot(-2.98,1.41):low?spot(2.78,1.31):spot(-3.22,1.51);

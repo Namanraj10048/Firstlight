@@ -95,7 +95,18 @@ function move(dt){
  const slices=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075));
  for(let i=0;i<slices;i++){
   if(peopleFree(p.x+dx/slices,p.z))p.x+=dx/slices;
-  if(peopleFree(p.x,p.z+dz/slices))p.z+=dz/slices
+  const stepZ=dz/slices;
+  if(peopleFree(p.x,p.z+stepZ))p.z+=stepZ;
+  else if(!indoors&&!farm.region&&Math.abs(dx)<Math.abs(dz)*.35){
+   // Deflect a lengthwise stride along Clover’s solid boundary. Never change the hitbox.
+   const [cx,cz,r]=collisions[1],ax=p.x-cx,az=p.z-cz;
+   if(Math.hypot(ax,az+stepZ)<r&&az*stepZ<0){
+    const side=ax<0?-1:1;
+    const tangent=Math.atan2(Math.abs(ax),Math.abs(az));
+    const x=p.x+side*Math.cos(tangent)*Math.abs(stepZ),z=p.z+Math.sin(tangent)*stepZ;
+    if(peopleFree(x,z)){p.x=x;p.z=z}
+   }
+  }
  }
  const dy=a-player.rotation.y;
  player.rotation.y+=Math.atan2(Math.sin(dy),Math.cos(dy))*(1-Math.exp(-dt*18));
@@ -120,10 +131,11 @@ function poseCamera(){
  focus33=null;shot33();
  if(!focus33){orbit33=null;return}
  const end=camera.position.clone(),focus=focus33;
- if(orbit33&&now-orbit33.t<160&&V.Distance(end,orbit33.eye)<2.6&&!transition){
+ if(orbit33&&now-orbit33.t<160&&V.Distance(focus,orbit33.focus)<1.5&&!transition){
   const dt=(now-orbit33.t)*.001;
   // Contract quickly at obstructions, release more gradually on the far side.
-  const rate=V.Distance(end,focus)<V.Distance(orbit33.eye,focus)?34:18;
+  const contraction=V.Distance(orbit33.eye,focus)-V.Distance(end,focus);
+  const rate=contraction>.6?80:contraction>0?34:contraction<-.5?10:18;
   V.LerpToRef(orbit33.eye,end,1-Math.exp(-dt*rate),camera.position);
   camera.setTarget(V.Lerp(orbit33.focus,focus,1-Math.exp(-dt*25)))
  }
@@ -199,14 +211,16 @@ function farmCamera(){
  }
  if(playing&&!farm.region&&dz>0&&z+dz>30.4&&z<30.4){
   const k=(30.4-z)/dz;
-  if(homeX.some(u=>Math.abs(x+dx*k-u)<2.82)){camera.position.set(x+dx*k,y+2.1+r*.24,z+dz*k);camera.setTarget(focus33=new V(x,y,z));return}
+  if(homeX.some(u=>Math.abs(x+dx*k-u)<2.82)){
+   const rise=smoothWeight((1-k)*4);
+   camera.position.set(x+dx*k,y+r*Math.sin(b)*k+(2.1+r*.24)*rise,z+dz*k);camera.setTarget(focus33=new V(x,y,z));return}
  }
  if(dz<0&&z+dz< -9.6){
   const t=clamp((-9.6-z)/dz,0,1);
   if(Math.abs(x+dx*t+4.14)<3.1){
    // Raise the orbit near the cottage instead of looking through the wall.
-   const d=Math.max(.28,t);
-   camera.position.set(x+dx*d,y+r*Math.sin(b)*d+2.35*(1-t),z+dz*t);
+   const d=Math.max(.18,t);
+   camera.position.set(x+dx*d,y+r*Math.sin(b)*d+2.35*smoothWeight(1-t),z+dz*t);
    camera.setTarget(focus33=new V(x,y,z));return
   }
  }
@@ -214,7 +228,7 @@ function farmCamera(){
   if(x>14&&z>7&&dz<0&&z+dz<7.29){
    const t=clamp((z-7.24)/-dz,0,1);
    if(x+dx*t>17.25&&x+dx*t<22.75){
-    camera.position.set(x+dx*t,y+2.65+r*.23,z+dz*t);camera.setTarget(focus33=new V(x,y,z));return
+    camera.position.set(x+dx*t,y+r*Math.sin(b)*t+(2.65+r*.23)*smoothWeight((1-t)*4),z+dz*t);camera.setTarget(focus33=new V(x,y,z));return
    }
   }
   for(const [cx,cz,radius] of collisions.slice(0,3)){

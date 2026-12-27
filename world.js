@@ -174,7 +174,7 @@ function blocksPlayer(t,eye,hero){
    for(let row=0;row<5;row++){
     const bit=1<<(col*5+row);if(mask&bit)continue;
     const h=(eye.y+(1+hero.y-eye.y+(row-2)*(.23+.075/inv))*u-y)/k;
-    if(treeGrid[gridCell(localX,h,localZ)]){mask|=bit;count++;if(count>=10&&(mask&14336))return true}
+    if(treeGrid[gridCell(localX,h,localZ)]){mask|=bit;count++;if((count>=8&&(mask&14336))||(mask&12288)===12288&&count>=5)return true}
    }
   }
  }
@@ -201,7 +201,7 @@ function trees(force){
  const near=[],far=[],p=camera.position,now=performance.now();
  if(!treeGrid)treeGrid=makeTreeGrid();
  const dt=Math.min(.075,(now-treeTime)/1000);treeTime=now;
- const cut=[9,12,16][level];
+ const cut=[7,12,21][level];
  const forward=camera.getForwardRay().direction;
  const edge=Math.cos(Math.atan(Math.tan(camera.fov*.5)*engine.getAspectRatio(camera))+.22);
  let key='';
@@ -216,8 +216,8 @@ function trees(force){
   }
   if(playing&&player&&blocksPlayer(t,p,player.position))state.last=now;
   // Hold briefly between adjacent leaves. All surfaces share one opacity.
-  const target=playing&&now-state.last<95?.18:1;
-  state.alpha+=(target-state.alpha)*(1-Math.exp(-dt*(target<state.alpha?14:9)));
+  const target=playing&&now-state.last<150?.18:1;
+  state.alpha+=(target-state.alpha)*(1-Math.exp(-dt*(target<state.alpha?18:6)));
   if(Math.abs(state.alpha-target)<.002)state.alpha=target;
   const side=d<cut?'N':'F';
   (side==='N'?near:far).push(t);key+=side
@@ -239,7 +239,7 @@ function quality(){
  if(foliageLevel===level)return;
  foliageLevel=level;
  for(const k of ['Marigold','Grass','Boxwood','Poppy']){
-  const frac=k=='Boxwood'?[.8,1,1][level]:[.46,.78,1][level];
+  const frac=k=='Boxwood'?[.68,1,1][level]:[.32,.78,1][level];
   instances(k,planting[k].filter((_,i)=>i*73%101<frac*101))
  }
  trees(true)

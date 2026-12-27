@@ -7,7 +7,12 @@ const camera=new B.FreeCamera('Eye',new V(0,1.95,6.15),scene);camera.minZ=.05;ca
 const lib={},files={},stage=[],gl=engine._gl,dbg=gl.getExtension('WEBGL_debug_renderer_info');
 window.measure={engine:B.Engine.Version,webgl:engine.webGLVersion,renderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),stages:stage};
 window.orchard=(key,b64)=>files[key]=b64;
-async function script(key){
+const pending42=new Map();
+function script(key){
+ if(!pending42.has(key))pending42.set(key,request42(key));
+ return pending42.get(key)
+}
+async function request42(key){
  await new Promise((res,rej)=>{const el=document.createElement('script');el.src='data/'+key+'.js';el.onerror=()=>rej(Error('Missing '+el.src));el.onload=res;document.head.append(el)});
 }
 const vertex=`
@@ -218,12 +223,25 @@ void main(){
  gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
 const mats=[0,1,2,3,4,5,6,7,8,9,10,11,12].map((n)=>{
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:vertex,fragmentSource:fragment},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
+ // Material kind is immutable. Compile out unrelated branches on common surfaces.
+ const specialize=source=>[0,1,4,8].includes(n)?source.replace('uniform float kind;', 'const float kind='+(n===4?1:n)+'.0;'):source;
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:specialize(vertex),fragmentSource:specialize(fragment)},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
  m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;
 });
-scene.onBeforeRenderObservable.add(()=>mats.forEach(m=>{m.setVector3('eye',camera.position);if(player){const h=player.position;m.setVector4('clearView85',new B.Vector4(h.x,h.y+1,h.z,playing&&!indoors&&screen==='play'&&!fitting81&&player.isEnabled()?1:0))}m.setFloat('marketLight',farm?.region?1:0);m.setFloat('breeze',performance.now()*.0016)}));
+const clear41=new B.Vector4();
+scene.onBeforeRenderObservable.add(()=>{
+ const breeze=performance.now()*.0016;
+ if(player){
+  const h=player.position;
+  clear41.set(h.x,h.y+1,h.z,playing&&!indoors&&screen==='play'&&!fitting81&&player.isEnabled()?1:0)
+ }
+ for(const m of mats){
+  m.setVector3('eye',camera.position);if(player)m.setVector4('clearView85',clear41);
+  m.setFloat('marketLight',farm?.region?1:0);m.setFloat('breeze',breeze)
+ }
+});
 async function get(key){
  const start=performance.now();
  if(!files[key])await script(key);
@@ -243,11 +261,11 @@ async function get(key){
 async function batch(names,after){
  for(let i=0;i<names.length;i+=3){
   await Promise.all(names.slice(i,i+3).map(async k=>{await get(k);if(after)after(k)}));
-  await new Promise(r=>requestAnimationFrame(r));
+  if(i+3<names.length)await new Promise(r=>requestAnimationFrame(r));
  }
 }
 function setPose(mesh,[x,y,z,yaw,scale]){
  mesh.position.set(x,y,z);mesh.rotationQuaternion=null;mesh.rotation.y=yaw;mesh.scaling.setAll(scale)
 }
-function niceError(e){console.error(e);failure(e)}
+function niceError(e){console.error(e);if(!window.done)failure(e)}
 window.addEventListener('unhandledrejection',e=>niceError(e.reason));

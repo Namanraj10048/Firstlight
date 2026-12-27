@@ -3,7 +3,9 @@ function garden31(){
  let seed=671;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const parts=[];
- for(let layer=0;layer<3;layer++){
+ let restoreSeed41;
+ for(let layer=0;layer<4;layer++){
+  if(layer===3)restoreSeed41=seed;
   const p=[],c=[],idx=[],n=[];
   function point(x,y,z,r,g,b){p.push(x,y,z);c.push(r,g,b,1);return p.length/3-1}
   function tuft(x,z,h){
@@ -18,7 +20,7 @@ function garden31(){
     idx.push(start,start+2,start+1,start+1,start+2,start+3,start+2,start+4,start+3)
    }
   }
-  for(let i=0;i<(layer?420:790);i++){
+  for(let i=0;i<(layer===3?950:layer?420:790);i++){
    const sign=rand()<.5?1:-1,t=rand(),j=i%6,b=.36*Math.sin(17*t)+rand()*.77;
    let x,z;
    if(j<2){x=sign*(3.18+b*.54);z=1.2+t*7.09}
@@ -32,7 +34,15 @@ function garden31(){
   const mesh=new B.Mesh('Meadow verge '+layer,scene),v=new B.VertexData();
   B.VertexData.ComputeNormals(p,idx,n);Object.assign(v,{positions:p,normals:n,colors:c,indices:idx});v.applyToMesh(mesh);mesh.material=mats[8];mesh.hasVertexAlpha=false;mesh.isPickable=false;parts.push(mesh)
  }
- scene.onBeforeRenderObservable.add(()=>parts.forEach((m,i)=>m.setEnabled(!indoors&&!farm.region&&i<=level)));
+ // Keep the original prop locations on all presets, including live switches.
+ seed=restoreSeed41;
+ let previous41=-2;
+ scene.onBeforeRenderObservable.add(()=>{
+  const visible=indoors||farm.region?-1:level;
+  if(previous41===visible)return;
+  previous41=visible;
+  parts.forEach((m,i)=>m.setEnabled(visible>=0&&i<=[0,1,3][visible]))
+ });
  const w=workshop();
  for(let j=0;j<96;j++){
   const s=j%2?1:-1,z=1+rand()*7,x=s*(2.99+rand()*.64),y=.12+rand()*.21;

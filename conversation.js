@@ -55,16 +55,16 @@ function prepareSpeakers(){
    const arm=part('ArmL'),shoulder=joint(arm);
    const elbow=bend(arm,[.05,-.145,.012],(_,x,y)=>smoothWeight((-.106-y)/.079));
    gesture=(w,beat)=>{
-    shoulder.rotation.z=.22*w;
-    shoulder.rotation.x=-.09*w;
-    elbow(-w*(Math.PI/2+beat*.35),.18*w)
+    shoulder.rotation.z=(.17+.045*beat)*w;
+    shoulder.rotation.x=-(.1+.035*beat)*w;
+    elbow(-w*(Math.PI/2+beat*.29),.14*w)
    }
   }else if(name==='Elias'){
    // This model combines both crossed forearms. Its outer sleeve starts at
    // ring 15, followed by 17 rings and the 12x7 hand. Leave the lower arm still.
    const outer=bend(part('Folded arms'),[-.305,.932,.174],i=>
     i<240||i>=596?0:smoothWeight((Math.floor((i-240)/16)-2)/3));
-   gesture=(w,beat)=>outer(0,-.78*w,w*(.15+.29*beat))
+   gesture=(w,beat)=>outer(0,-.56*w,w*(.19+.22*beat))
   }else{
    // Both wrists cradle the same packet. Use one hinge across her two elbows.
    const elbow=[0,.668,.1245];
@@ -82,7 +82,7 @@ function prepareSpeakers(){
  }
 }
 function animateSpeakers(dt){
- if(suspended||!['play','counter','welcome','passage','raising','supper'].includes(screen))return;
+ if(suspended||!['play','counter','welcome','passage','raising'].includes(screen))return;
  const chatting=screen==='play'&&!by('bubble').hidden;
  const dealing=screen==='counter'&&by('counter').querySelector('#sell,#selectturnip,#confirmTrade,#lightLanterns,#rootGift,#share,#pledge,#braid,#acceptInvite');
  if(!chatting&&!dealing&&screen!=='supper')speakerId=-1;
@@ -107,11 +107,11 @@ function animateSpeakers(dt){
   s.blend=clamp(s.blend+dt*(active?2.65:-2.25),0,1);
   const w=smoothWeight(s.blend),t=s.time;
   // Two lifts, a smaller follow-through, then relax before the next phrase.
-  const phase=t%3.6;
-  const listen33=Math.floor(t/3.6)%3===2;
-  const energy33=(reduced.matches||ui34.quiet)?.12:listen33?.28:1;
+  const phase=t%3.6,phrase=Math.floor(t/3.6);
+  const listen33=phrase%3===2;
+  const energy33=(reduced.matches||ui34.quiet)?.12:listen33?.24:phrase%2?.78:1;
   const pulse=(center,width)=>Math.exp(-(((phase-center)/width)**2));
-  const beat=pulse(.52,.19)+.82*pulse(1.36,.22)+.57*pulse(2.08,.2)
+  const beat=pulse(.52,.19)+.82*pulse(phrase%2?1.64:1.36,.22)+.57*pulse(2.08,.2)
              -.56*pulse(.94,.2)-.42*pulse(1.77,.16);
   const rest=pulse(2.94,.31);
   // Elias is taller than the newcomer. Keep his gaze lowered between nods.
@@ -119,8 +119,9 @@ function animateSpeakers(dt){
   s.neck.rotation.x=w*(gaze+energy33*.16*pulse(.74,.19)-.08*pulse(1.1,.18)
                        +.115*pulse(1.6,.21)+.035*Math.sin(t*3.7));
   s.neck.rotation.z=energy33*.047*w*Math.sin(t*2.39)+(listen33?.069*w:0);
-  s.neck.rotation.y=.042*w*Math.sin(t*3.2);
-  s.gesture(w*energy33*(1-.64*rest),beat);
+  const glance=shortArc(Math.atan2(dx,dz)-r.rotation.y);
+  s.neck.rotation.y=w*(clamp(glance,-.32,.32)+.046*energy33*Math.sin(t*3.2));
+  s.gesture(w*energy33*(1-.64*rest),clamp(beat,-.6,1));
   if(!s.blend)s.time=0
  }
 }

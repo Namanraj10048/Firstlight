@@ -78,19 +78,20 @@ async function passage(swap,sleeping=false,visit=false){
  if(screen==='passage')return;
  release();walk(0);screen='passage';syncClock();
  by('hud').hidden=true;veil.style.pointerEvents='auto';veil.textContent='';
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=ui34.quiet||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const from=look[5],sx=player.position.x,sz=player.position.z;
+ orbit33=null;
  const stride=!visit&&!sleeping&&!reduced;
  if(stride)walk(1);
  await tween(reduced?100:sleeping?660:520,t=>{
-  veil.style.opacity=String(t*t);
+  veil.style.opacity=String(smoothWeight(t*1.18));
   if(stride){
    goal[0]=player.position.x=sx+((indoors?0:-4)-sx)*t;
    goal[2]=player.position.z=sz+((indoors?3.07:-9.56)-sz)*t
   }
   if(!reduced)goal[5]=from*(1-.29*t)
  });
- swap();refreshDay();showCrop();completedPassage=true;save();completedPassage=false;
+ swap();orbit33=null;refreshDay();showCrop();completedPassage=true;save();completedPassage=false;
  if(sleeping){
   veil.textContent=calendarText()+'  ·  '+by('time').textContent;
   await tween(840,()=>{})
@@ -98,7 +99,7 @@ async function passage(swap,sleeping=false,visit=false){
  const end=player.position.z;
  await tween(reduced?100:680,t=>{
   if(stride)player.position.z=end+(indoors?.94:-.72)*(1-t);
-  veil.style.opacity=String((1-t)*(1-t))
+  veil.style.opacity=String(1-smoothWeight((t-.09)/.91))
  });
  walk(0);
  veil.style.pointerEvents='none';veil.textContent='';
@@ -155,19 +156,31 @@ function sleepMenu(){
 }
 
 // Sweep rounded profiles, including upholstery, turned wood and crockery.
+// Reuse the profile of each cross-section instead of rebuilding it for every ring.
+const profiles41=new Map();
+function profile41(round,count){
+ const key=round?count:-count;
+ if(!profiles41.has(key)){
+  const f=q=>round?q:Math.sign(q)*Math.pow(Math.abs(q),.15)/.9948;
+  profiles41.set(key,Array.from({length:count},(_,i)=>{
+   const a=(i+(round?0:.5))*Math.PI*2/count;
+   return [f(Math.cos(a)),f(Math.sin(a))]
+  }))
+ }
+ return profiles41.get(key)
+}
 function workshop(){
  const pos=[],rgb=[],faces=[],norm=[];
  const timber='733f32',oak='ae6239',edge='dda05a',dark='422635',cream='ffedbc',pine='28635b',blue='38897e',red='be4737',gold='ffbc42',ink='352435';
  function solid(x,y,z,w,h,d,c,p=0,round=false,angle=0){
   const color=B.Color3.FromHexString('#'+c),count=round?24:12;
+  const ring=profile41(round,count),cos=Math.cos(angle),sin=Math.sin(angle);
   const sections=Array.isArray(p)?p:[[0,1-p],[.08,1],[.92,1],[1,1-p]];
   const base=pos.length/3;
   sections.forEach(([v,k],j)=>{
    for(let i=0;i<count;i++){
-    const a=(i+(round?0:.5))*Math.PI*2/count;
-    const f=q=>round?q:Math.sign(q)*Math.pow(Math.abs(q),.15)/.9948;
-    const u=w*.5*f(Math.cos(a))*k,t=d*.5*f(Math.sin(a))*k;
-    pos.push(x+u*Math.cos(angle)-t*Math.sin(angle),y+v*h,z+t*Math.cos(angle)+u*Math.sin(angle));
+    const u=w*.5*ring[i][0]*k,t=d*.5*ring[i][1]*k;
+    pos.push(x+u*cos-t*sin,y+v*h,z+t*cos+u*sin);
     rgb.push(color.r,color.g,color.b,1);
     const b=base+j*count+i,e=base+j*count+(i+1)%count;
     if(j)faces.push(b-count,b,e,e,e-count,b-count);

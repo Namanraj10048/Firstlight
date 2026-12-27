@@ -33,7 +33,25 @@ body .panel button:enabled:hover,body #job83 button:enabled:hover{filter:brightn
 #tracker29{position:fixed;left:50%;transform:translateX(-50%);top:11%;z-index:5;border:2px solid #efbd61;border-radius:22px;color:#fff6db;background:#164839;padding:9px 15px;font:bold 15px system-ui;cursor:pointer}
 #tracker29[hidden]{display:none}
 @media(max-width:650px){#tracker29{top:32%;font-size:12px}}
-</style></head>
+</style><link rel="preload" as="script" href="vendor/babylon.js">
+<link rel="preload" as="script" href="data/meadow.js">
+<link rel="preload" as="script" href="data/Vale.js">
+<link rel="preload" as="script" href="data/Cottage.js">
+<link rel="preload" as="script" href="data/Beds.js">
+<link rel="preload" as="script" href="data/Newcomer.js">
+<link rel="preload" as="script" href="villagers.js">
+<link rel="preload" as="script" href="data/Pip.js">
+<link rel="preload" as="script" href="data/Buttercup.js">
+<link rel="preload" as="script" href="data/Clover.js">
+<link rel="preload" as="script" href="data/OrchardTree.js">
+<link rel="preload" as="script" href="data/DistantTree.js">
+<link rel="preload" as="script" href="data/Boxwood.js">
+<link rel="preload" as="script" href="data/Fence.js">
+<link rel="preload" as="script" href="data/Marigold.js">
+<link rel="preload" as="script" href="data/Turnip.js">
+<link rel="preload" as="script" href="data/Poppy.js">
+<link rel="preload" as="script" href="data/Grass.js">
+</head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -55,7 +73,7 @@ body .panel button:enabled:hover,body #job83 button:enabled:hover{filter:brightn
 <h1>Firstlight</h1><div class="subtitle">The Growing World</div>
 </div>
  <div class="motes" aria-hidden="true"></div>
- <div class="trail"><progress aria-label="Loading Firstlight" max="100" value="3"></progress><span id="status">3%</span></div>
+ <div class="trail"><span id="phase42" style="position:absolute;bottom:1.6em;text-shadow:0 1px 4px #163539">Opening Firstlight</span><progress aria-label="Loading Firstlight" max="100" value="3"></progress><span id="status">3%</span></div>
 </div>
 <div id="error" hidden role="alert"><strong>We couldn’t open the farm.</strong><p id="message"></p><button onclick="location.reload()">Try again</button></div>
 <section id="welcome" hidden>
@@ -205,27 +223,40 @@ body .panel button:enabled:hover,body #job83 button:enabled:hover{filter:brightn
 <div id="inspect" hidden></div>
 <script>
 function failure(e){
+ if(window.bootFailed42||window.done)return;
+ window.bootFailed42=true;
+ document.getElementById('start').disabled=true;
+ document.getElementById('welcome').hidden=true;
+ if(e?.target?.tagName==='SCRIPT'||!navigator.onLine)e={message:'A game file could not load. Check your connection and try again. Retrying keeps existing saves.'};
  document.getElementById('boot').hidden=true;document.getElementById('error').hidden=false;
  document.getElementById('message').textContent=String(e?.message||'Check the connection and enable hardware acceleration.').slice(0,220)
 }
-addEventListener('error',e=>{if(!window.done)failure(e)},true)
+addEventListener('error',e=>{if(e.target===window||e.target?.tagName==='SCRIPT')failure(e)},true)
+const slow42=setTimeout(()=>{
+ if(!window.done&&!window.bootFailed42){
+  const retry=document.createElement('button');
+  retry.textContent='Taking too long? Retry';
+  retry.style.cssText='position:absolute;bottom:16%;font-size:14px';
+  retry.onclick=()=>location.reload();document.getElementById('boot').append(retry)
+ }
+},18000)
 </script>
 <script defer src="vendor/babylon.js"></script>
 <script defer src="vendor/babylon.glTF2FileLoader.min.js"></script>
 <script defer src="data/garden.js"></script>
 <script defer src="lanes.js?v=380"></script>
-<script defer src="art.js?v=380"></script>
-<script defer src="world.js?v=380"></script>
+<script defer src="art.js?v=440"></script>
+<script defer src="world.js?v=440"></script>
 <script defer src="audio.js?v=380"></script>
 <script defer src="calendar.js?v=380"></script>
 <section id="eventCard" role="dialog" aria-live="polite" hidden>
 <div><h2 id="eventTitle"></h2><p id="eventLine"></p></div><button id="eventNext" class="primary"></button>
 </section>
 <div id="tour" hidden><strong>Willow Bend</strong><button id="skipTour">Skip overview · Esc</button></div>
-<script defer src="village.js?v=380"></script><script defer src="gathering.js?v=380"></script><script defer src="journey.js?v=380"></script><script defer src="dogs.js?v=380"></script><script defer src="cinema.js?v=380"></script><script defer src="crops.js?v=380"></script><script defer src="homestead.js?v=380"></script><script defer src="life.js?v=380"></script><script defer src="town.js?v=380"></script><script defer src="play.js?v=400"></script><script defer src="atlas.js?v=380"></script><script defer src="guide8.js?v=380"></script><script defer src="guide82.js?v=380"></script><script defer src="square.js?v=380"></script><script defer src="market81.js?v=380"></script><script defer src="coast10.js?v=380"></script><script defer src="woods9.js?v=380"></script><script defer src="threeRoads11.js?v=380"></script><script defer src="seasons16.js?v=380"></script><script defer src="harvest17.js?v=380"></script><script defer src="farmstead20.js?v=380"></script><script defer src="workshop25.js?v=380"></script><script defer src="lantern23.js?v=380"></script><script defer src="management27.js?v=380"></script><script defer src="discoveries30.js?v=380"></script><script defer src="marigold31.js?v=380"></script><script defer src="story.js?v=380"></script><script defer src="cottage.js?v=380"></script><script defer src="state.js?v=380"></script>
+<script defer src="village.js?v=380"></script><script defer src="gathering.js?v=440"></script><script defer src="journey.js?v=380"></script><script defer src="dogs.js?v=380"></script><script defer src="cinema.js?v=380"></script><script defer src="crops.js?v=380"></script><script defer src="homestead.js?v=380"></script><script defer src="life.js?v=380"></script><script defer src="town.js?v=380"></script><script defer src="play.js?v=400"></script><script defer src="atlas.js?v=380"></script><script defer src="guide8.js?v=380"></script><script defer src="guide82.js?v=380"></script><script defer src="square.js?v=380"></script><script defer src="market81.js?v=380"></script><script defer src="coast10.js?v=380"></script><script defer src="woods9.js?v=380"></script><script defer src="threeRoads11.js?v=380"></script><script defer src="seasons16.js?v=380"></script><script defer src="harvest17.js?v=380"></script><script defer src="farmstead20.js?v=380"></script><script defer src="workshop25.js?v=380"></script><script defer src="lantern23.js?v=380"></script><script defer src="management27.js?v=380"></script><script defer src="discoveries30.js?v=380"></script><script defer src="marigold31.js?v=440"></script><script defer src="story.js?v=380"></script><script defer src="cottage.js?v=440"></script><script defer src="state.js?v=380"></script>
 <script defer src="daylight.js?v=380"></script>
 <script defer src="settings.js?v=380"></script>
-<script defer src="controls.js?v=380"></script>
-<script defer src="summer.js?v=380"></script><script defer src="villagers.js"></script><script defer src="market.js?v=380"></script><script defer src="conversation.js?v=380"></script><script defer src="layout.js?v=380"></script><script defer src="album83.js?v=380"></script><script defer src="activities83.js?v=380"></script><script defer src="care84.js?v=380"></script><script defer src="valley85.js?v=380"></script><script defer src="work86.js?v=380"></script><script defer src="valley87.js?v=400"></script><script defer src="living88.js?v=380"></script><script defer src="valley14.js?v=380"></script><script defer src="motion15.js?v=380"></script><script defer src="commons35.js?v=380"></script><script defer src="homestead38.js?v=380"></script><script defer src="game.js?v=400"></script>
+<script defer src="controls.js?v=440"></script>
+<script defer src="summer.js?v=380"></script><script defer src="villagers.js"></script><script defer src="market.js?v=380"></script><script defer src="conversation.js?v=440"></script><script defer src="layout.js?v=380"></script><script defer src="album83.js?v=380"></script><script defer src="activities83.js?v=380"></script><script defer src="care84.js?v=440"></script><script defer src="valley85.js?v=380"></script><script defer src="work86.js?v=380"></script><script defer src="valley87.js?v=400"></script><script defer src="living88.js?v=380"></script><script defer src="valley14.js?v=380"></script><script defer src="motion15.js?v=380"></script><script defer src="commons35.js?v=380"></script><script defer src="homestead38.js?v=380"></script><script defer src="game.js?v=440"></script>
 <script defer src="foundation13.js?v=380"></script>
 </body></html>

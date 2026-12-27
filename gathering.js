@@ -147,7 +147,7 @@ function buildGathering(prop){
    box(x+.28,.86,12.21,.16,.03,.2,cream);
    if(i%2===0)pot(x,.86,11.81,blue)
   }
-  for(const x of [17.96,22.04])flowers(x,.85,11.83);
+  for(const x of [18.72,21.33])flowers(x,.85,11.78);
   for(const x of [15.05,24.61])for(const z of [5.18,15.94]){
    box(x,0,z,.9,.55,.66,oak);flowers(x,.55,z);
    for(let i=0;i<3;i++)ball(x-.26+i*.23,.56,z+.21,.19,.2,.2,i%2?gold:red)
@@ -230,7 +230,7 @@ function leaveEvent(){
  player.position.copyFrom(returnPose[0]);player.rotation.y=returnPose[1];returnPose=null;
  for(const id of festivalCast){
   const actor=speakers.get(id);
-  actor.gesture(0,0);actor.neck.rotation.x=0;actor.root.position.set(points[id][1],0,points[id][2]);actor.root.rotation.y=actor.home
+  actor.gesture(0,0);actor.neck.rotation.setAll(0);actor.blend=actor.time=0;actor.root.position.set(points[id][1],0,points[id][2]);actor.root.rotation.y=actor.home
  }
  speakerId=-1;openMenu('play');look=goal.slice()
 }
@@ -239,15 +239,16 @@ function finishLift(){
  leaveEvent();
  advance('East gate  ·  Ready for Firstlight',farm.route==='braid'?'The repair holds. Rowan ties the last marigold over your knot. There’s an envelope for you at the workbench.':'The village cheers as the crown settles on both posts. Rowan waves you over to the workbench with an envelope.')
 }
-const supperSeats=[[5,18.35,11.29,.66],[0,19.15,11.18,.41],[6,20.94,11.2,-.39],[10,21.82,11.26,-.66]];
+const supperSeats=[[5,17.98,11.26,.43],[0,19.04,11.16,.25],[6,21.03,11.17,-.24],[10,22.16,11.24,-.44]];
+let pan44=0,last44=0;
 function startFeast(){
  if(farm.stage!==18)return;
  // Returning to the table after a reload must not advance another day.
  if(clock.read().fraction*24<18.4)festivalTime(18.4);
- beginEvent('supper');supperPage=0;
+ beginEvent('supper');supperPage=0;pan44=0;last44=performance.now();
  player.position.set(20,0,11.21);player.rotation.y=0;
  for(const [id,x,z,a] of supperSeats){
-  const r=speakers.get(id).root;r.position.set(x,0,z);r.rotation.y=a
+  const actor=speakers.get(id),r=actor.root;actor.blend=actor.time=0;actor.gesture(0,0);r.position.set(x,0,z);r.rotation.y=a
  }
  nextToast()
 }
@@ -290,15 +291,24 @@ function eventCamera(){
   camera.setTarget(new V(25.55,1.03,10.63));
   if(t>=5.4)finishLift()
  }else if(screen==='supper'){
-  const d=Math.max(1,1.64*innerHeight/innerWidth);
-  const speaker=speakers.get(speakerId),focus=speaker?.root.position.x??20;
-  const quiet=reduced.matches||ui34.quiet,pan=quiet?0:(focus-20)*.56;
-  camera.position.set(20+pan,2.09,12+(pan?2.83:3.55)*d);
-  camera.setTarget(new V(20+pan,.92,11.45));
+  const now=performance.now(),dt=clamp((now-last44)/1000,0,.08);last44=now;
+  const quiet=reduced.matches||ui34.quiet;
+  const focus=speakers.get(speakerId)?.root.position.x??20;
+  pan44+=((quiet?0:(focus-20)*.19)-pan44)*(1-Math.exp(-dt*5));
+  const depth=Math.max(4.28,7.32*innerHeight/innerWidth);
+  camera.position.set(20+pan44,2.46,11.36+depth);
+  camera.setTarget(new V(20+pan44,.89,11.36));
   for(const [id] of supperSeats){
-   const actor=speakers.get(id),beat=Math.sin(gameTime*3.7+performance.now()*.003);
-   actor.neck.rotation.x=quiet?0:(id===speakerId?.11:.045)*beat;
-   actor.gesture(!quiet&&id===speakerId?.63:0,beat)
+   const actor=speakers.get(id),speaking=id===speakerId;
+   actor.blend+=(Number(speaking)-actor.blend)*(1-Math.exp(-dt*6));
+   const w=actor.blend,beat=Math.sin(t*4.5*actor.pace+id*.41);
+   const watch=clamp((focus-actor.root.position.x)*.19,-.38,.38);
+   const neck=actor.neck.rotation;
+   neck.y+=((quiet?0:watch)-neck.y)*(1-Math.exp(-dt*5));
+   neck.x=quiet?0:.045+.088*w*beat+.028*(1-w)*Math.sin(now*.002+id);
+   neck.z=quiet?0:.026*Math.sin(now*.0026+id);
+   // Keep props and folded sleeves on the speaker's side of the place setting.
+   actor.gesture(quiet?0:w*(id===5?.32:id===10?.38:.57),beat*.72)
   }
  }else{
   camera.position.set(-3.1,1.89,-3.95-.43*smoothWeight(t/4));
