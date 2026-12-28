@@ -82,24 +82,31 @@ function buildRoots(){
    const m=workshop(),size=[.32,.68,1][phase],orange=kind==='carrot',cols=kind==='potato'?3:4;
    for(let i=0;i<cols;i++)for(const side of [-1,1]){
     const x=deepX+(i-(cols-1)/2)*2.12/cols,z=deepZ+side*.297;
-    if(kind==='rough')m.ball(x,.14,z,.51,.18,.47,'a27847');
+    if(kind==='rough')m.form([[.143,x,z,.238,.223],[.198,x,z,.224,.215],[.223,x+.023,z,.15,.162],[.251,x+.035,z,.061,.077]],'693822',false,.74,15,(p,a,k,u,v)=>{
+     const f=.021*Math.sin(a*4+i*1.43+side);p[0]+=u*f;p[2]+=v*f;p[1]+=f*.62;
+     return .75+.07*k+f*5
+    });
     else if(kind==='soil')m.ball(x,.136,z,.12,.028,.08,'68442d');
-    if(kind==='rough'){m.ball(x+.08,.21,z,.16,.1,.13,'bbac92');continue}
+    if(kind==='rough'){
+     const X=x+.131*Math.sin(i*4+side),Z=z+.089*Math.cos(i*7+side);
+     m.solid(X,.212,Z,.164,.068,.102,'968369',[[0,.94],[.65,1],[1,.57]],false,i+side);continue
+    }
     if(kind==='soil')continue;
     if(phase===2){
      if(['radish','beet','onion'].includes(kind)){
       const color={radish:'ed2341',beet:'8c1239',onion:'f1ad41'}[kind];
-      m.ball(x,.17,z,.34,.31,.34,color);m.ball(x,.37,z,.21,.13,.21,kind==='radish'?'fff4ed':color);
-      for(const s of [-1,1])m.ball(x+.048*s,.44,z,.063,kind==='onion'?.46:.21,.065,'73ae32')
+      m.form([[.15,x,z,.061,.06],[.247,x,z,.146,.139],[.321,x,z,.168,.162],[.395,x,z,.143,.138],[.448,x,z,.092,.091,kind==='radish'?'fff4ed':color],[.474,x,z,.027,.025]],color,false,.96,25,(p,a,j,u,v)=>{const f=.011*Math.cos(8*a);p[0]+=u*f;p[2]+=v*f;return .96+f*6});
+      for(let j=0;j<6;j++)m.blade(x,.43,z,j*2.4+i,.172,kind==='onion'?.426:.163,.047,'73ae32')
      }else if(orange)m.solid(x,.14,z,.25,.38,.25,'ff791e',[[0,.24],[.7,1],[.9,.86],[1,.46]],true);
-     else for(const sign of [-1,1])m.ball(x+sign*.108,.226,z+.04*sign,.25,.19,.22,'d7a051')
+     else for(const sign of [-1,1])m.solid(x+sign*.108,.192,z+.04*sign,.257,.177,.216,'d7a051',[[0,.61],[.28,.96],[.68,1],[.89,.78],[1,.39]],true,sign*.45)
     }
     const y=phase===2&&orange?.5:.22;
     for(let j=0;j<7;j++){
      const a=i+side+j*2.4,u=Math.cos(a)*size,v=Math.sin(a)*size,h=size*(orange?.33:.22)*(1+.23*Math.cos(j));
-     for(let n=1;n<=3;n++)m.ball(x+u*.056*n,y+h*(n-1)/3,z+v*.056*n,(orange?.105:.192)*size,h*.63,(orange?.108:.18)*size,j%2?(orange?'89be39':'488639'):(orange?'4e9b28':'77a935'));
+     m.blade(x,y,z,1.571-a,.214*size,h,orange?.038*size:.086*size,j%2?(orange?'89be39':'488639'):(orange?'4e9b28':'77a935'));
+     if(orange)for(let l=1;l<4;l++)for(const s of [-1,1])m.blade(x+u*.047*l,y+h*l*.24+.031*size,z+v*.047*l,1.571-a+s*.78,.092*size,.062*size,.021*size,l%2?'79b035':'508932')
      if(!orange&&phase===2&&j%3===0){
-      for(let t=0;t<5;t++)m.ball(x+u*.17+.04*Math.cos(t*1.257),y+h*1.14,z+v*.17+.04*Math.sin(t*1.257),.068,.064,.068,'eed8ff');
+      for(let t=0;t<5;t++)m.blade(x+u*.17,y+h*1.04,z+v*.17,t*1.257,.066,.029,.027,'eed8ff');
       m.ball(x+u*.17,y+h*1.21,z+v*.17,.054,.048,.054,'ffcb42')
      }
     }

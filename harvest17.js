@@ -181,39 +181,14 @@ function draw17(){
   const id=c?[c[0],phase,weeds17(s)].join('/'):'',old=view17.get(s);
   if((old?.id||'')===id)continue;
   old?.mesh.dispose();view17.delete(s);if(!id)continue;
-  const [,x,z]=field88(j+1),w=workshop(),kind=c[7],color=c[6],ripe=phase===2;
+  const [,x,z]=field88(j+1),w=workshop(),kind=c[7];
   const size=[.35,.74,1][phase],rows=kind==='melon'?2:kind==='berry'?4:3,cols=kind==='melon'?4:6;
   for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
    const a=(col-(cols-1)*.5)*2.25/cols,b=(r-(rows-1)*.5)*1.25/rows;
    const h=size*(kind==='corn'?1.37:kind==='flower'?.83:kind==='pod'?.66:.35)*(.96+.13*Math.cos(r*11+col*24));
-   const y=.16+h;
-   w.disc(a,.14,b,.031,h,.032,'438033');
-   for(let k=0;k<9;k++){
-    const ang=2.4*k+col,dx=Math.sin(ang),dz=Math.cos(ang);
-    const tall=kind==='corn'||kind==='flower'||kind==='pod';
-    w.blade(a,.15+h*k*.096,b,ang,size*(tall?.36:.22),size*(tall?.26:.09),size*(tall?.073:.086),['327929','75b32a','4b9a27'][k%3])
-   }
-   if(!ripe)continue;
-   if(kind==='flower'){
-    for(let k=0;k<9;k++){const t=k*6.283/9;w.ball(a+.103*Math.cos(t),y-.029+.103*Math.sin(t),b,.088,.095,.056,color)}
-    w.ball(a,y-.076,b-.025,.16,.16,.112,'7f4120')
-   }else if(kind==='melon'){
-    for(let k=0;k<9;k++)w.ball(a+.081*Math.cos(k*.698),.19,b+.081*Math.sin(k*.698),.275,.332,.275,k%3?color:iColor17(color));
-    w.disc(a,.49,b,.048,.107,.052,'5f7335')
-   }else if(kind==='berry'){
-    for(let k=0;k<4;k++){
-     const t=1.57*k+col*.71+r,x1=a+.134*Math.sin(t),z1=b+.132*Math.cos(t),h1=y-.099+.039*(k%2);
-     w.solid(x1,h1,z1,.161,.181,.164,k%2?color:'c91416',c===crops17[1]?[[0,.24],[.49,.92],[.72,1],[1,.52]]:w.oval);
-     for(let m=0;m<4;m++)w.blade(x1,h1+.18,z1,m*1.57,.085,-.035,.026,'468023')
-    }
-   }else if(kind==='head'){
-    for(let k=0;k<7;k++)w.ball(a+.074*Math.sin(k),.335+.028*Math.cos(k*2),b+.074*Math.cos(k),.188,.21,.166,color)
-   }else if(kind==='cap'){
-    w.disc(a,.18,b,.11,.21,.11,'f2e1be');w.solid(a,.36,b,.34,.16,.34,color,[[0,1],[.47,.91],[.86,.52],[1,.18]],true)
-   }else if(kind==='root')w.ball(a,.171,b,.266,.246,.27,color);
-   else for(const sign of [-1,1])w.solid(a+sign*.078,y-.29,b,.113,.315,.122,color,[[0,.22],[.25,.9],[.7,1],[1,.21]],true)
+   plant452(w,c,phase,a,b,h,r*9+col)
   }
-  if(weeds17(s))for(let i=0;i<7;i++)w.ball(i*.28-.85,.19,.55,.106,.26,.114,'907134');
+  if(weeds17(s))for(let i=0;i<7;i++)for(let j=0;j<4;j++)w.blade(i*.28-.85,.186,.55,j*1.57+i,.134,.112+.13*Math.sin(i*j),.033,'907134');
   const mesh=w.finish(c[0]+' · '+fieldName17(s));mesh.material=mats[12];mesh.position.set(x,0,z);mesh.isPickable=false;view17.set(s,{mesh,id})
  }
 }
@@ -294,4 +269,103 @@ function machinery17(){
   }:null,'drill17_'+i])
  });
  book82('Run machinery',open.length+' empty prepared beds. The harvester skips wheat and full crates. Machines use no stamina.',rows,almanac17)
+}
+
+// Each crop keeps its saved identity and timing. Its profile is visible even at the middle stage.
+function plant452(w,c,phase,x,z,h,id){
+ const [name,,,,,,colour,kind]=c,green=['397729','6aa42b','589b26','87b831'];
+ const a=id*2.399,y=.176+h,k=[.38,.74,1][phase],ripe=phase===2;
+ const tall=['corn','flower','pod'].includes(kind),leafy=kind==='head';
+ const curl=name==='Kale',scale=kind==='melon'?1.3:1;
+ const bulb=(X,Y,Z,R,H,C,shape,lobes=0,depth=.092)=>{
+  const rows=shape.map(([v,b])=>[Y+H*v,X,Z,R*b,R*b]);
+  w.form(rows,C,false,.97,lobes?Math.max(lobes*5,24):15,(p,t,j,u,v)=>{
+   const l=Math.cos(t*lobes+a),d=lobes?l*depth:0;
+   p[0]+=u*R*d*shape[j][1];p[2]+=v*R*d*shape[j][1];
+   return .74+.31*j/(shape.length-1)+d*1.2+(name==='Watermelon'?.195*l:0)
+  })
+ };
+ const leaf=(i,L,H,W,tone)=>w.blade(x,.181+h*(tall?.094:.041)*i,z,a+i*2.399,L*k,H*k,W*k,tone);
+ if(kind==='melon'&&phase){
+  // Ground-hugging runners outside the ripening fruit.
+  const R=ripe?.207:.109;
+  for(let i=0;i<7;i++){
+   const t=a+i*2.399;
+   w.blade(x+Math.sin(t)*R*.63,.183,z+Math.cos(t)*R*.63,t,R*.77,.022+.025*Math.sin(t),R*.37,green[i%4])
+  }
+ }else{
+ w.solid(x,.159,z,.029,h+.027,.028,'397b29',[[0,1],[.91,.72],[1,.36]]);
+ for(let i=0;i<9;i++){
+  const f=i/8,v=.91+.12*Math.sin(i*4+a);
+  leaf(i,(tall?.377:.226)*v*scale,(tall?.042+.28*f:.069+.154*f)*v,(tall?.066:leafy?.105:.081)*v,green[(i+id)%4])
+ }
+ }
+ if(!phase)return;
+ if(kind==='flower'){
+  if(name==='Tulips'){
+   for(let j=0;j<7;j++){
+    const t=j*2.4+a,dx=Math.cos(t),dz=Math.sin(t),r=(j%2?.047:.063)*k;
+    w.form([[y-.054,x,z,.027,.026],[y+.008,x+dx*r,z+dz*r,.051*k,.05*k],[y+.074*k,x+dx*r*1.08,z+dz*r*1.08,.041*k,.04*k],[y+.118*k,x+dx*r*1.25,z+dz*r*1.25,.008,.008]],ripe?(j%2?'e1356a':colour):'8aaf37',false,.93,10)
+   }
+  }else{
+   if(ripe)for(let j=0;j<15;j++){
+    const t=j*2.4,co=Math.cos(t),si=Math.sin(t);
+    w.form([[0,0,0,.013,.009],[.46,0,0,.046,.017],[.8,0,0,.031,.009],[1,0,0,.002,.003]],j%2?colour:'f49213',false,1,9,(p,angle,q,u,v)=>{
+     const d=.044+p[1]*.145;
+     p[0]=x+d*co-u*.037*si*Math.sin(q*1.047);
+     p[1]=y+d*si+u*.037*co*Math.sin(q*1.047);p[2]+=z+.022*Math.sin(q)
+    })
+   }
+   w.form([[-.043,y,.003,.003],[-.023,y,.093,.022],[.025,y,.096,.02],[.044,y,.023,.007]].map(([a,b,c,d])=>[z+a,x,b,c,c]),ripe?'81431a':'698e25',true)
+  }
+ }else if(kind==='melon'){
+  const pumpkin=name==='Pumpkins';
+  bulb(x,.174,z,ripe?.204:.104,ripe?.337:.184,ripe?colour:'739a29',[[0,.36],[.13,.79],[.38,1],[.61,1],[.83,.88],[.975,.51],[1,.12]],pumpkin?9:11,pumpkin?.11:.026);
+  if(ripe)w.form([[.478,x,z,.035,.035],[.516,x,z,.03,.031],[.586,x+.034,z-.012,.02,.022],[.596,x+.054,z-.009,.018,.012]],'697025')
+ }else if(kind==='berry'){
+  const berry=name==='Strawberries';
+  for(let j=0;j<(ripe?4:2);j++){
+   const t=1.57*j+a,X=x+.123*Math.sin(t)*k,Z=z+.122*Math.cos(t)*k,Y=y-.134+.029*(j%2);
+   const top=Y+.168*k;
+   w.beam(x,y-.097,z,X,top,Z,.016,'558635');
+   bulb(X,Y,Z,k*.083,k*.166,ripe?(j%2?colour:'cf2519'):'91b62e',berry?[[0,.084],[.28,.67],[.65,1],[.87,.88],[1,.33]]:[[0,.38],[.19,.84],[.52,1],[.84,.82],[1,.28]],berry?0:5,.046);
+   for(let m=0;m<5;m++)w.blade(X,top,Z,m*1.257,.075*k,-.038*k,.02*k,'397525');
+   if(berry&&ripe)for(let i=0;i<9;i++){
+    const r=i%2?.062:.08;
+    w.solid(X+Math.sin(i*2.4)*r,Y+(i%2?.053:.106),Z+Math.cos(i*2.4)*r,.008,.012,.008,'ffbf56',[[0,.35],[1,1]])
+   }
+  }
+ }else if(kind==='head'){
+  if(name==='Cauliflower'){
+   bulb(x,.241,z,.165*k,.24*k,ripe?colour:'81a834',[[0,.58],[.23,.95],[.53,1],[.78,.88],[.924,.61],[1,.19]],10,.056)
+  }
+  for(let i=0;i<12;i++){
+   const t=2.4*i+a,r=.154-.006*i;
+   w.blade(x,.201+i*.011,z,t,r*k,(curl?.34:name==='Spinach'?.24:.213)*k,(curl?.072:.107)*k,i%3?name==='Cauliflower'?'618d38':colour:'44792e');
+   w.blade(x,.202+i*.011,z,t,r*k*.91,(curl?.34:name==='Spinach'?.24:.213)*k+.009,.008,'a4be57')
+  }
+ }else if(kind==='cap'){
+  w.form([[.193,x,z,.066,.067],[.28,x,z,.052,.053],[.345,x+.018,z,.031,.032]],'f2e1be');
+  bulb(x+.018,.321,z,.155*k,.151*k,colour,[[0,.88],[.11,1],[.57,.84],[.9,.48],[1,.074]])
+ }else if(kind==='root'){
+  bulb(x,.151,z,.139*k,.234*k,ripe?colour:'99b659',[[0,.16],[.29,.79],[.55,1],[.81,.83],[1,.218]],name==='Garlic'?7:0)
+ }else if(name==='Winter wheat'){
+  for(let j=0;j<9;j++){
+   const X=x+Math.sin(j*2.4)*.064,Z=z+Math.cos(j*2.4)*.06,Y=.148+h*(.67+.139*Math.cos(j*6.9));
+   w.beam(x,.166,z,X,Y,Z,.019,ripe?'be8534':'81a43e');
+   w.form([[Y-.022,X,Z,.016,.014],[Y+.058,X,Z,.036,.028],[Y+.151,X+.013,Z,.022,.019],[Y+.22,X+.022,Z,.003,.003]],ripe?colour:'a2b33a',false,.84,10)
+  }
+ }else if(name==='Leeks'){
+  bulb(x,.162,z,.064,.414*k,colour,[[0,.86],[.22,1],[.86,.61],[1,.4]])
+ }else{
+  for(const s of [-1,1]){
+   const X=x+s*.078,Y=y-.318*k+(s>0?.036:-.071),corn=kind==='corn',pepper=name==='Chillies';
+   const R=(corn?.068:pepper?.034:.045)*k;
+   const rows=[[0,.13],[.12,.66],[.31,.96],[.66,1],[.88,.77],[1,.12]];
+   w.form(rows.map(([t,b])=>[Y+t*.31*k,X+s*(corn?t*.086:pepper?.06*(1-t)**2:.027*Math.sin(3*t)),z,b*R,b*R]),ripe?colour:'95b530',false,.94,16);
+   if(corn)for(let j=0;j<3;j++)w.blade(X,Y,z,j*1.59+s,.148*k,.162*k,.044*k,'659629');
+   else w.beam(x,y-.037,z,X,Y+.306*k,z,.014,'5e9233')
+  }
+ }
+ if(!ripe&&kind==='berry')for(let j=0;j<5;j++)w.blade(x,y,z,j*1.256,.07,.021,.027,'fff6cd')
 }

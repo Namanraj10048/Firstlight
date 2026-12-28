@@ -33,7 +33,13 @@ void main(){
 #ifdef TREE_FADE
  fade=treeOpacity;
 #endif
- vec4 wp=finalWorld*vec4(position,1.);p=wp.xyz;
+ vec3 bind452=position;
+ #ifdef TREE_FADE
+ float tree452=mod(abs(floor(11.*finalWorld[3].x+7.*finalWorld[3].z+.5)),3.);
+ float canopy452=smoothstep(1.38,3.463333,position.y);
+ bind452*=1.+canopy452*(tree452<.5?vec3(.17,-.13,.08):tree452<1.5?vec3(-.31,.18,-.19):vec3(-.09,.06,.11));
+ #endif
+ vec4 wp=finalWorld*vec4(bind452,1.);p=wp.xyz;
  #ifdef TREE_FADE
  if(position.y>1.45){
    float crown=smoothstep(1.45,4.9,position.y);
@@ -57,7 +63,7 @@ void main(){
  n=normalize(mat3(finalWorld)*normal);c=color.rgb;height=position.y;
  if(kind==1.&&height>1.6&&c.g>c.r*.86){
  float region=sin(finalWorld[3].x*.79+finalWorld[3].z*.71);
- if(region>.87)c=vec3(c.g*1.91,c.g*.45,c.g*.48);
+ if(region>.87)c=vec3(c.g*1.66,c.g*.57,c.g*.48);
  else if(region<-.78)c=vec3(c.g*1.76,c.g*1.09,c.g*.16);
  else c*=vec3(.85,1.24,.71);
  }
@@ -90,7 +96,7 @@ void main(){
    vec2 plane=vec2(p.x+p.z*.643,p.y+p.z*.35);
    float fleck=hash(floor(plane*37.));
    base*=.966+.061*fleck;
-   if(height>1.6 && base.g>base.r*.2){
+   if(height>1.6 && base.g>base.r*.58){
      vec2 uv=plane*vec2(7.8,13.);
      uv.x+=.46*floor(uv.y);
      float random=hash(floor(uv));
@@ -100,7 +106,7 @@ void main(){
      base*=.91+leaf*(random-.25)*.77;
      base*=mix(vec3(.57,.79,.78),vec3(1.13,1.05,.92),smoothstep(-.55,.66,N.y));
    }
-   if(height<1.6&&base.r>base.g*1.5){
+   if(base.r>base.g*1.65){
      base*=.92+.14*sin(plane.x*49.+sin(p.y*7.));
    }
    base*=mix(vec3(.61,.721,.74),vec3(1.13,1.08,.92),smoothstep(1.6,4.4,height));
@@ -187,7 +193,12 @@ void main(){
  }
  if(kind==1.&&height>1.55){
   float clusters=sin(p.x*6.+p.y*3.1)+cos(p.z*7.+p.y*5.)+.55*sin(dot(p,vec3(11.,14.,8.)));
-  col*=.91+.103*clusters;
+  col*=.93+.083*clusters;
+  if(c.g>c.r*.58){
+   float rim452=smoothstep(.14,.94,dot(sun,-dir));
+   col+=vec3(.14,.125,.021)*rim452*(.6+.4*N.y)*(1.-air87.z);
+   col*=.95+.069*smoothstep(-.1,.76,N.y);
+  }
  }
  float opacity=1.;
  if(clearView85.w>.5 && p.y>.12 && kind>=5. && kind<=7.){

@@ -104,7 +104,17 @@ function marketScene(){
  for(let scale of [.32,.67,1]){
   const root=new B.TransformNode('Turnip row',scene);root.position.set(-2.91,0,6);
   for(let x of [-3.68,-3.17,-2.66,-2.15])for(let z of [5.74,6.26]){
-   let plant=lib.Turnip.root.clone('Turnip',root);plant.setEnabled(true);setPose(plant,[x,.17,z,x+z,scale*1.14])
+   const greens=workshop(),a=x*3.1+z;
+   if(scale>.5){
+    const r=.14*scale;
+    greens.form([[.014,0,0,r*.35,r*.37],[.085,0,0,r*.91,r*.89],[.143,0,0,r,r],[.191,0,0,r*.86,r*.86,'cd6784'],[.216,0,0,r*.54,r*.53,'ac335a'],[.231,0,0,.027,.027,'8a3856']],'fff0ce')
+   }
+   for(let j=0;j<9;j++){
+    const h=scale*(.178+.095*Math.sin(j*4+a));
+    greens.blade(0,scale>.5?.206:.044,0,j*2.4+a,scale*.24,h,scale*.091,j%2?'50942c':'8bb733');
+    greens.blade(0,scale>.5?.213:.047,0,j*2.4+a,scale*.227,h+.008,.007*scale,'b1d45d')
+   }
+   const plant=greens.finish('Turnip');plant.parent=root;plant.material=mats[12];plant.position.set(x,.17,z);plant.isPickable=false
   }
   root.setEnabled(false);stages.push(root)
  }

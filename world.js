@@ -158,9 +158,12 @@ function instances(key,list){
 // foliage. A trunk passing beside the player should not dim the whole crown.
 const treeStates=new Map(),treeBuffers=new Map();
 let treeGrid,cache='',treeTime=0;
-function makeTreeGrid(){
- const mesh=lib.OrchardTree.meshes[0],v=mesh.getVerticesData('position'),idx=mesh.getIndices();
- const grid=new Uint8Array(40*40*48);
+function makeTreeGrid(type){
+ const mesh=lib.OrchardTree.meshes[0],v=Float32Array.from(mesh.getVerticesData('position')),idx=mesh.getIndices();
+ for(let i=0;i<v.length;i+=3){
+  const [sx,sy,sz]=treeScale452(type,v[i+1]);v[i]*=sx;v[i+1]*=sy;v[i+2]*=sz
+ }
+ const grid=new Uint8Array(48*48*56);
  for(let i=0;i<idx.length;i+=3){
   const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
   const x=v[a],y=v[a+1],z=v[a+2];
@@ -175,13 +178,14 @@ function makeTreeGrid(){
  return grid
 }
 function gridCell(x,y,z){
- const a=Math.floor(x*8)+20,b=Math.floor(y*8)+3,c=Math.floor(z*8)+20;
- return a<0||a>=40||c<0||c>=40||b<0||b>=48?-1:a+40*(c+40*b)
+ const a=Math.floor(x*8)+24,b=Math.floor(y*8)+3,c=Math.floor(z*8)+24;
+ return a<0||a>=48||c<0||c>=48||b<0||b>=56?-1:a+48*(c+48*b)
 }
 function blocksPlayer(t,eye,hero){
  const [x,y,z,angle,k]=t,dx=hero.x-eye.x,dz=hero.z-eye.z;
  const f=clamp(((x-eye.x)*dx+(z-eye.z)*dz)/Math.max(.001,dx*dx+dz*dz),0,1);
- if(Math.hypot(x-eye.x-f*dx,z-eye.z-f*dz)>2.5*k+.45)return false;
+ if(Math.hypot(x-eye.x-f*dx,z-eye.z-f*dz)>3*k+.45)return false;
+ const grid452=treeGrid[treeType452(x,z)];
  const cos=Math.cos(angle)/k,sin=Math.sin(angle)/k;
  const steps=Math.ceil((Math.hypot(dx,dz,eye.y)+2)*13/k);
  const inv=1/Math.max(.01,Math.hypot(dx,dz));
@@ -192,12 +196,12 @@ function blocksPlayer(t,eye,hero){
    const side=(col-2)*(.23+.095/inv);
    const X=rx+side*u*dz*inv,Z=rz-side*u*dx*inv;
    const localX=X*cos-Z*sin,localZ=X*sin+Z*cos;
-   if(Math.abs(localX)>2.5||Math.abs(localZ)>2.5)continue;
+   if(Math.abs(localX)>3||Math.abs(localZ)>3)continue;
    const low=(eye.y*(1-u)+.14*u-y)/k,high=low+1.66*u/k;
    for(let row=0;row<5;row++){
     const bit=1<<(col*5+row);if(mask&bit)continue;
     const h=(eye.y+(1+hero.y-eye.y+(row-2)*(.23+.075/inv))*u-y)/k;
-    if(treeGrid[gridCell(localX,h,localZ)]){mask|=bit;count++;if((count>=8&&(mask&14336))||(mask&12288)===12288&&count>=5)return true}
+    if(grid452[gridCell(localX,h,localZ)]){mask|=bit;count++;if((count>=8&&(mask&14336))||(mask&12288)===12288&&count>=5)return true}
    }
   }
  }
@@ -222,7 +226,7 @@ function treeBatch(name,list,refresh){
 }
 function trees(force){
  const near=[],far=[],p=camera.position,now=performance.now();
- if(!treeGrid)treeGrid=makeTreeGrid();
+ if(!treeGrid)treeGrid=[0,1,2].map(makeTreeGrid);
  const dt=Math.min(.075,(now-treeTime)/1000);treeTime=now;
  const cut=[7,12,21][level];
  const forward=camera.getForwardRay().direction;

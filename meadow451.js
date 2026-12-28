@@ -94,7 +94,7 @@ function banks451(){
    const bank=ridge*Math.min(1,j*.57,(18-j)*.57);
    const h=base+bank*height+rnd()*.008;
    p.push(x+width*(i/(stride-1)-.5)+.006*Math.sin(i+2*j),h,z+(j-9)*.067);
-   const tone=.67+bank*.32+rnd()*.15;
+   const tone=.4+bank*.46+rnd()*.153;
    c.push(.59*tone,.315*tone,.166*tone,1);
    if(i&&j)tri.push(k-stride-1,k-stride,k,k-stride-1,k,k-1)
   }
