@@ -28,7 +28,7 @@ window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touch46=tru
 window.addEventListener('keydown',e=>{
  if(thumb46===null&&/^(Key|Digit|Arrow)/.test(e.code))touch46=false;
  if(e.code==='Slash'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!card46.hidden&&screen==='play'&&by('bubble').hidden&&by('lens').hidden){
-  e.preventDefault();help46()
+  e.preventDefault();directions46()
  }
 });
 function guided46(){return !farm.gift&&!farm.quiet&&!farm.region}
@@ -88,22 +88,66 @@ function help46(){
  const tip=toolTip46();
  book82(title,details+'\n\n'+(tip|| (touch46?'Drag the pad to move. Tap the action when it appears.':'Press '+binding85('KeyE')+' at a prompt. Open the almanac with '+binding85('KeyF')+'.')),actions,undefined,true)
 }
-card46.onclick=help46;
+// Keep the story, map pins and regional routes in the same compact card.
+function journey46(){
+ const beat=farm.finished&&row11();
+ if(!indoors&&focusRoad>=0&&!farm.region)return route46();
+ if(beat){
+  const place=regionNames11[beat[1]];
+  const line=beat[1]===farm.region?beat[5]:'Travel to '+place+' using the map.';
+  return [beat[3],line,place+' · '+beat[5]]
+ }
+ if(farm.finished){
+  const complete=progress11()===24;
+  const line=complete?'Open the journal for memories and requests.':'Read Pip’s letter in the farm journal.';
+  return [complete?'Free play':'The missing ray',line,line]
+ }
+ const [,title,detail]=objective();
+ if(farm.region)return [title,'Use the map to return to Marigold Farm.',detail];
+ return [title,detail,detail]
+}
+function directions46(){
+ if(!playing||screen!=='play'||!by('bubble').hidden||!by('lens').hidden||farm.quiet)return;
+ if(guided46())return help46();
+ const [title,,detail]=journey46(),actions=[];
+ if(focusRoad>=0)actions.push(['Stop tracking',()=>{focusRoad=-1;task()},'clear46']);
+ actions.push(['Farm journal',journal,'journal46']);
+ if(farm.finished)actions.push(['Story & requests',storyBook11,'story46']);
+ if(!indoors)actions.push(['Map',map7,'map46']);
+ actions.push(['Full guide',guide82,'guide46']);
+ book82(title,detail,actions,undefined,true)
+}
+// Regional guides also provide non-directional instructions such as ferry and gate fees.
+function regionalCompass46(marker){
+ const pin=farm.region===3&&!by('coastGuide').hidden?by('coastGuide'):by('trail11');
+ if(pin.hidden||indoors||focusRoad>=0&&!farm.region)return;
+ const line=pin.textContent,index='↑↖←↙↓↘→↗'.indexOf(line[0]);
+ marker.classList.toggle('instruction46',index<0);
+ if(index>=0)marker.style.setProperty('--arrow',(-index*45)+'deg');
+ const label=index<0?line:line.slice(1).trim();
+ if(marker.textContent!==label)marker.textContent=label;
+ marker.hidden=false
+}
+card46.onclick=directions46;
+
 function draw46(){
  const play=playing&&screen==='play'&&by('lens').hidden&&by('bubble').hidden;
  if(!play&&thumb46!==null)release46();
- const show=play&&touch46,early=playing&&guided46();
+ const show=play&&touch46,early=playing&&guided46(),nav=playing&&!farm.quiet;
  if(stick46.hidden===show)stick46.hidden=!show;
  first46.classList.toggle('touch46',touch46);
  first46.classList.toggle('early46',early);
+ first46.classList.toggle('nav46',nav);
  const marker=by('guide');
- if(early&&marker.parentNode!==card46)card46.append(marker);
- if(!early&&marker.parentNode===card46)by('bag').after(marker);
+ if(marker.classList.contains('instruction46'))marker.classList.remove('instruction46');
+ if(nav&&marker.parentNode!==card46)card46.append(marker);
+ if(!nav&&marker.parentNode===card46)by('bag').after(marker);
  if(rest46&&(farm.region||farm.gift||farm.quiet||!indoors&&focusRoad!==3&&near!==3))rest46=false;
- const visible=early&&play;
+ const visible=nav&&play;
  if(card46.hidden===visible)card46.hidden=!visible;
  if(!visible)return;
- const [title,detail]=route46();
+ if(!early)regionalCompass46(marker);
+ const [title,detail]=early?route46():journey46();
  if(card46.children[1].textContent!==title)card46.children[1].textContent=title;
  if(by('line46').textContent!==detail)by('line46').textContent=detail
 }
