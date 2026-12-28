@@ -59,21 +59,24 @@ function artisan453(root,part){
   mesh.setVerticesData('position',Float32Array.from(pos));mesh.setVerticesData('normal',Float32Array.from(norm));
   mesh.setVerticesData('color',Float32Array.from(col));mesh.setIndices(indices);mesh.refreshBoundingInfo();
  }
+ for(const m of root.getChildMeshes())if(m!==arm&&m.getTotalIndices())refine455(m);
  return sculpt453(arm)
 }
 // Each arm is swept continuously from inside the cuff through the wrist
 // to the knuckles. The section axes follow the bend of the elbow.
 // Stations in mm: centre, thickness, half-height, warmth and hinge influence.
-function sculpt453(mesh){
+function sculpt453(mesh,variant=false){
  const pos=[],colors=[],faces=[],weights=[],normals=[];
+ const skin455=variant?B.Color3.FromHexString('#'+variant).asArray():[.237,.07,.024];
  for(const side of [1,-1]){
   const top=side===1;
-  function sweep(rows,n,power=1,skin=[.237,.07,.024]){
-   const path=[];
+  function sweep(rows,n,power=1,skin=skin455){
+   const path=[],steps=variant?2:4;
+   if(variant)n=Math.round(n*.75);
    for(let j=0;j<rows.length-1;j++){
     const a=rows[Math.max(0,j-1)],b=rows[j],c=rows[j+1],d=rows[Math.min(j+2,rows.length-1)];
-    for(let k=0;k<4;k++){
-     const t=k/4;
+    for(let k=0;k<steps;k++){
+     const t=k/steps;
      path.push(b.map((v,i)=>v+.5*t*(c[i]-a[i]+t*(2*a[i]-5*v+4*c[i]-d[i]+t*(3*(v-c[i])+d[i]-a[i])))))
     }
    }
@@ -122,7 +125,7 @@ function sculpt453(mesh){
     finger(.68,-3,-21,.91,.96),finger(.88,-6,-29,.91,1.07),finger(1,-9,-36,.8,1.1),
     finger(1.084,-11,-43,.51,1),finger(1.11,-12,-46,.14,.94)],18,.88);
    sweep([finger(.81,-6,-13,.23,.9),finger(.89,-7,-13,.48,1),finger(1,-10,-18,.45,1),
-    finger(1.05,-11,-22,.18,.96)].map(([x,y,z,w,r,t])=>[x,y,z,w*.34,r,t]),12,.83,[.36,.142,.07])
+    finger(1.05,-11,-22,.18,.96)].map(([x,y,z,w,r,t])=>[x,y,z,w*.34,r,t]),12,.83,skin455.map(f=>f*1.12+.044))
   }
   sweep([[144,h+19,z+9,19,19,.9],[166,h+38,z+4,25,26,1],[190,h+55,z-8,22,22,1.04],
    [212,h+68,z-23,18,19,1.02],[231,h+74,z-37,16,17,1.09],[241,h+75,z-45,10,11,1],[244,h+75,z-48,3,3,.93]],22,.94)
@@ -132,6 +135,7 @@ function sculpt453(mesh){
  mesh.makeGeometryUnique();
  mesh.setVerticesData('position',Float32Array.from(pos));mesh.setVerticesData('normal',Float32Array.from(normals));
  mesh.setVerticesData('color',Float32Array.from(colors));mesh.setIndices(faces);mesh.refreshBoundingInfo();
+ if(!variant)refine455(mesh,2,weights);
  const lift=bend(mesh,[-.32,.925,.182],i=>weights[i]);
  return (w,beat)=>lift(0,-.51*w,w*(.19+.22*beat))
 }

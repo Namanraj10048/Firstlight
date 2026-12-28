@@ -9,6 +9,7 @@ function buildDogs(){
    const mesh=w.finish(name+' '+label);mesh.parent=root;mesh.position.set(x,y,z);return mesh
   }
   const {coatMesh,head,legs,tail}=companion451(part,brown,coat,ear,tan,toes);
+  character455(root);dog455({name,head});
   root.scaling.setAll(brown?.87:.83);
   root.setEnabled(false);
   companions.push({name,root,coat:coatMesh,head,legs,tail,path:[],gait:0,time:brown?0:1,joy:0})

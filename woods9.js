@@ -158,14 +158,8 @@ function build9(w){
  foam9=layer9(f,'Cascade',0,0,0);
  glow9=layer9(g,'Mooncaps',0,0,0);
  const d=workshop(),fur='fff5e3';
- d.ball(0,.77,0,.65,.69,1.43,fur);d.ball(0,1,.53,.44,.94,.43,fur);
- d.ball(0,1.64,.68,.49,.48,.65,fur);d.ball(0,1.69,1,.21,.16,.18,'3f302d');
- for(const s of [-1,1]){
-  d.ball(.22*s,1.86,.75,.075,.078,.08,'36282a');d.ball(.24*s,1.95,.62,.13,.33,.16,fur);
-  for(const t of [-1,1]){d.disc(.18*s,.09,.43*t,.122,.84,.12,fur);d.disc(.18*s,0,.43*t,.15,.12,.17,'665247')}
-  for(let i=0;i<9;i++){d.ball(s*(.13+i*.062),2+i*.063,.58,.124,.16,.12,'c89248');if(i%3===1)d.disc(s*(.13+i*.062),2+i*.063,.58,.056,.27,.06,'e7b865')}
- }
- stagMesh9=layer9(d,'White stag',10,0,120);
+ stag455(d,fur);
+ stagMesh9=layer9(d,'White stag',10,0,120);refine455(stagMesh9,22528/(stagMesh9.getTotalIndices()/3));
  const beacon=workshop();beacon.ball(0,0,0,.23,.27,.23,'ffce49');beacon.disc(0,-.56,0,.036,.58,.036,'fff0b3');
  guide9=layer9(beacon,'Trail guide',0,0,0)
 }
@@ -238,17 +232,9 @@ function loop9(w){
  critters9=[];
  for(const [i,x,z] of [[0,3,97],[1,-4,107],[2,4,130],[3,-2,149]]){
   const a=workshop(),fur=['c09871','b45222','ce5425','765036'][i],owl=i===3,h=owl?.86:.32;
-  a.ball(0,0,0,.44,owl?.67:.41,owl?.43:.62,fur);a.ball(0,.19,.24,.44,.42,.42,fur);
-  if(!owl)a.ball(0,i?.19:0,-.36,i?.29:.18,i?.66:.21,.27,i?fur:'fff6df');
-  a.ball(0,.08,.38,.29,.23,.23,'ffeac1');
-  for(const s of [-1,1]){
-   a.ball(.13*s,.42,.19,.119,i?.21:.38,.117,fur);
-   if(owl)a.ball(.114*s,.23,.416,.197,.196,.087,'ffda65');
-   a.ball(.112*s,.23,.45,owl?.091:.055,owl?.103:.055,.058,'231728');
-   for(const j of [-1,1])a.ball(.133*s,-.18,j*.17,.134,.22,.18,fur)
-  }
+  woods455(a,i,fur);
   if(owl)w.disc(x,0,z,.41,.6,.41,w.timber);
-  const m=layer9(a,['Rabbit','Squirrel','Fox','Owl'][i],x,h,z);critters9.push([m,h])
+  const m=layer9(a,['Rabbit','Squirrel','Fox','Owl'][i],x,h,z);refine455(m,(owl?8632:7968)/(m.getTotalIndices()/3));critters9.push([m,h])
  }
  for(let j=0;j<95;j++){
   const x=3.6+Math.sin(j*7.23)*2.1,z=123+j*.685;
@@ -294,7 +280,14 @@ function loop9(w){
    w.box(s*2.24,j*.27,156,2.18,.25,.33,w.oak)
   }
   w.box(s*1.2,0,160.9,.14,.84,.18,w.timber);
-  w.box(s*1.37,1.26,155.8,.23,.4,.24,w.gold)
+  w.box(s*1.37,1.26,155.8,.23,.4,.24,w.gold);
+  window455(w,s*2.266,1.039,155.689,-1,'2b6154');
+  w.box(s*2.266,1.21,155.766,1.192,1.167,.091,'492715');
+  w.box(s*2.266,1.271,155.685,1.062,1.05,.065,'e7963a');
+  w.box(s*2.266,1.756,155.633,1.143,.073,.063,w.cream);
+  w.box(s*2.266,1.208,155.633,.063,1.136,.065,w.cream);
+  w.beam(s*1.194,2.152,155.639,s*1.823,2.861,155.639,.115,w.timber);
+  w.beam(0,4.783,155.302,s*3.997,2.929,155.302,.152,w.timber);
  }
  w.box(0,0,162.1,6.53,3,.32,w.timber);w.box(0,0,159,6.44,.046,6.23,w.edge);
  for(let j=0;j<9;j++)w.box(0,2.95+j*.19,159,7.76-j*.79,.22,7.2,'385c57');
@@ -310,7 +303,7 @@ function loop9(w){
  for(let j=0;j<160;j++)f.ball(Math.sin(j*2.24)*21,.7+Math.cos(j)*.59,91+j*3.5%85,.073,.086,.074,'fff378');
  fireflies9=layer9(f,'Fireflies',0,0,0);
  for(const s of [-1,1])b.ball(s*.092,0,0,.16,.19,.053,'ffad42');
- flutter9=layer9(b,'Copper butterfly',0,0,0)
+ flutter9=layer9(b,'Copper butterfly',0,0,0);refine455(flutter9)
 }
 function pool9(x,z){return Math.hypot((x+18)/3.21,(z-117.84)/2.34)}
 function swim9(){

@@ -171,7 +171,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M45.4 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M45.5 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -189,7 +189,7 @@ function tick(){
  phase('Planting the countryside');await batch(plants,attach);
  await batch(['Martha','Elias'],attach);
  if(window.bootFailed42)return;
- phase('Building the village');loadProgress(94);await new Promise(r=>requestAnimationFrame(r));summer();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();buildTown();plates84();roadSigns();crossroads8();showCrop();scenery41();banks451();quality();phase('Finishing the lighting');loadProgress(98);tick();await scene.whenReadyAsync();
+ phase('Building the village');loadProgress(94);await new Promise(r=>requestAnimationFrame(r));summer();cast455();cottage455();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();character455(sheep84);buildTown();plates84();roadSigns();crossroads8();showCrop();scenery41();banks451();quality();phase('Finishing the lighting');loadProgress(98);tick();await scene.whenReadyAsync();
  if(window.bootFailed42)return;
  tick();loadProgress(100);phase('Ready');clearTimeout(slow42);
  by('boot').classList.add('depart');setTimeout(()=>by('boot').hidden=true,460);

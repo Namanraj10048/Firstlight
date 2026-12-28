@@ -194,6 +194,13 @@ function cottage10(w,x,z,label,c,i){
   front.box(x+s*2.21,1.73,z-3.36,.94,.066,.06,front.cream);
   front.box(x+s*2.21,1.2,z-3.36,.07,1.1,.06,front.cream);
   front.box(x+s*2.21,.92,z-3.39,1.36,.22,.35,c);front.flowers(x+s*2.21,1.13,z-3.42);
+  front.box(x+s*2.21,2.324,z-3.39,1.37,.087,.314,c);
+  for(const t of [-1,1]){
+   const u=x+s*2.21+t*.708;
+   front.box(u,1.179,z-3.335,.205,1.155,.101,c);
+   for(let k=0;k<6;k++)front.box(u,1.213+.178*k,z-3.408,.192,.065,.051,'f6e7bf')
+  }
+  front.beam(x+s*1.198,2.28,z-3.391,x+s*1.201,2.76,z-4.14,.055,'986334');
   front.box(x+s*1.2,0,z-3.16,.13,2.81,.36,c);
   front.ball(x+s*1.22,2.18,z-3.5,.22,.38,.21,'ffda70');
   w.box(x+s*2.24,.05,z+.04,.79,.51,1.2,c);
@@ -377,8 +384,8 @@ function buildCoast10(){
   const b=cutter10();b.position.set([3,4,-14,21,-34,43,-62,88,-76,-5,13][i],0,i===1?177:137+i%4*5);g.boats.push(b)
  }
  for(let i=0;i<8;i++){
-  const f=workshop();for(const s of [-1,1])f.ball(s*.26,0,0,.61,.09,.25,'fffaf1');f.ball(0,-.04,0,.21,.17,.47,'fffafa');
-  g.gulls.push(coastLayer(f,'Tern'))
+  const f=workshop();tern455(f);
+  const tern=coastLayer(f,'Tern');refine455(tern,1992/(tern.getTotalIndices()/3));g.gulls.push(tern)
  }
  const b=workshop();
  b.disc(0,-.86,0,3.49,1.81,3.49,'ffec91');

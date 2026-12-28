@@ -349,14 +349,17 @@ function birds86(){
  for(const [x,z,yaw] of [[1.45,96,-1.2],[-1.58,105,.83],[1.63,111,-2.1]]){
   const w=workshop();
   w.ball(0,.12,0,.36,.35,.49,'125784');w.ball(0,.13,.114,.32,.32,.389,'f4ac32');
-  w.ball(0,.32,.15,.32,.28,.32,'143854');w.box(0,.42,.349,.072,.051,.175,'ed9227');
+  w.ball(0,.32,.15,.32,.28,.32,'143854');w.form([[.272,0,.452,.046,.04],[.337,0,.447,.029,.024],[.483,0,.428,.003,.003]],'dd6a22',true,.8,14);
   w.ball(0,.126,-.241,.154,.099,.364,'18426b');
   for(const s of [-1,1]){
-   w.ball(s*.151,.183,-.021,.155,.18,.339,'269aab');
+   for(let j=0;j<3;j++){
+    const h=.32-.042*j;
+    w.form([[-.283+.041*j,s*.092,h-.064,.005,.011],[-.114,s*.157,h,.048,.042],[.047,s*.156,h+.018,.053,.038],[.131,s*.129,h+.033,.019,.023]],['0c557d','157499','15afbf'][j],true,.94,12)
+   }
    w.ball(s*.128,.437,.215,.053,.057,.059,'151d23');w.ball(s*.14,.466,.226,.018,.016,.017,'ffffff');
    w.disc(s*.083,0,0,.025,.161,.025,'e2952a')
   }
-  const bird=w.finish('Kingfisher');bird.position.set(x,0,z);bird.rotation.y=yaw;bird.layerMask=portMask;layers8.push(bird)
+  const bird=w.finish('Kingfisher');refine455(bird,7576/(bird.getTotalIndices()/3));bird.position.set(x,0,z);bird.rotation.y=yaw;bird.layerMask=portMask;layers8.push(bird)
  }
 }
 

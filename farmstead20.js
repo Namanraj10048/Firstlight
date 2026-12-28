@@ -61,31 +61,7 @@ function animal18(i){
  book82(kind+' · '+(farm[name]?m:n),trait+' · '+item+' '+farm[stock]+'/24\n'+(farm[born]?(adult?'Adult':'Young · grows tomorrow')+' · Bond '+farm[bond]+'/5':'Raise from young to adult in one day.')+'\nBrush daily for double produce at bond 4.',buttons,pasture18)
 }
 const flock18=[];
-function model18(i){
- const w=workshop(),{ball,disc,cream,oak,ink,gold}=w,c=herd18[i][8],duck=i===1,bun=i===2,neck=i===3,y=neck?1.14:duck?.5:bun?.46:.74;
- ball(0,.17,0,.56,.52,.78,duck?'b6a99a':c);
- if(neck)disc(0,.45,.27,.32,.8,.32,c);
- if(neck)for(let j=0;j<9;j++)ball(.18*Math.sin(j*2.1),.37,.3*Math.cos(j*2.1),.29,.33,.29,c);
- ball(0,.36,-.4,.21,.22,.23,cream);
- ball(0,y-.2,.35,.46,.45,.47,c);
- ball(0,y-.15,.55,duck?.32:.29,duck?.1:.2,.23,duck?gold:cream);
- if(!duck)ball(0,y-.06,.658,.09,.055,.04,bun?'db807a':ink);
- for(const s of [-1,1]){
-  ball(s*.133,y+.014,.527,.083,.103,.067,ink);
-  ball(s*.132,y+.07,.558,.026,.029,.023,cream);
-  if(duck)ball(s*.25,.27,0,.16,.29,.53,'795a49');
-  else{
-   ball(s*.169,y+.13,.31,.14,bun?.44:.22,.109,c);
-   ball(s*.169,y+.156,.346,.084,bun?.35:.13,.06,'edaa98');
-   if(!i)w.solid(s*.09,y+.19,.29,.085,.18,.08,oak,[[0,1],[1,.2]],true)
-  }
-  for(const z of duck?[0]:[-.22,.22]){
-   disc(s*.15,.04,z,.114,.26,.117,c);ball(s*.15,0,z+.032,.15,.105,duck?.25:.16,duck?gold:bun?cream:ink)
-  }
- }
- disc(0,y-.22,.31,.39,.066,.39,'b34936');ball(0,y-.259,.51,.085,.09,.08,gold);
- return w.finish('Pasture · '+herd18[i][0])
-}
+function model18(i){return pasture455(i)}
 function tick18(){
  const t=clock.elapsed/1000,h=clock.read().minute,rest=h<360||h>=1200;
  herd18.forEach((a,i)=>{

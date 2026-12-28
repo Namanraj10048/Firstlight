@@ -115,7 +115,7 @@ function buildTown(){
   const c=paints[i];
   w.box(x,0,33,4.74,2.67,4.38,'ffe3a6');
   for(const dx of [-2.29,2.29])w.box(x+dx,0,30.8,.16,2.75,.17,w.timber);
-  for(let j=0;j<12;j++)w.box(x,2.59+j*.136,33,5.48-j*.37,.17,5.14-j*.33,c);
+  home455(w,x,c,i);
   w.box(x+1.52,2.69,33,.46,1.25,.49,w.timber);
   w.box(x,0,30.72,1.22,2.13,.24,w.timber);w.box(x,0,30.57,1.02,2,.11,c);
   w.ball(x+.33,.89,30.46,.13,.14,.13,w.gold);
@@ -176,7 +176,7 @@ function buildTown(){
  w.finish('Lantern Row');
  for(let j=0;j<4;j++){
   const g=workshop();
-  if(j===2)barn31(g);else if(j===1){
+  if(j===2){barn31(g);barn455(g)}else if(j===1){
    g.disc(10,0,19,.49,2.5,.53,w.oak);g.ball(10,1.55,19,3.43,2.76,3.22,'639335');
    for(let k=0;k<15;k++)g.ball(10+1.44*Math.sin(k*3),2.35+.71*Math.cos(k*4),19+1.4*Math.cos(k*3),.21,.24,.2,w.red)
   }else if(j===3){

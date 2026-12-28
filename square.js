@@ -135,19 +135,21 @@ function model8(name,source,color,mask,variant){
  }
  const arm=copy.find(m=>m.name==='Folded arms');
  let gesture=()=>{};
- if(arm){
-  arm.makeGeometryUnique();
-  const outer=bend(arm,[-.305,.932,.174],i=>i<240||i>=596?0:smoothWeight((Math.floor((i-240)/16)-2)/3));
-  gesture=(w,beat)=>outer(0,-.78*w,w*(.15+.29*beat))
- }else if(source==='Pip'){
+ if(source==='Pip'){
   const a=copy.find(m=>m.name==='ArmL gesture');if(a)gesture=(w,b)=>a.rotation.x=-w*(.85+b*.3)
- }else{
+ }else if(source==='Martha'){
   const a=copy.find(m=>m.name==='Packet hinge');if(a)gesture=(w,b)=>a.rotation.x=-w*(.14+b*.08)
  }
  r.metadata={neck,gesture,legs:copy.filter(m=>/^Thigh[RL]$/.test(m.name))};
  if(source==='Elias'){
   for(const n of copy)if(/^(Elias_primitive|Eye [RL]|Beard|Curls|Pencil)/.test(n.name))n.setEnabled(false);
-  face81(r,mask,name,variant)
+  face81(r,mask,name,variant);
+  gesture=sculpt453(arm,r.metadata.skin455);r.metadata.gesture=gesture;
+  for(const m of r.getChildMeshes()){
+   if(!m.isEnabled()||!m.getTotalIndices())continue;
+   m.material=mats[13];
+   if(m!==arm)refine455(m,m.name.endsWith(' portrait')?1.77:2)
+  }
  }
  return r
 }

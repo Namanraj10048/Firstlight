@@ -79,10 +79,13 @@ function face81(root,mask,name,variant){
   w.ball(ex,eyes-.03,.213,.049,.062,.028,style===0?'07515a':'47261a');
   w.ball(ex,eyes-.025,.225,.032,.048,.017,'10080a');
   w.ball(ex-.008,eyes+.004,.235,.014,.014,.009,'ffffff');
-  for(let j=0;j<7;j++){
-   const u=(j-3)/3;
-   w.ball(ex+s*u*.053,eyes+.042+.011*(1-u*u)+u*(style===2?.011:-.006),.192-.024*u,.028,style===2?.027:.018,.018,hair)
+  // Smooth arched brows taper at both ends.
+  const brow=[];
+  for(let j=0;j<=28;j++){
+   const u=j/14-1,r=.001+.012*Math.sqrt(1-u*u);
+   brow.push([ex+s*u*.065,eyes+.05+.016*(1-u*u)+u*(style===2?.011:-.006),.192-.026*u,r*(style===2?1.24:.85),r])
   }
+  w.form(brow,hair,true,.91,36,q=>{const [y,z,x]=q;q[0]=x;q[1]=y;q[2]=z});
   if(style===4||style===0){
    const c=style===4?'ac6515':'162735';
    for(let j=0;j<28;j++){const a=2*Math.PI*j/28;w.ball(ex+.074*Math.sin(a),eyes+.064*Math.cos(a),.235,.02,.018,.014,c)}
@@ -95,7 +98,14 @@ function face81(root,mask,name,variant){
  for(let j=-6;j<=6;j++)w.ball(j*.009,mouth+.00046*j*j,.214,.015,.012,.013,'491818');
  if(style===1||style===5||style===2){
   if(style!==2)for(let j=-7;j<=7;j++)w.ball(.021*j,y-.033+.0013*j*j,.136-.0012*j*j,.102,.111,.115,hair);
-  for(const s of [-1,1])for(let j=0;j<8;j++)w.ball(s*(.015+j*.012),mouth+.019-.00038*j*j,.221-.00064*j*j,.04,.036,.043,hair)
+  for(const s of [-1,1]){
+   const curl=[];
+   for(let j=0;j<=32;j++){
+    const t=j/32,r=.002+.017*Math.pow(Math.sin(t*Math.PI),.6);
+    curl.push([s*(t*.117-.003),mouth+.036-.029*t*t+.009*Math.pow(t,7),.222-.036*t*t,r,r*1.16])
+   }
+   w.form(curl,hair,true,.88,38,(q,a,j)=>{const [y,z,x]=q;q[0]=x;q[1]=y;q[2]=z;return 1+.12*Math.sin(a*6+j*.31)})
+  }
  }
  const top=y+height;
  w.ball(0,eyes-.027,-.083,width*1.12,height*.61,.36,hair);
@@ -115,6 +125,27 @@ function face81(root,mask,name,variant){
   if(style===1)w.ball(0,top-.127,.259,.071,.071,.038,'ffa911');
   if(style===2)for(const s of [-1,1]){w.disc(s*.102,top-.124,.235,.151,.091,.12,'62330c');w.ball(s*.102,top-.13,.276,.105,.097,.071,'055973')}
  }
+ // Catchlights and a fine lid, formed on the same neck as the eyes.
+ for(const s of [-1,1]){
+  const x=s*(style===4?.083:.097)*k;
+  w.ball(x+.008,eyes-.012,.239,.009,.009,.005,'ffe4b9');
+  for(let j=-3;j<3;j++){
+   const f=q=>eyes+.036-.00238*q*q;
+   w.beam(x+j*.014,f(j),.216,x+(j+1)*.014,f(j+1),.216,.005,hair)
+  }
+ }
+ if([1,2,5].includes(style)){
+  const brim=style===2?.256:.332;
+  for(let j=-7;j<=7;j++){
+   const x=j*.025,z=brim-.057*(j/7)**2;
+   w.beam(x,top-.118,z,x+.015,top-.117,z-.0008*j,.004,style===5?'ffc475':'efdeaa')
+  }
+  w.disc(0,top+.056,0,.065,.026,.065,style===5?'842415':'be8828');
+  for(const s of [-1,1]){
+   w.form([[eyes-.071,s*width*.474,.088,.006,.012],[eyes-.015,s*width*.47,.082,.026,.032],[top-.11,s*width*.436,.065,.043,.056],[top-.058,s*width*.36,.05,.032,.04]],hair,false,.84,16)
+  }
+ }
+ root.metadata.skin455=skin;
  const face=w.finish(name+' portrait');face.layerMask=mask;face.parent=root;
  face.computeWorldMatrix(true);face.setParent(root.metadata.neck)
 }
@@ -225,6 +256,16 @@ function facade81(w,i,[title,,s,z]){
  for(let j=0;j<9;j++){
   box(-2,4.89+j*.165,0,4.84-j*.49,.178,4.83,j%2?'a82a16':'d6471c');
   for(let a of [-1,1])box(-2,4.9+j*.165,2.38*a,4.8-j*.49,.18,.13,trim)
+ }
+ for(const a of [-1,1]){
+  for(const b of [-1,1]){
+   for(let j=0;j<6;j++)box(.165,3.31+j*.195,a+b*.62,.079,.085,.25,oak)
+  }
+  box(.167,4.537,a,.321,.084,1.609,ivory);
+  box(.113,3.058,a*1.823,.131,1.607,.134,oak);
+  w.beam(s*9.904,3.91,z+a*1.785,s*9.904,4.671,z+a*1.159,.083,oak);
+  for(let j=-3;j<=3;j++)box(.51,.525,a*1.44+j*.135,.037,.193,.114,j%2?oak:trim);
+  if(a===1)for(let j=0;j<3;j++)box(.119+j*.039,4.818+j*.041,0,.251,.051,4.511,j===1?gold:oak)
  }
  box(-3,5.26,1.42,.54,1.15,.51,oak);box(-3,6.41,1.42,.68,.16,.64,ivory);
  for(let j=-5;j<=5;j++){
