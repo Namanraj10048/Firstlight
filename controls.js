@@ -1,12 +1,12 @@
 let lastTap='',tapTime=-Infinity,sprintKey='';
 function resetStride(){lastTap=sprintKey='';tapTime=-Infinity}
 const input={
- forward:()=>Number(pad.has('KeyW')||pad.has('ArrowUp'))-Number(pad.has('KeyS')||pad.has('ArrowDown')),
- right:()=>Number(pad.has('KeyD')||pad.has('ArrowRight'))-Number(pad.has('KeyA')||pad.has('ArrowLeft')),
- run:()=>pad.has(sprintKey)||pad.has('ShiftLeft')||pad.has('ShiftRight')
+ forward:()=>dy46||Number(pad.has('KeyW')||pad.has('ArrowUp'))-Number(pad.has('KeyS')||pad.has('ArrowDown')),
+ right:()=>dx46||Number(pad.has('KeyD')||pad.has('ArrowRight'))-Number(pad.has('KeyA')||pad.has('ArrowLeft')),
+ run:()=>run46||pad.has(sprintKey)||pad.has('ShiftLeft')||pad.has('ShiftRight')
 };
 function release(){
- resetStride();pad.clear();endOrbit91();lastTime=performance.now()
+ release46();resetStride();pad.clear();endOrbit91();lastTime=performance.now()
 }
 window.onkeydown=e=>{
  if(!window.done||e.ctrlKey||e.altKey||e.metaKey)return;

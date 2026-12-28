@@ -25,7 +25,7 @@ function select8(i){
 }
 function drawSlots(){
  const el=by('slots8'),active=playing&&screen==='play'&&!indoors&&by('bubble').hidden&&by('lens').hidden;
- el.hidden=!active;
+ el.hidden=!active||!!(guided46()&&!farm.lesson&&!tools46&&!farm.slot8);
  if(!active)return;
  const stamp=[farm.slot8,...keys8.map(k=>farm[k])].join('/');
  if(stamp!==slotStamp){
@@ -40,7 +40,7 @@ function drawSlots(){
  if(farm.slot8&&(!heldTool||heldTool.name!==keys8[farm.slot8-1]))useTool(keys8[farm.slot8-1],true);
  if(heldTool)heldTool.setEnabled(!ride&&!inWater());
  const id=objective()[3],at=near===id;
- const tip=by('coach8');tip.hidden=!!(farm.finished||farm.quiet||focusRoad>=0||farm.region||!by('news').hidden);
+ const tip=by('coach8');tip.hidden=!!(guided46()||farm.finished||farm.quiet||focusRoad>=0||farm.region||!by('news').hidden);
  if(!tip.hidden){
   const msg=(at?'E · ':'')+objective()[2];
   if(tip.textContent!==msg)tip.textContent=msg

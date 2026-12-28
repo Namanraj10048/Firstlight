@@ -238,7 +238,7 @@ function weatherTick(dt){
  const w=weather(),day=day69();
  if(screen==='play'&&(weatherKind!==w||lastHour!==day)){
   by('date').title=seasons69[w];
-  if(!farm.region&&lastHour!==day)hintLife(!farm.pip?'G · Discover two markets, the woods and Azure Coast':dayEvent()[0]+' · G → Lantern Row');
+  if(!farm.region&&lastHour!==day){if(!guided46())hintLife(dayEvent()[0]+' · G → Lantern Row')}
   else if(w!==weatherKind)hintLife(seasons69[w]+(rainy(w)?' · Growing crops watered':' · Take a break with Pompy and Evee'));
   weatherKind=w;lastHour=day
  }

@@ -163,7 +163,8 @@ function field(){
   }
   return panel('KITCHEN GARDEN   /   '+farm.coins+' COINS','Early turnips',left()+' game minutes until harvest. Water once per planting for free, or let the row grow while you explore.',[
    [farm.tended?'Watered this planting':'Water row  ·  −'+Math.min(50,left())+' min  ·  Free',farm.tended?null:()=>activity83('water',points[7][1],points[7][2],()=>tend(false)),'waterRow'],
-   ['Tend until ripe  ·  '+CARE_COST+' coins',farm.coins>=CARE_COST?()=>tend(true):null,'tend']])
+   ['Tend until ripe  ·  '+CARE_COST+' coins',farm.coins>=CARE_COST?()=>tend(true):null,'tend'],
+   ...(guided46()?[['Find my bed · cottage',trackBed46,'nap46']]:[])])
 
  }
  if(farm.turnips>16)return say('Storage full','The row is safe here. Sell '+(farm.turnips-16)+' more turnips to make room for eight.');
@@ -198,6 +199,10 @@ function trade(mode,item){
   task();save();soundCue(784,.15,.045);
   const first=sell&&farm.sales===1;
   trade((sell?sellMax:buyMax)>count?mode:farm.gift?mode:undefined,(sell?sellMax:buyMax)>count?item:undefined);
+  if(first&&guided46()){
+   const bed=document.createElement('button');bed.id='home46';bed.textContent='Find my bed · cottage';
+   bed.onclick=()=>{openMenu('play');trackBed46()};by('counter').lastElementChild.before(bed)
+  }
   const p=by('counter').querySelector('p');
   p.textContent=(sell?'Sold '+count+' · +'+count*price:'Bought '+count+' · −'+count*cost)+' coins. '+(first?'Elias needs sorrel by the berries and a turnip or loaf for the soup. ':'')+'\n'+p.textContent
  }
@@ -293,14 +298,14 @@ function wayfinding(){
   if(!marker.hidden)marker.hidden=true;
   return
  }
- const id=focusRoad>=0&&!indoors?focusRoad:objective()[3],target=indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
+ const id=rest46&&!indoors?3:focusRoad>=0&&!indoors?focusRoad:objective()[3],target=bed46()?furnishings[1].slice(1,3):indoors?[0,2.8]:id===4?[-4.7,4.8]:points[id].slice(1,3);
  let dx=target[0]-player.position.x,dz=target[1]-player.position.z;
  let distance=Math.hypot(dx,dz);
- if((indoors?roomNear()===0:near===id&&!(id===4&&player.position.x>0))||distance<.9){if(!marker.hidden)marker.hidden=true;return}
+ if((indoors?roomNear()===(bed46()?1:0):near===id&&!(id===4&&player.position.x>0))||distance<.9){if(!marker.hidden)marker.hidden=true;return}
  if(marker.hidden)marker.hidden=false;
  const angle=(Math.atan2(dx,-dz)+(indoors?0:look[3])).toFixed(3)+'rad';
  if(marker.style.getPropertyValue('--arrow')!==angle)marker.style.setProperty('--arrow',angle);
- const label=(indoors?'Door':points[id][0])+'  ·  '+Math.ceil(distance)+' m';
+ const label=(bed46()?'Bed':indoors?'Door':points[id][0])+'  ·  '+Math.ceil(distance)+' m';
  if(marker.textContent!==label)marker.textContent=label
 }
 

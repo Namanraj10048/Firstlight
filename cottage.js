@@ -113,7 +113,7 @@ function settle(x,z,yaw){
 function crossDoor(enter){
  player.rotation.y=enter?Math.PI:0;sound.step(.44);
  return passage(()=>{
-  setRoom(enter);
+  if(!enter)rest46=false;setRoom(enter);
   if(enter)settle(0,1.56,Math.PI);else settle(-4,-8.48,0);
   sound.step(.35)
  })
@@ -133,6 +133,7 @@ function sleepMenu(){
  const until=m=>m+(m<=d.minute?1440:0);
  function sleep(target){
   if(screen!=='rest')return;
+  rest46=false;
   by('layer').hidden=true;rest.hidden=true;
   passage(()=>{
    const delta=target-d.fraction*1440;

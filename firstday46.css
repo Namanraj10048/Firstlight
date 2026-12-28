@@ -1,0 +1,41 @@
+#hud.early46 :is(#task,#hint,#coach8,#roads8),#hud.touch46 :is(#prompt kbd,#slots8 b){display:none}
+#hud #path46{pointer-events:auto;display:grid;text-align:left;grid-template-columns:32px 1fr 23px;align-items:center;gap:3px 9px;width:min(326px,43vw);border-radius:19px;padding:12px 14px;color:#fff6d6;background:linear-gradient(115deg,#143e34f5,#235342f5);border:1px solid #fff2bb99;box-shadow:0 3px 0 #10342a99,0 6px 16px #132e3038;white-space:normal}
+#path46:hover{filter:brightness(1.12)}
+#leaf46,#more46{border-radius:50%;display:grid;place-items:center}
+#leaf46{width:32px;height:32px;background:#ffda87;color:#1d493b;grid-row:1/3}
+#leaf46 svg{width:22px;height:22px}
+#path46 strong{font:700 18px/1.15 Georgia,serif;grid-column:2}
+#more46{grid-area:1/3;width:23px;height:23px;color:#ffe59c;border:1px solid #fceab97a;font-size:14px}
+#line46{grid-area:2/2/3/4;font:500 13px/1.3 system-ui;color:#fff9e7}
+#hud #path46 #guide{grid-column:2/-1;position:static;justify-self:start;background:none;color:#ffdf97;border:0;padding:2px 0 0;box-shadow:none;font-size:13px}
+#hud #path46 #guide:before{color:#ffdf97}
+#hud #walk46{width:clamp(88px,26vh,116px);aspect-ratio:1;position:fixed;bottom:4%;left:3%;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#183e3599,#14332999 61%,#fff9d47d 63%,#244738bb 66%);border:2px solid #fff7da;box-shadow:0 4px 12px #1c241a44;touch-action:none;pointer-events:auto;user-select:none;z-index:3}
+#walk46 i{width:39%;height:39%;border-radius:50%;background:radial-gradient(at 40% 32%,#fffde5,#ffda91);box-shadow:0 3px #ae7541,0 5px 9px #142b26aa;pointer-events:none}
+#hud.touch46 #dogs{right:3%;left:auto;bottom:4%}
+#hud.touch46 #bag{bottom:calc(4% + clamp(88px,26vh,116px) + 9px);top:auto}
+#hud.early46 #news{top:50%;max-width:48vw}
+@media(max-height:510px),(max-width:760px){
+ #hud #path46{gap:2px 6px;padding:6px 10px;border-radius:15px;grid-template-columns:23px 1fr 20px;width:min(285px,44vw)}
+ #leaf46,#more46{width:20px;height:20px}
+ #leaf46 svg{width:15px;height:15px}
+ #path46 strong{font-size:15px}
+ #line46,#hud #path46 #guide{font-size:12px}
+ #hud.touch46 #bag{left:2%;min-height:35px;padding:5px 9px;font-size:12px}
+}
+@media(max-width:620px){
+ #hud #path46{width:56vw;grid-template-columns:1fr 18px}
+ #leaf46{display:none}
+ #path46 strong{grid-column:1}
+ #more46{grid-column:2}
+ #line46,#hud #path46 #guide{grid-column:1/-1}
+ #hud.touch46 #walk46{bottom:76px;width:89px}
+ #hud.touch46 #dogs{bottom:79px}
+ #hud.touch46 #bag{bottom:175px}
+ #hud.touch46 #prompt{max-width:58vw;left:63%;font-size:14px}
+ #hud.touch46 #slots8{bottom:8px}
+}
+@media(max-width:435px){
+ #hud.early46 #map7{position:fixed;left:3.5%;top:164px;min-height:39px}
+ #hud.early46 #save{display:none}
+}
+@media(max-width:360px){#hud.early46 .date{font-size:11px;padding:4px 7px}}
