@@ -257,7 +257,7 @@ function cutter10(){
  return coastLayer(w,'Cutter')
 }
 function buildCoast10(){
- const w=workshop(),sea=workshop(),g=coast10={walls:[],roofs:[],shells:[],actors:[],boats:[],gulls:[],surf:[]};
+ const w=workshop(),sea=workshop(),g=coast10={walls:[],roofs:[],shells:[],actors:[],boats:[],gulls:[]};
  sea.box(0,-.48,175,520,.41,325,'268fb5');coastLayer(sea,'Open sea').material=mats[9];
  w.box(0,-1,107,213,1,46,'f4d5a0');w.box(0,-1,190,29,1,21,'edce99');
  const bay=workshop();bay.box(66,-.6,137,30,.55,15,'37baca');coastLayer(bay,'Swim cove').material=mats[9];
@@ -380,10 +380,6 @@ function buildCoast10(){
   const f=workshop();for(const s of [-1,1])f.ball(s*.26,0,0,.61,.09,.25,'fffaf1');f.ball(0,-.04,0,.21,.17,.47,'fffafa');
   g.gulls.push(coastLayer(f,'Tern'))
  }
- for(let i=0;i<3;i++){
-  const f=workshop();for(let j=0;j<98;j++)f.ball(-103+j*2.13,0,.37*Math.cos(j),2,.084,.22,'b6f4ea');
-  g.surf.push(coastLayer(f,'Foam'))
- }
  const b=workshop();
  b.disc(0,-.86,0,3.49,1.81,3.49,'ffec91');
  g.beam=coastLayer(b,'Beacon',-30,14.91,123);
@@ -456,7 +452,6 @@ function coastTick10(dt){
   m.position.set((trip7?.first?0:p.x)+12*Math.sin(q),5+i*.27+Math.sin(t*1.3+i),trip7?.first?132+8*Math.cos(q):p.z+8+9*Math.cos(q));
   m.rotation.y=q+Math.PI/2;m.rotation.z=.29*Math.sin(q*2)
  });
- g.surf.forEach((m,i)=>{m.position.z=131.13+i*1.43+.89*Math.sin(t*1.4+i);m.position.y=-.019+.04*Math.sin(t*1.4+i)});
  g.beam.setEnabled(farm.azure>=10&&room!==4);g.beam.rotation.y=trip7?.mode==='sunset'?-2.18-trip7.time*.26:t*.83;g.sun.setEnabled(trip7?.mode==='sunset');
  if(beachRoute12&&p.x>55&&p.x<78&&p.z>127&&p.z<145){beachRoute12=false;hintLife('Swimming beach · Walk to the water and press '+binding85('KeyE'))}
  const [label,x,z]=beachRoute12?(p.z>170?sites10[12]:room>=0?['Step outside',rooms10[room][0],rooms10[room][1]-4.5]:p.z<118&&p.x<25?['Beach path',1,120]:['Swim beach',65,130]):target10(),d=Math.hypot(p.x-x,p.z-z);

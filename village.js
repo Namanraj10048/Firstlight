@@ -137,7 +137,7 @@ function buildVillage(){
   vertices[i*3+2]+=off[1]*2+original[k*3+2]
  }
  vale.setVerticesData("position",vertices);vale.refreshBoundingInfo();
- villageMeshes=[];
+ villageMeshes=[];stream454();
  function prop(name,from,to,draw){
   const w=placedWorkshop();
   if(name==='Thyme'||name==='Seed dryer')w.anchor(-3.65,-2.64);
@@ -165,8 +165,15 @@ function buildVillage(){
   // Water, bank stones, reeds and a coppiced willow.
   for(let i=0;i<26;i++){
    const z=-2+i*.59,x=21.9+.45*Math.sin(i*.43);
-   box(x,.01,z,2.78,.024,.64,i%2?'54aca4':'56aea8');
-   box(x+.76*Math.sin(i),.042,z,.38,.008,.037,'b0e6cb');
+   // Vary the far bank and close the exposed ends with low clusters of reeds.
+   const rock=x+1.42+.075*Math.sin(i*1.7);
+   ball(rock,-.04,z,.46+.21*Math.sin(i*2),.24+.14*Math.cos(i*2),.79,i%3?'978467':'827864');
+   if(i%5!==1)for(let k=0;k<5;k++){
+    const u=rock+.17+.09*k,v=z+.23*Math.sin(i+k*2.7),h=.29+.24*Math.cos(7*i+k);
+    disc(u,0,v,.057,h+.18,.057,k%2?'6f973d':'587635');
+    if(k===1||k===4)disc(u,h+.15,v,.074,.135,.074,'ac6736')
+   }
+   if(i===0||i===25)for(let j=-3;j<=3;j++)ball(x+.38*j,-.04,z+(i?.31:-.31),.65,.32+.15*Math.cos(j*4),.56,j%2?'877965':'9a8872');
    ball(x-1.46,0,z,.45,.22+.14*Math.cos(i),.59,i%2?'ad9273':'938c71');
    for(let j=0;j<4;j++)disc(x-1.5+.09*j,0,z+.08*j,.04,.32+.24*Math.sin(i+j),.04,pine)
   }
@@ -254,4 +261,19 @@ function stageMeeting(){
    r.rotation.y=id===speakerId?Math.atan2(player.position.x-r.position.x,player.position.z-r.position.z):s.home
   }
  }
+}
+
+// Willow Bend follows the original bank and preserves the quest coordinates.
+function stream454(){
+ const geo=new B.VertexData(),p=[],n=[],colors=[],idx=[];
+ for(let j=0;j<=104;j++){
+  const t=j*.25-.5,z=3.32+t*.59,x=41+.45*Math.sin(t*.43),i=2*j;
+  for(const side of [-1,1]){
+   p.push(x+side*(1.4+.047*Math.sin(z*4+side)),.037,z);n.push(0,1,0);colors.push(.18,.56,.69,1)
+  }
+  if(j)idx.push(i-2,i,i+1,i-2,i+1,i-1)
+ }
+ const mesh=new B.Mesh('Willow Bend water',scene);
+ geo.positions=p;geo.normals=n;geo.colors=colors;geo.indices=idx;geo.applyToMesh(mesh);
+ mesh.material=mats[9];villageMeshes.push([mesh,0,99])
 }

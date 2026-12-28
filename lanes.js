@@ -19,7 +19,7 @@ function buildLights(){
  const c=lightmap.getContext();c.fillStyle='#000';c.fillRect(0,0,768,512);
  c.globalCompositeOperation='lighter';
  for(const [x,z] of lampSites){
-  const h=x>25?1.36:z>=11.6&&z<16?.59:1.18;
+  const h=lampHeight454(x,z);
   const bronze='563827',brass='c5873c',roof='295451';
   pole.disc(x,0,z,.235,.155,.235,bronze);
   pole.solid(x,.125,z,.149,h-.125,.149,'72452b',[[0,1],[.17,.97],[.22,.79],[.85,.76],[.92,1],[1,.97]],true);
@@ -41,18 +41,42 @@ function buildLights(){
  flameMat=new B.StandardMaterial('Dusk flame',scene);flameMat.disableLighting=true;
  windows.material=flameMat;
  for(const mat of [terrain,...mats])mat.setTexture('lanternMap',lightmap);
+ canopyLight454();lampGlass454();
  updateLights()
 }
 function updateLights(){
  if(!flameMat)return;
  const hour=clock.read().fraction*24;
  const darkness=playing&&!indoors?clamp((Math.abs(hour-12)-4.9)/1.55,0,1):0;
+ const halo=darkness>0&&prefs.bloom451&&!farm.region;
+ halos454.setEnabled(halo);
+ if(halo)halos454.material.setFloat('amount',darkness);
  if(darkness===illumination||Math.abs(darkness-illumination)<.001&&darkness>0&&darkness<1)return;
  illumination=darkness;
  flameMat.emissiveColor.set(.88+.12*darkness,.69+.17*darkness,.4+.09*darkness);
  for(const mat of [terrain,...mats])mat.setFloat('nightLight',darkness)
 }
 const lanternShader=`
+uniform vec4 sun454;
+uniform sampler2D crowns454;
+vec3 field454(vec3 p){
+ if(sun454.z<=0.)return vec3(1.);
+ vec2 uv=(p.xz+32.+vec2(sun454.y,-.46)*max(.0,2.33-p.y*.67))*.0125;
+ float mask=texture2D(crowns454,uv).r;
+ if(sun454.z>.65){
+  vec2 off=vec2(.0017,.0011);
+  mask=.44*mask+.28*(texture2D(crowns454,uv+off).r+texture2D(crowns454,uv-off).r);
+ }
+ vec2 w=p.xz+sun454.x*vec2(.14,-.07);
+ float cloud=smoothstep(.47,1.83,sin(w.x*.247+sin(w.y*.38))+cos(w.y*.34));
+ float dapple=sin(10.*w.x+cos(7.*w.y))+sin(12.*w.y+.86*sin(w.x*9.));
+ float shade=mask*(.55+.12*dapple)*(1.-smoothstep(1.5,4.3,p.y))+.17*cloud;
+ return 1.-vec3(1.,.74,.42)*shade*sun454.z;
+}
+vec3 mist454(vec3 ray,float rain){
+ float glow=pow(max(0.,dot(ray,normalize(vec3(sun454.y,.25,-.46)))),5.);
+ return mix(vec3(.766,.902,.979)+vec3(.2,.069,.0)*glow,vec3(.67,.777,.838),rain*.83);
+}
 uniform sampler2D lanternMap;
 uniform float nightLight;
 vec3 lampLight(vec3 worldPos){
@@ -67,3 +91,50 @@ vec3 lampLight(vec3 worldPos){
  float height=1.-smoothstep(1.7,4.7,worldPos.y);
  return vec3(.64,.347,.085)*nightLight*height*pool;
 }`;
+
+// A filtered canopy mask in field coordinates. Project it with the sun, so
+// the ground and low vegetation share patches of cool shade throughout the day.
+function canopyLight454(){
+ const map=new B.DynamicTexture('Crown silhouettes',{width:1024,height:1024},scene,true,B.Texture.TRILINEAR_SAMPLINGMODE);
+ map.wrapU=map.wrapV=B.Texture.CLAMP_ADDRESSMODE;
+ const ctx=map.getContext();
+ ctx.fillStyle='#000';ctx.fillRect(0,0,1024,1024);
+ function shade(x,z,r){
+  const u=(x+32)*12.8,v=(z+32)*12.8,s=r*12.8;
+  const g=ctx.createRadialGradient(u,v,0,u,v,s);
+  g.addColorStop(0,'rgba(255,255,255,.89)');g.addColorStop(.6,'rgba(255,255,255,.62)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(u-s,v-s,s*2,s*2)
+ }
+ for(const [x,,z] of [...planting.OrchardTree,[37.9,0,7.9]]){
+  const size=[2.35,1.56,2.04][treeType452(x,z)];
+  shade(x,z,size);
+  for(let j=0;j<8;j++){
+   const a=j*2.4+x,r=size*(.53+.13*Math.sin(j+z));
+   shade(x+r*Math.cos(a),z+r*Math.sin(a),.59*size)
+  }
+ }
+ map.update(false);
+ for(const mat of [terrain,...mats])mat.setTexture('crowns454',map)
+}
+// One depth-tested additive draw for all lantern halos. No extra point lights.
+let halos454;
+function lampGlass454(){
+ const geo=new B.VertexData(),p=[],uv=[],indices=[];
+ for(const [x,z] of lampSites){
+  const h=lampHeight454(x,z)+.21,i=p.length/3;
+  for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(x,h,z);uv.push(u,v)}
+  indices.push(i,i+1,i+2,i,i+2,i+3)
+ }
+ geo.positions=p;geo.uvs=uv;geo.indices=indices;
+ halos454=new B.Mesh('Lantern halos',scene);geo.applyToMesh(halos454);
+ const mat=new B.ShaderMaterial('Honey light',scene,{
+ vertexSource:`precision highp float;attribute vec3 position;attribute vec2 uv;uniform mat4 view,projection;varying vec2 q;
+ void main(){vec4 v=view*vec4(position,1.);q=uv;v.xy+=uv*.81;v.z-=.23;gl_Position=projection*v;}`,
+ fragmentSource:`precision highp float;varying vec2 q;uniform float amount;
+ void main(){float r=dot(q,q);float a=.48*exp(-r*16.)+.16*exp(-r*4.);
+ gl_FragColor=vec4(1.,.61,.19,amount*a*(1.-smoothstep(.6,1.,r)));}`
+ },{attributes:['position','uv'],uniforms:['view','projection','amount'],needAlphaBlending:true});
+ mat.alphaMode=B.Engine.ALPHA_ADD;mat.backFaceCulling=false;mat.disableDepthWrite=true;
+ halos454.material=mat;halos454.setEnabled(false)
+}
+function lampHeight454(x,z){return x>25?1.36:z>=11.6&&z<16?.59:1.18}

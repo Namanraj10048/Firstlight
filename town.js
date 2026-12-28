@@ -151,7 +151,6 @@ function buildTown(){
  }
  const pond87=workshop();pond87.disc(-5.1,.008,22.7,9.2,.045,7.36,'218f94');
  pond87.disc(-5.1,.053,22.7,8.42,.014,6.69,'216f80');pond87.finish('Lantern water').material=mats[9];
- for(let j=0;j<36;j++)w.box(-5.1+3.37*Math.sin(j*1.83),.073,22.7+1.88*Math.cos(j*3.61),.18+.29*Math.abs(Math.sin(j)),.013,.032,'a4e0cd');
  for(const s of [-1,1]){
   w.box(4+.77*s,0,23,.14,2,.15,w.timber);
   w.box(7+.54*s,0,25,.12,.83,.13,w.timber)

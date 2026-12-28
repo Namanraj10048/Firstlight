@@ -1,4 +1,5 @@
 // Presentation state only. Never persist transient poses, tracks or audio.
+const sun454=new B.Vector4();
 const air87=new B.Vector4(),wake87=new B.Vector4(0,0,2,0),season87=new B.Vector4(),actor87=new B.Vector4(),paws87=new B.Vector4();
 let time87=0,blend87=null,nextRipple87=0;
 function transition87(clip){
@@ -72,9 +73,12 @@ function render87(dt){
  season87.set(time87,-1.18*Math.cos(a),-.56,playing&&rainy(w)?1:0);
  const dog=i=>companions[i]?.root.isEnabled()?companions[i].root.position:{x:80,z:80};
  const l=dog(0),r=dog(1);paws87.set(l.x,l.z,r.x,r.z);
+ const strength=indoors||farm.region?0:[0,0,.52,.78][prefs.shadows]*(1-.73*z)*clamp((Math.sin(a)+.24)*2.9,0,1);
+ sun454.set(actor87.w?time87:0,Math.cos(a),strength,season87.w);
+ terrain.setVector4('sun454',sun454);
  skyLight.setVector4('air87',air87);terrain.setVector4('season87',season87);terrain.setVector4('paws87',paws87);
  for(const mat of mats){
-  mat.setVector4('paws87',paws87);mat.setVector4('actor87',actor87);mat.setVector4('air87',air87);mat.setVector4('wake87',wake87)
+  mat.setVector4('sun454',sun454);mat.setVector4('paws87',paws87);mat.setVector4('actor87',actor87);mat.setVector4('air87',air87);mat.setVector4('wake87',wake87)
  }
  for(const m of tracks87){
   const age=time87-m.born87;

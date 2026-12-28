@@ -86,7 +86,7 @@ async function meadow(){
  float grain14=sin(u.x*18.+sin(u.y*12.))*cos(u.y*21.+sin(u.x*7.));
  g+=vec3(.048,.038,.009)*grain14*edge14;
  float bank14=sin(u.x*.46+time*.096+sin(u.y*.56))+cos(u.y*.82+time*.13);
- g*=1.-.087*smoothstep(.72,1.94,bank14);
+ g*=1.-.052*smoothstep(.72,1.94,bank14);
  if(season87.w>.1){
    float pool14=sin(u.x*3.7+sin(u.y*4.))+cos(u.y*5.2+sin(u.x*2.));
    float wet14=smoothstep(.87,1.38,pool14+.11*grain14)*(1.-smoothstep(-.2,.16,path));
@@ -103,9 +103,10 @@ async function meadow(){
  g*=1.-.42*shadowWeight*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
  g*=1.-.34*shadowWeight*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-min(max(contact451,shadowWeight),contact451*ao+shadowWeight*cast451)*vec3(.703,.615,.35);
+ g*=field454(p)*mix(vec3(1.025,1.,.97),vec3(.91,.963,1.055),season87.w);
  vec3 glow=vec3(.51,.33,.13)*(1.-tint.r)*shadow(u,vec2(20.,6.98),vec2(2.4,1.97));
- gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,vec3(.837,.919,.898),1.-exp(-.036*max(0.,length(p-eye)-8.))),1.);
- }`},{attributes:['position'],uniforms:['nightLight','worldViewProjection','eye','hero','homes31','season16','season87','paws87','contact451','shadowWeight','light','tint'],samplers:['field','lanternMap']});
+ gl_FragColor=vec4((tint+glow+lampLight(p))*mix(g,mist454(normalize(p-eye),season87.w),1.-exp(-(.03+.013*season87.w)*max(0.,length(p-eye)-9.))),1.);
+ }`},{attributes:['position'],uniforms:['sun454','nightLight','worldViewProjection','eye','hero','homes31','season16','season87','paws87','contact451','shadowWeight','light','tint'],samplers:['field','lanternMap','crowns454']});
  terrain.backFaceCulling=false;terrain.setTexture('field',tex);ground.material=terrain;
  const sky=B.MeshBuilder.CreateSphere('Spring sky',{diameter:198,segments:10},scene);
  const skyMat=new B.ShaderMaterial('Blue hour',scene,{
@@ -118,7 +119,7 @@ async function meadow(){
  }
  void main(){vec3 n=normalize(d);
  vec3 c=mix(vec3(.79,.946,.98),vec3(.09,.63,.97),smoothstep(-.09,.411,n.y));
- c+=vec3(.24,.156,.04)*pow(max(dot(n,normalize(vec3(-.58,.44,-1.))),0.),8.);
+ c+=vec3(.24,.156,.04)*pow(max(dot(n,normalize(vec3(cos(air87.y),max(.1,sin(air87.y)),-.46))),0.),8.);
  c=mix(c*tint*tint,vec3(1.,.58,.32),gold*.83*(1.-smoothstep(.0,.4,n.y)));
  float night=1.-smoothstep(.48,.88,tint.r);
  vec3 solar=normalize(vec3(cos(air87.y),sin(air87.y),-.46));
@@ -134,8 +135,9 @@ async function meadow(){
  float v=.61*clouds(uv)+.26*clouds(uv*2.37)+.13*clouds(uv*5.1);
  float amount=smoothstep(.5,.69,v+.17*air87.z)*smoothstep(.01,.21,n.y);
  vec3 wool=mix(vec3(.84,.88,.95),vec3(1.,.99,.91),smoothstep(.55,.74,v))*tint;
- c=mix(c,wool*(1.-.64*night),amount*.88);
+ c=mix(c,wool*(1.-.64*night)*(.94+.085*smoothstep(.45,.8,v)),amount*.88);
  float rim14=4.*amount*(1.-amount);
+ c+=vec3(.062,.047,.017)*rim14*(1.-night);
  c+=vec3(1.,.63,.28)*rim14*exp(-r*2.6)*.49*(1.-night);
  c+=vec3(.3,.134,.044)*gold*exp(-abs(n.y)*6.);
  c=mix(c,vec3(.56,.63,.7)*tint,air87.z*.47);

@@ -82,7 +82,8 @@ float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
  vec3 dir=normalize(eye-p);vec3 N=normalize(n);
  if(dot(N,dir)<0.)N=-N;
- vec3 sun=normalize(vec3(cos(air87.y)*.8,.82+.2*sin(air87.y),.453));
+ vec3 sun=normalize(vec3(cos(air87.y)*.86,.68+.34*sin(air87.y),.453));
+ if(season16>=0.&&kind!=13.)sun=normalize(vec3(cos(air87.y),.58+.46*max(.0,sin(air87.y)),-.46));
  float horizon32=(1.-smoothstep(.0,.46,abs(sin(air87.y))))*(1.-air87.z);
  float key=clamp((dot(N,sun)+.30)/1.30,0.,1.);
  float sky=N.y*.5+.5;
@@ -123,6 +124,12 @@ void main(){
  vec3 col=base*(vec3(.26,.27,.32)+vec3(.098,.122,.145)*sky+vec3(1.26,1.069,.819)*key+.094*max(-N.y,0.));
  col+=vec3(1.,.793,.42)*edge*(.019+.38*max(0.,dot(N,normalize(vec3(.49,.87,-.67)))));
  col+=.036*pow(max(0.,dot(N,normalize(dir+sun))),22.);
+ if(season16>=0.&&kind!=13.){
+  float sunlit=key*(1.-.8*air87.z);
+  col+=base*(vec3(.112,.056,.001)*sunlit+vec3(-.028,.019,.096)*(1.-key)*sky);
+  col+=vec3(.115,.067,.013)*edge*max(0.,dot(-dir,sun))*(1.-air87.z);
+  col=mix(col,base*(.62+.56*sky)*vec3(.74,.88,1.04),air87.z*.29);
+ }
  if(kind==13.){
   float portrait=clamp(dot(dir,N),0.,1.);
   col=mix(col,base*vec3(1.23,1.17,1.12)*(.79+.21*portrait),.39);
@@ -134,27 +141,75 @@ void main(){
  }else col*=mix(.70,1.,smoothstep(0.,.32,p.y));
  col=pow(col*(1.+.17*col)/(1.+.336*col),vec3(.4545));
  if(kind==9.){
+   bool coast=air87.w>2.5;
+   bool river=!coast&&p.x>32.;
+   float t=actor87.w>0.?air87.x:0.;
    vec2 uv=p.xz;
-   float wave=sin(uv.x*3.+sin(uv.y*4.)+breeze*1.8)+sin(uv.y*8.-breeze*2.+sin(uv.x*2.));
-   float rip=length(uv-wake87.xy);
-   float ring=abs(rip-wake87.z*1.71);
-   float foam=(1.-smoothstep(.008,.066,ring))*(1.-smoothstep(.08,1.32,wake87.z))*wake87.w;
-   float wind=sin(uv.x*15.+sin(uv.y*17.+breeze)+breeze*.83);
-   float shore32=air87.w>2.5?abs(p.z-130.+wave*.24):abs(length((uv-vec2(-5.1,22.7))/vec2(4.57,3.65))-1.)*4.;
-   float shine=smoothstep(1.89,2.7,wave+.8*wind);
-   float fresnel=pow(1.-abs(dir.y),3.);
-   float depth=air87.w>2.5?smoothstep(105.8,117.,p.z):1.-smoothstep(.52,1.,length((uv-vec2(-5.1,22.7))/vec2(4.57,3.65)));
-   col=mix(vec3(.22,.77,.72),vec3(.039,.39,.54),depth)+.024*wave;
-   col=mix(col,vec3(.8,.92,.98),.69*reflect451*fresnel);
-   vec2 ripples=vec2(sin(uv.x*4.+wave+breeze),cos(uv.y*5.-breeze*1.26+wind));
-   vec3 surface=normalize(vec3(.09*ripples.x,1.,.12*ripples.y));
-   float trail=pow(max(0.,dot(reflect(-dir,surface),normalize(vec3(cos(air87.y),abs(sin(air87.y))+.08,-.46)))),36.);
-   col+=vec3(1.,.84,.51)*trail*reflect451*(.35+.21*wind)*(1.-air87.z);
-   float lace=1.-smoothstep(.008,.048,abs(depth-.155-.034*wave-.013*wind));
-   col=mix(col,vec3(.67,.9,.81),.5*(1.-smoothstep(.0,1.45,shore32)));
-   col+=vec3(.47,.51,.49)*(1.-smoothstep(.04,.29,shore32))*(.71+.27*wind);
-   col+=vec3(.39,.52,.53)*lace*smoothstep(-.6,1.,ripples.x+ripples.y);
-   col+=vec3(.76,.86,.83)*(.48*foam+.43*shine+.26*(1.-smoothstep(.01,.08,abs(depth+.022*wave-.09))));
+   float channel=uv.x-41.-.45*sin((uv.y-3.32)*.72881);
+   float bank=river?1.4-abs(channel):coast?p.z-130.:3.76*(1.-length((uv-vec2(-5.1,22.7))/vec2(4.6,3.68)));
+   vec2 flow=uv-vec2(.05,river?.64:.085)*t;
+   if(coast)flow+=vec2(.26*sin(uv.y*1.73+.31*t),.27*sin(uv.x*1.42+t*.23)+.18*cos(uv.x*2.5-uv.y*.81));
+   float roll=sin(flow.y*4.+.84*sin(flow.x*2.2+t*.63)+t*.41);
+   float chop=sin(flow.x*5.3+flow.y*2.+1.5*sin(flow.y*3.7-t*.51));
+   float ripple=cos(flow.y*17.+2.1*sin(flow.x*4.6+t*.94)+roll*2.8);
+   float wave=roll*.52+chop*.32+ripple*.16;
+   float depth=smoothstep(-.2,river?1.51:coast?8.3:2.72,bank+.12*wave);
+   vec3 shallow=coast?vec3(.29,.83,.79):vec3(.336,.77,.638);
+   vec3 deep=river?vec3(.073,.473,.51):vec3(.047,.364,.55);
+   col=mix(shallow,deep,depth)+.038*wave;
+   float sunUp=smoothstep(-.16,.25,sin(air87.y));
+   float dry=1.-air87.z*.78;
+   if(reflect451>.0){
+    vec3 surface=normalize(vec3(.065*chop+.038*roll,1.,.082*roll+.045*ripple));
+    vec3 ray=reflect(-dir,surface);
+    float fresnel=pow(1.-clamp(dot(dir,surface),0.,1.),3.);
+    vec3 lightDir=normalize(vec3(cos(air87.y),sin(air87.y),-.46));
+    vec3 sunMoon=mix(-lightDir,lightDir,sunUp);
+    float align=max(0.,dot(ray,sunMoon));
+    vec3 glow=mix(vec3(.57,.82,1.),vec3(1.,.76,.39),sunUp);
+    vec3 mirror=mix(vec3(.79,.91,.96),vec3(.16,.61,.92),smoothstep(.015,.56,ray.y));
+    if(reflect451>.7){
+     vec2 skyUV=ray.xz/max(.18,ray.y+.18)*3.8+vec2(t*.043,0.);
+     float wisps=sin(skyUV.x+sin(skyUV.y*2.1))+cos(skyUV.y+.42*sin(skyUV.x*3.));
+     mirror=mix(mirror,vec3(.99,.96,.86),.63*smoothstep(.64,1.51,wisps));
+     vec2 hit=uv+ray.xz*(2.6/max(.31,ray.y));
+     float green=texture2D(crowns454,(hit+32.)*.0125).r;
+     mirror=mix(mirror,vec3(.13,.42,.34),green*.83);
+     float moonGlow=exp(-12.*(1.-align));
+     mirror+=glow*.41*moonGlow;
+    }
+    if(coast)mirror*=vec3(.73,.9,.97);
+    mirror*=mix(vec3(.21,.29,.51),vec3(1.),sunUp);
+    col=mix(col,mirror,clamp((.15+.54*fresnel+.084*roll)*reflect451*dry,.0,.83));
+    col+=glow*(.48*pow(align,32.)+.61*pow(align,148.))*reflect451*dry;
+    col+=.32*reflect451*lampLight(vec3(uv.x,0.,uv.y)+vec3(ray.x,0.,ray.z)*2.);
+   }
+   float glint=smoothstep(.68,.95,.44*chop+.56*ripple)*smoothstep(.1,.8,roll);
+   float curl=abs(bank-.17-.075*wave-.046*chop);
+   float lace=(1.-smoothstep(.01,.067,curl))*smoothstep(-.43,.65,roll+.41*ripple);
+   float caustic=1.-smoothstep(.005,.09,abs(roll+.6*chop+.16*ripple));
+   col+=vec3(.45,.65,.57)*(.56*lace+.15*caustic*(1.-depth)*dry+.47*glint*dry);
+   if(coast&&bank<6.){
+    float run=bank+.21*sin(uv.x*2.1+t*.47)+.12*wave+.37*sin(uv.x*.49+.33*t);
+    float swash=run+.65*sin(t*1.16+.41*sin(uv.x*.96));
+    float edgeFoam=1.-smoothstep(.012,.135,abs(swash-.67));
+    float breaker=1.-smoothstep(.028,.145,abs(sin(run*1.85+t*1.46+.19*chop)));
+    float pockets=smoothstep(-.72,.54,.62*chop+.42*ripple+.51*sin(flow.x*3.2));
+    float spume=.66*edgeFoam+.61*breaker*pockets+.21*(1.-smoothstep(.1,.86,swash));
+    col=mix(col,vec3(.96,1.,.98),min(.91,spume)*(1.-smoothstep(2.,5.4,bank)));
+   }
+   float rip=abs(length(uv-wake87.xy)-wake87.z*1.71);
+   col+=vec3(.53,.77,.8)*(1.-smoothstep(.008,.066,rip))*(1.-smoothstep(.08,1.32,wake87.z))*wake87.w;
+   if(sun454.w>.5){
+    vec2 cell=uv*1.66+vec2(.18*sin(uv.y*3.),.13*cos(uv.x*4.));
+    float seed=hash(floor(cell));
+    float phase=fract(t*(.93+seed*.84)+seed*41.);
+    float radius=length(fract(cell)-.5+.23*vec2(sin(seed*64.),cos(seed*23.)));
+    float ring=1.-smoothstep(.007,.037,abs(radius-.26*phase));
+    col+=vec3(.24,.37,.43)*ring*(1.-phase);
+    col=mix(col,vec3(.42,.56,.64),.23);
+   }
+   col*=.73+.27*sunUp;
  }
  if(air87.w>1.5&&air87.w<2.5&&p.y<.09&&kind==0.){
   float sunfleck=sin(p.x*3.1+.32*breeze+sin(p.z*3.))+cos(p.z*5.7+sin(p.x*3.+breeze*.5));
@@ -167,7 +222,7 @@ void main(){
   col*=1.-min(.38,coverage*.34);
  }
  bool market=marketLight>.5;
- float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:6.))*(market?.018:.037));
+ float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:8.))*(market?.018:.03));
  if(market)col=clamp(mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.24)*1.06,0.,1.);
  if(kind==3.&&c.r>.87)fog=.14;
  fog=min(.98,fog+(1.-fog)*air87.z*.33*smoothstep(3.,27.,length(p-eye)));
@@ -237,12 +292,13 @@ void main(){
     if(season16==3.)col=mix(col,vec3(.84,.9,.95),.52*smoothstep(.0,1.,border));
    }
  }
- gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
+ if(kind!=3.&&kind!=9.&&kind!=13.&&p.y<4.3)col*=field454(p);
+ gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,mist454(-dir,air87.z),fog),opacity);
 }`;
 const mats=[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map((n)=>{
  // Material kind is immutable. Compile out unrelated branches on common surfaces.
  const specialize=source=>[0,1,4,8].includes(n)?source.replace('uniform float kind;', 'const float kind='+(n===4?1:n)+'.0;'):source;
- const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:specialize(vertex),fragmentSource:specialize(fragment)},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['reflect451','season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
+ const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:specialize(vertex),fragmentSource:specialize(fragment)},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap','crowns454'],uniforms:['sun454','reflect451','season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.
  m.needDepthPrePass=n===4;m.forceDepthWrite=true;m.setFloat('kind',n===4?1:n);return m;
