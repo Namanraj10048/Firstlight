@@ -123,6 +123,11 @@ void main(){
  vec3 col=base*(vec3(.26,.27,.32)+vec3(.098,.122,.145)*sky+vec3(1.26,1.069,.819)*key+.094*max(-N.y,0.));
  col+=vec3(1.,.793,.42)*edge*(.019+.38*max(0.,dot(N,normalize(vec3(.49,.87,-.67)))));
  col+=.036*pow(max(0.,dot(N,normalize(dir+sun))),22.);
+ if(kind==13.){
+  float portrait=clamp(dot(dir,N),0.,1.);
+  col=mix(col,base*vec3(1.23,1.17,1.12)*(.79+.21*portrait),.39);
+  col+=vec3(.046,.028,.017)*pow(1.-portrait,2.)*sky;
+ }
  if(kind==3.){
    col=mix(col,base,.68);
    if(c.r>.87)col=mix(vec3(.721,.863,.91),vec3(1.,.98,.893),smoothstep(-1.,.57,N.y));
@@ -234,7 +239,7 @@ void main(){
  }
  gl_FragColor=vec4((tint+warmth+lampLight(p))*mix(col*light,vec3(.817,.919,.948),fog),opacity);
 }`;
-const mats=[0,1,2,3,4,5,6,7,8,9,10,11,12].map((n)=>{
+const mats=[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map((n)=>{
  // Material kind is immutable. Compile out unrelated branches on common surfaces.
  const specialize=source=>[0,1,4,8].includes(n)?source.replace('uniform float kind;', 'const float kind='+(n===4?1:n)+'.0;'):source;
  const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:specialize(vertex),fragmentSource:specialize(fragment)},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap'],uniforms:['reflect451','season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});

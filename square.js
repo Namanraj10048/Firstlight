@@ -100,7 +100,7 @@ function crossroads8(){
 }
 // Each resident has an independent hierarchy. Geometry is shared until a tint or gesture changes it.
 function model8(name,source,color,mask,variant){
- const base=lib[source].root,r=base.clone(name,null,false);
+ const base=source==='Elias'&&villagePattern453||lib[source].root,r=base.clone(name,null,false);
  r.setEnabled(true);r.position.setAll(0);r.rotationQuaternion=null;r.rotation.setAll(0);
  const nodes=base.getDescendants(),copy=r.getDescendants();
  const ink=B.Color3.FromHexString('#'+color);

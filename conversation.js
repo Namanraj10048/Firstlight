@@ -60,11 +60,7 @@ function prepareSpeakers(){
     elbow(-w*(Math.PI/2+beat*.29),.14*w)
    }
   }else if(name==='Elias'){
-   // This model combines both crossed forearms. Its outer sleeve starts at
-   // ring 15, followed by 17 rings and the 12x7 hand. Leave the lower arm still.
-   const outer=bend(part('Folded arms'),[-.305,.932,.174],i=>
-    i<240||i>=596?0:smoothWeight((Math.floor((i-240)/16)-2)/3));
-   gesture=(w,beat)=>outer(0,-.56*w,w*(.19+.22*beat))
+   gesture=artisan453(root,part)
   }else{
    // Both wrists cradle the same packet. Use one hinge across her two elbows.
    const elbow=[0,.668,.1245];
