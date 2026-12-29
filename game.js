@@ -96,13 +96,13 @@ function talk(normal=false){
  const v36=castIds.indexOf(i);
  if(v36>=0&&!priority36(i)&&farm['asked22_'+v36]&&farm['done22_'+v36]!==day69()){
   player.rotation.y=Math.atan2(points[i][1]-player.position.x,points[i][2]-player.position.z);
-  return book82(villagerNames[v36],greet36(v36),[['Deliver or review request',()=>request22(v36),'review36'],['Continue conversation',()=>{faceSpeaker(i);meet(i)},'continue36']],()=>{})
+  return book82(villagerNames[v36],greet36(v36),[['Deliver or review request',()=>request22(v36),'review36'],['Continue conversation',()=>{faceSpeaker(i);meet(i)},'continue36'],...choices48(v36)],()=>{})
  }
  meet(i)
 }
 // Consume the click before underlying HUD controls receive it.
 document.addEventListener('click',e=>{
- if(screen!=='play'||by('bubble').hidden)return;
+ if(screen!=='play'||by('bubble').hidden||e.target===by('chat48'))return;
  e.preventDefault();e.stopPropagation();closeTalk();prompt()
 },true);
 by('prompt').onclick=talk;by('dismiss').onclick=closeTalk;

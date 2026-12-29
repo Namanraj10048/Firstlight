@@ -2,12 +2,12 @@
 const stock21=[['turnips','Turnips',5],['eggs','Eggs',5],['milk','Milk',8],['wheat','Wheat',4],['wood','Wood',2],['wool','Wool',14],
  ...herd18.map((a,i)=>['stock18_'+i,a[3],a[6]]),...recipes20.map((a,i)=>['made20_'+i,a[0],a[4]])];
 function defaults23(){
- const f={level21:1,sales21:0,earned21:0,shopName21:0};
+ const f={...defaults48(),level21:1,sales21:0,earned21:0,shopName21:0};
  for(let i=0;i<4;i++)for(const k of ['item21','end21','quote21','asked22','done22','keepsake22','fest23','ribbon23'])f[k+'_'+i]=0;
  return f
 }
 function valid23(f,t){
- if(!f.level21||f.level21>4||f.shopName21>2)return false;
+ if(!valid48(f,t)||!f.level21||f.level21>4||f.shopName21>2)return false;
  for(let i=0;i<4;i++){
   const id=f['item21_'+i],end=f['end21_'+i],price=f['quote21_'+i];
   if(id?(i>=f.level21||id>stock21.length||!end||end>t+180*GAME_MINUTE+1||!price||price>300):end||price)return false;
@@ -72,10 +72,11 @@ function request22(i){
  if(farm[d]!==day69())rows.push(!farm[a]?['Accept request',()=>{farm[a]=step+1;commit20(again)},'accept22']:
  [!here?'Visit '+villagerNames[i]+'’s cottage':!farm[k]?'Bring '+n:'Deliver · +'+reward+' coins and +10 friendship',here&&farm[k]?()=>{
  if(!present36(i)||farm[d]===day69()||!farm[a]||!farm[k])return again();
- farm[k]--;farm[like]=Math.min(100,farm[like]+10);farm.coins+=reward;farm[d]=day69();farm[a]=0;commit20(again)
+ farm[k]--;farm[like]=Math.min(100,farm[like]+10);farm.coins+=reward;farm[d]=day69();farm['lastJob48_'+i]=farm[a];farm[a]=0;commit20(again)
  }:null,'deliver22']);
  if(!farm[a]&&step&&farm[d]!==day69())rows.push(['Take a smaller job · '+stock21[ids[0]][1],()=>{farm[a]=1;commit20(again)},'small22']);
  if(farm[a])rows.push(['Release request',()=>{farm[a]=0;commit20(again)},'cancel22']);
+ rows.push(...choices48(i));
  const level=farm[m],threshold=[25,50,75][level];
  if(level<3)rows.push(['Share a memory · '+threshold+' friendship',here&&farm[like]>=threshold?()=>{farm[m]++;commit20(again)}:null,'memory22']);
  if(level)rows.push(['Read memories',()=>book82(villagerNames[i],memories.slice(0,level).join('\n\n'),[],again),'read22']);

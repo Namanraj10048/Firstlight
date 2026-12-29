@@ -23,6 +23,10 @@ function migrate16(s){
  if(s?.version===26&&s.farm&&typeof s.farm==='object'){
   Object.assign(s.farm,defaults30());s.version=27
  }
+ // Old jobs have a date but no reliable item. Never infer a tier from today's friendship.
+ if(s?.version===27&&s.farm&&typeof s.farm==='object'){
+  for(const [k,v] of Object.entries(defaults48()))if(!(k in s.farm))s.farm[k]=v
+ }
  return s
 }
 function valid16(s){

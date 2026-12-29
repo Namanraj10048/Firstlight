@@ -67,15 +67,17 @@ function journal(){
 }
 by('thread11').onclick=()=>{openMenu('play');storyBook11()};
 by('task').onclick=by('closeBook').onclick=journal;
-function say(name,text){
+function say(name,text,greet=true){
  const who=name.split('·')[0].trim();
  const id=villagerNames.indexOf(who),visitor=locals8.indexOf(who);
- if(id>=0&&screen==='play'&&!indoors&&speakerId===castIds[id]&&!priority36(speakerId)&&text.length<155)text=greet36(id)+' '+text;
+ const casual=greet&&id>=0&&screen==='play'&&!indoors&&speakerId===castIds[id]&&!priority36(speakerId)&&text.length<155;
+ if(casual)text=greet36(id)+(greet==='idle'?'':' '+text);
+ offer48(casual?id:-1);
  if(id>=0)murmur(castIds[id],text);
  else if(visitor>=0)murmur(castIds[visitor%4],text);
  else if(['Oliver','Fern','Hazel','Marina','Hugo','Coral','Rosie','Lily','Arthur','Eleanor'].includes(who))murmur(who==='Oliver'?5:6,text);
  by('speaker').textContent=name;by('line').textContent=text;
- by('bubble').hidden=false;pad.clear();walk(0);task();prompt();save()
+ by('bubble').scrollTop=0;by('bubble').hidden=false;pad.clear();walk(0);task();prompt();save()
 }
 function meet(i){
  const [name,x,z,,,first,again]=points[i],seen=!!(visited&(1<<i));
@@ -208,8 +210,8 @@ function trade(mode,item){
  }
  const heading='EAST MARKET   /   '+farm.coins+' COINS';
  if(farm.gift&&!item){
-  if(!mode)return panel(heading,'Martha’s stall','“Would you like to buy or sell?”',[
-   ['Buy seed packets',()=>trade('buy'),'buy'],['Sell produce',()=>trade('sell'),'sell'],['Seasonal crates',()=>crates17(()=>trade()),'martha17'],['Animal goods, wheat & supplies',farmTrade,'farmTrade']]);
+  if(!mode)return panel(heading,'Martha’s stall',greet36(2)+'\n“Would you like to buy or sell?”',[
+   ['Buy seed packets',()=>trade('buy'),'buy'],['Sell produce',()=>trade('sell'),'sell'],['Seasonal crates',()=>crates17(()=>trade()),'martha17'],['Animal goods, wheat & supplies',farmTrade,'farmTrade'],...choices48(2)]);
   const selling=mode==='sell';
   panel(heading,selling?'Sell produce':'Buy seeds',selling?'Choose a harvest to sell.':'One packet plants a full row.',[
    ['turnip',{name:'Turnips',cost:2,price:4}],...Object.entries(roots)
@@ -227,7 +229,7 @@ function trade(mode,item){
   if(!buyMax)note.push(farm[seed]===24?'Your seed storage is full.':'You need '+cost+' coins for a seed packet.');
   return panel(heading,'Martha’s stall',[greet36(2),'“Would you like to buy or sell?”',...note].join('\n'),[
    ['Buy seed packets',buyMax?()=>trade('buy'):null,'buy'],
-   ['Sell turnips',sellMax?()=>trade('sell'):null,'sell']])
+   ['Sell turnips',sellMax?()=>trade('sell'):null,'sell'],...choices48(2)])
  }
  const selling=mode==='sell',limit=selling?sellMax:buyMax,unit=selling?price:cost;
  if(!limit)return trade();

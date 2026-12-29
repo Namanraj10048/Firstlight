@@ -105,7 +105,7 @@ function finaleTalk(i){
  }
  if(i===6||guest<0)return false;
  if(farm.finished){
-  say(points[i][0],i===0?'Keep that lantern by your door. The next person to arrive will know where to knock.':i===5?'Shall we try a second pot of soup? I’ll bring the thyme this time.':'I checked the arch this morning. Still standing. I think it’ll see us through a good many Gatherings.');return true
+  say(points[i][0],i===0?'Keep that lantern by your door. The next person to arrive will know where to knock.':i===5?'Shall we try a second pot of soup? I’ll bring the thyme this time.':'I checked the arch this morning. Still standing. I think it’ll see us through a good many Gatherings.','idle');return true
  }
  say(points[i][0],atFestival(n)?welcomeLine(i):currentErrand()[2]);return true
 }

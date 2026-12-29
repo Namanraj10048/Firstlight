@@ -49,7 +49,7 @@ function roomHost(){
   const first=farm[visit]!==day69();farm[visit]=day69();
   if(giving){farm[item]--;farm[gift]=day69()}
   const prev=farm[like];farm[like]=Math.min(100,prev+(first?8:0)+(giving?15:0));
-  const memory=memory88(n)||(farm[gift]&&!giving?'I still remember what you brought me. ':'');
+  const letter=memory88(n),memory=letter&&greet36(n).includes(letter.trim())?'':letter||(farm[gift]&&!giving?'I still remember what you brought me. ':'');
   let response=[
    'I used to be scared of the dark. That’s why I started hanging lamps along the lane.',
    'My mother planted the first tree here. I’ve never seen two harvests taste the same.',
@@ -227,18 +227,6 @@ function priority36(id){
 function available36(i){return i!==3||farm.stage>=7}
 function present36(i){
  return indoors?farm.home===i+1:!farm.region&&available36(i)&&distanceTo(castIds[i])<2.35
-}
-function greet36(i){
- const name=['Your lamp is still shining.','There’s a place at my table for you.','I kept the best basket for you.','The gate still swings beautifully.'][i];
- if(farm['done22_'+i]===day69())return ['The walk is all set. Thanks for helping!','Your delivery is in the pantry. Thank you!','Your parcel arrived just in time.','That delivery saved me a trip.'][i];
- if(farm['keepsake22_'+i]===3)return ['Still got that little wick key?','Have you tried the recipe on my card?','That little keepsake suits you.','Good to see my handiwork in safe hands.'][i];
- const memory=memory88(i);if(memory)return memory.trim();
- if(farm['likes'+castIds[i]]>=25)return name;
- if(i===2&&farm.deal==='share')return 'That fair price still helps the soup kitchen.';
- if(i===1&&farm.route==='braid')return 'Our willow braid is holding strong.';
- if(i===3&&farm.route==='crew')return 'That lifting crew made a fine team.';
- if(rainy(weather()))return ['I tucked the wicks inside.','Good rain for the peas.','I covered the flour just in time.','Mind the wet boards.'][i];
- return ['Hello, neighbour!','How’s the soil today?','Good to see you at the market.','What are we building today?'][i]
 }
 function plan36(i){
  const {id,x,z,a}=towns[i],h=clock.read().minute/60;

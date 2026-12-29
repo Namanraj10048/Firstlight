@@ -108,7 +108,12 @@ body .panel button:enabled:hover,body #job83 button:enabled:hover{filter:brightn
 #lens{pointer-events:auto;top:auto;bottom:5%}
 #lens button{width:auto;color:white}
 #counter{overflow-y:auto;max-height:91vh}#counter p{white-space:pre-line}
-#hud:has(#bubble:not([hidden])) #news{display:none}
+#hud:has(#bubble:not([hidden])) :is(#news,#bag){display:none}
+#hud #bubble{z-index:5}
+@media(max-height:500px){
+ #hud #bubble{max-height:65vh;bottom:12px;padding:14px 65px 14px 20px;line-height:1.35}
+ #hud #chat48{min-height:42px;padding:8px 14px}
+}
 @media(max-width:720px){#news{top:35%;font-size:12px}}
 </style>
 <canvas id="weatherFx" width="900" height="540" aria-hidden="true" hidden></canvas>
@@ -173,7 +178,7 @@ body .panel button:enabled:hover,body #job83 button:enabled:hover{filter:brightn
 <button id="task" title="Farm Journal and Upgrades (J)"></button></div>
 <button id="bag" hidden></button><div id="guide" hidden></div><div id="hint"><kbd>WASD</kbd> Walk <kbd>Shift</kbd> or double-tap to run <span>Drag to look</span><span>Scroll to zoom</span></div>
 <button class="primary" id="prompt" hidden></button>
-<div id="bubble" role="dialog" hidden><strong id="speaker"></strong><div id="line"></div><button class="round" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+<div id="bubble" role="dialog" hidden><strong id="speaker"></strong><div id="line"></div><button id="chat48" class="primary" style="margin-top:10px;max-width:100%;white-space:normal" hidden></button><button class="round" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
 </div>
 <style>
 #layer.mirror81{justify-content:flex-end;padding-right:4vw;background:none;backdrop-filter:none}
@@ -263,10 +268,10 @@ const slow42=setTimeout(()=>{
 <div><h2 id="eventTitle"></h2><p id="eventLine"></p></div><button id="eventNext" class="primary"></button>
 </section>
 <div id="tour" hidden><strong>Willow Bend</strong><button id="skipTour">Skip overview · Esc</button></div>
-<script defer src="village.js?v=4540"></script><script defer src="gathering.js?v=440"></script><script defer src="journey.js?v=380"></script><script defer src="dogs.js?v=4550"></script><script defer src="cinema.js?v=380"></script><script defer src="crops.js?v=4520"></script><script defer src="homestead.js?v=4520"></script><script defer src="life.js?v=380"></script><script defer src="town.js?v=4550"></script><script defer src="play.js?v=4700"></script><script defer src="atlas.js?v=380"></script><script defer src="guide8.js?v=4600"></script><script defer src="guide82.js?v=380"></script><script defer src="square.js?v=4550"></script><script defer src="market81.js?v=4550"></script><script defer src="coast10.js?v=4550"></script><script defer src="woods9.js?v=4550"></script><script defer src="threeRoads11.js?v=380"></script><script defer src="seasons16.js?v=380"></script><script defer src="harvest17.js?v=4520"></script><script defer src="farmstead20.js?v=4550"></script><script defer src="workshop25.js?v=380"></script><script defer src="lantern23.js?v=380"></script><script defer src="management27.js?v=380"></script><script defer src="discoveries30.js?v=380"></script><script defer src="marigold31.js?v=440"></script><script defer src="story.js?v=4600"></script><script defer src="cottage.js?v=4600"></script><script defer src="state.js?v=4700"></script>
+<script defer src="village.js?v=4540"></script><script defer src="gathering.js?v=4800"></script><script defer src="journey.js?v=380"></script><script defer src="dogs.js?v=4550"></script><script defer src="cinema.js?v=380"></script><script defer src="crops.js?v=4520"></script><script defer src="homestead.js?v=4520"></script><script defer src="life.js?v=380"></script><script defer src="neighbours48.js?v=4800"></script><script defer src="town.js?v=4800"></script><script defer src="play.js?v=4700"></script><script defer src="atlas.js?v=380"></script><script defer src="guide8.js?v=4600"></script><script defer src="guide82.js?v=380"></script><script defer src="square.js?v=4550"></script><script defer src="market81.js?v=4550"></script><script defer src="coast10.js?v=4550"></script><script defer src="woods9.js?v=4550"></script><script defer src="threeRoads11.js?v=380"></script><script defer src="seasons16.js?v=4800"></script><script defer src="harvest17.js?v=4520"></script><script defer src="farmstead20.js?v=4550"></script><script defer src="workshop25.js?v=380"></script><script defer src="lantern23.js?v=4800"></script><script defer src="management27.js?v=380"></script><script defer src="discoveries30.js?v=380"></script><script defer src="marigold31.js?v=440"></script><script defer src="story.js?v=4800"></script><script defer src="cottage.js?v=4600"></script><script defer src="state.js?v=4700"></script>
 <script defer src="daylight.js?v=380"></script>
 <script defer src="settings.js?v=4700"></script>
 <script defer src="controls.js?v=4700"></script>
-<script defer src="summer.js?v=4520"></script><script defer src="villagers.js"></script><script defer src="market.js?v=4520"></script><script defer src="conversation.js?v=4530"></script><script defer src="layout.js?v=380"></script><script defer src="album83.js?v=380"></script><script defer src="activities83.js?v=4700"></script><script defer src="care84.js?v=440"></script><script defer src="valley85.js?v=4550"></script><script defer src="work86.js?v=4700"></script><script defer src="valley87.js?v=4700"></script><script defer src="living88.js?v=380"></script><script defer src="valley14.js?v=380"></script><script defer src="motion15.js?v=380"></script><script defer src="commons35.js?v=380"></script><script defer src="homestead38.js?v=4700"></script><script defer src="figures451.js?v=4510"></script><script defer src="meadow451.js?v=4520"></script><script defer src="elias453.js?v=4550"></script><script defer src="polish455.js?v=4550"></script><script defer src="firstday46.js?v=4610"></script><script defer src="game.js?v=4700"></script>
+<script defer src="summer.js?v=4520"></script><script defer src="villagers.js"></script><script defer src="market.js?v=4520"></script><script defer src="conversation.js?v=4530"></script><script defer src="layout.js?v=380"></script><script defer src="album83.js?v=380"></script><script defer src="activities83.js?v=4700"></script><script defer src="care84.js?v=440"></script><script defer src="valley85.js?v=4550"></script><script defer src="work86.js?v=4700"></script><script defer src="valley87.js?v=4700"></script><script defer src="living88.js?v=380"></script><script defer src="valley14.js?v=380"></script><script defer src="motion15.js?v=380"></script><script defer src="commons35.js?v=380"></script><script defer src="homestead38.js?v=4700"></script><script defer src="figures451.js?v=4510"></script><script defer src="meadow451.js?v=4520"></script><script defer src="elias453.js?v=4550"></script><script defer src="polish455.js?v=4550"></script><script defer src="firstday46.js?v=4610"></script><script defer src="game.js?v=4800"></script>
 <script defer src="foundation13.js?v=380"></script>
 </body></html>
