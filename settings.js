@@ -1,6 +1,6 @@
 const sections={
  view:[['quality','Quality',['Low','Medium','High','Custom']],['size451','Resolution',['Auto','540p','720p','900p','1080p','Native']],['resolution','Render scale','%'],['full','Fullscreen'],['fps451','Frame limit',['Unlimited','30 FPS','45 FPS','60 FPS']],['counter451','Show FPS'],['adaptive451','Dynamic resolution'],['target451','Target',['30 FPS','45 FPS','60 FPS']],['grass451','Vegetation',['Low','Medium','High']],...['shadows','ao451','reflect451','aa451'].map((key,i)=>[key,['Shadows','Ground occlusion','Water reflections','Extra anti-aliasing'][i],['Off','Low','Medium','High']]),['bloom451','Bloom'],['light','Lighting','%']],
- sound:[['music','Music','%'],['ambience','Ambience','%'],['sfx','Effects','%'],['muted','Mute all']],
+ sound:[['music','Music','%'],['ambience','Ambience','%'],['sfx','Effects','%'],['steps47','Footsteps','%'],['calls47','Animal calls','%'],['alerts47','Workshop alerts','%'],['duck47','Soften sound in dialogue'],['muted','Mute all']],
  control:[['distance','Distance',' m'],['sensitivity','Sensitivity','%'],['showTime','Show time of day']]
 };
 function configure(tab){
@@ -40,7 +40,10 @@ function configure(tab){
    if(key==='distance'&&playing)goal[5]=prefs.distance;
    if(tab==='sound'){
     sound.init();sound.mix();
-    if(key==='sfx')sound.step()
+    if(key==='sfx'||key==='steps47')foot47(.8,true);
+    if(key==='alerts47'&&performance.now()>(sound.sample47||0)){
+     sound.sample47=performance.now()+260;soundCue(660,.18,.041,.035,'sine',sound.alerts47)
+    }
    }
    preferences()
   };

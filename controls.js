@@ -115,7 +115,7 @@ function move(dt){
  if(inWater()){walk(0);return}
  walk(distance>.00001?run?2:1:0);
  if(!jumping)stepDistance+=distance;
- if(!jumping&&stepDistance>(run?.94:.72)){step87(run?.9:.65);sound.step(run?.54:.35);stepDistance=0}
+ if(!jumping&&stepDistance>(run?.94:.72)){step87(run?.9:.65);stepDistance%=(run?.94:.72)}
 }
 function titleCamera(){
  const ratio=innerWidth/innerHeight;

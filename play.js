@@ -58,19 +58,19 @@ function fieldPlay(dt){
 function mount(id){
  ride=ride===id?'':id;hintLife(ride?'Press R to dismount.':'Back on foot.')
 }
-function soundCue(f,h=.105,v=.032,delay=0,shape='sine'){
- if(!sound.ctx||!sound.sfx)return;
+function soundCue(f,h=.105,v=.032,delay=0,shape='sine',bus=sound.effects47||sound.sfx){
+ if(!sound.ctx||!bus||prefs.muted)return;
  const ctx=sound.ctx,t=ctx.currentTime+delay,n=ctx.createOscillator(),g=ctx.createGain();
  n.type=shape;n.frequency.setValueAtTime(f,t);n.frequency.exponentialRampToValueAtTime(f*.81,t+h);
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+h);
- n.connect(g).connect(sound.sfx);n.start(t);n.stop(t+h+.02)
+ n.connect(g).connect(bus);n.start(t);n.stop(t+h+.02)
 }
 function murmur(id,text){
  const j=castIds.indexOf(id);if(j<0)return;
- const pitch=[330,158,232,191][j];
+ const pitch=[330,158,232,191][j],line=lineBus47();if(!line)return;
  for(let i=0;i<Math.min(8,Math.ceil(text.length/6));i++){
   const a=pitch*(.91+(text.charCodeAt(i*3)%9)*.033);
-  soundCue(a,.105,.056,i*.098,'triangle');soundCue(a*2.1,.09,.016,i*.098)
+  soundCue(a,.105,.05,i*.098,'triangle',line);soundCue(a*2.1,.09,.013,i*.098,'sine',line)
  }
 }
 const motes=[];

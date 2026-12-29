@@ -223,8 +223,7 @@ function impact86(a){
  a.contact=true;a.score=Math.min(100,Math.round((a.score+a.dmg)*100)/100);farm[a.key]=a.score;
  const msg=earn86(perfect);if(a.score<100)save(a);
  by('note86').textContent=msg+'−'+a.dmg+' · '+(Math.round((100-a.score)*100)/100)+' HP left';
- noise83(k==='axe'?1100:k==='shovel'?530:2700,.26,.23);soundCue(k==='axe'?128:k==='shovel'?84:360,.19,.09,0,'triangle');
- if(perfect)soundCue(740,.15,.055,.065);
+ strike47(k,perfect);
 }
 function frame86(a,dt){
  const k=a.kind;dt=Math.min(.1,dt);a.age+=dt;
@@ -241,9 +240,11 @@ function frame86(a,dt){
   if(a.mode==='draw'){draw86(a,dt);if(activityNow83!==a)return}
   if(a.mode==='bite'&&a.age>=a.delay){
    if(a.age>a.delay+1.6/speed){a.delay=a.age+1.4;a.hint='Wait for the next bite…';a.buttons=['Wait'];render86(a)}
-   else if(!a.dip||a.dip!==a.delay){a.dip=a.delay;water83(true);a.hint='Bite! Click now';a.buttons=['Hook!'];render86(a)}
+   else if(!a.dip||a.dip!==a.delay){a.dip=a.delay;water83(true);a.hint='Bite! Tap or press Space now';a.buttons=['Hook!'];render86(a)}
   }else if(a.mode==='reel'){
    a.value=clamp(a.value+dt*speed*(a.held?.61:-.44),0,1);
+   const tension=Math.abs(a.value-.5)<.24?'Steady · Keep tension in the green':a.value>.5?'Too tight · Release':'Slack line · Hold to reel';
+   if(a.hint!==tension)by('hint86').textContent=a.hint=tension;
    if(Math.abs(a.value-.5)<.24)a.score+=dt*.45;
    if(a.score>=1)return result86(a)
   }

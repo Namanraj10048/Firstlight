@@ -2,18 +2,17 @@
 let activityNow83=null;
 const workTimes83={axe:[10,8,6,5],pickaxe:[18,12,8,4],shovel:[22,16,10,6]};
 const duration83=k=>workTimes83[k]?.[farm[k]]??({sow:3.4,harvest:4.1,picnic:7,skip:2.7}[k]||1);
-function noise83(freq,len,level,delay=0){
- const c=sound.ctx;if(!c||!sound.sfx)return;
- const buf=c.createBuffer(1,Math.ceil(c.sampleRate*len),c.sampleRate),data=buf.getChannelData(0);
- for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1;
+function noise83(freq,len,level,delay=0,bus=sound.effects47||sound.sfx){
+ const c=sound.ctx,buf=sound.valley87?.white;if(!buf||!bus||prefs.muted)return;
+ freq*=.96+Math.random()*.08;
  const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain(),t=c.currentTime+delay;
  src.buffer=buf;filter.type='bandpass';filter.frequency.setValueAtTime(freq,t);filter.frequency.exponentialRampToValueAtTime(freq*.46,t+len);
  gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(level,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+len);
- src.connect(filter).connect(gain).connect(sound.sfx);src.start(t)
+ src.connect(filter).connect(gain).connect(bus);src.start(t,Math.random()*(buf.duration-len),len)
 }
 function water83(light=false){
- noise83(1800+Math.random()*650,light?.32:.6,light?.095:.2);
- noise83(550,.33,.13);
+ noise83(1800+Math.random()*650,light?.32:.6,light?.075:.15);
+ noise83(550,.33,light?.065:.099);
  for(let j=0;j<4;j++)soundCue(350+Math.random()*740,.09,.015,j*.047)
 }
 function activity83(kind,x,z,finish,base=false){

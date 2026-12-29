@@ -110,12 +110,12 @@ function init87(c){
  const env=c.createGain();env.gain.value=0;env.connect(c.destination);
  const bed=c.createBufferSource(),filter=c.createBiquadFilter(),volume=c.createGain();
  volume.gain.value=0;filter.type='lowpass';bed.buffer=sound.noise;bed.loop=true;bed.connect(filter).connect(volume).connect(env);bed.start();
- const white=c.createBuffer(1,48000,24000),data=white.getChannelData(0);
+ const white=c.createBuffer(1,c.sampleRate*2,c.sampleRate),data=white.getChannelData(0);
  for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1;
  const drops=c.createBufferSource(),rain=c.createGain(),roof=c.createBiquadFilter();
  rain.gain.value=0;drops.buffer=white;drops.loop=true;roof.type='lowpass';drops.connect(roof).connect(rain).connect(env);drops.start();
  const pre=c.createGain();pre.connect(sound.music);
- return {env,pre,filter,volume,rain,roof,beat:0,next:0,event:0,update:0}
+ return {white,env,pre,filter,volume,rain,roof,beat:0,next:0,event:0,update:0}
 }
 const songs87=[
  [2,9,14,16,18,16,14,9,4,11,14,18,21,18,16,14],
@@ -126,13 +126,14 @@ const songs87=[
 ];
 function score87(f,w){
  const c=sound.ctx,s=sound.valley87;if(!c||!s||suspended||c.state!=='running')return;
+ roomSound47();
  const now=c.currentTime,night=f<.235||f>.79,r=indoors?4:farm.region;
- if(now>=s.update){
+ if(now>=s.update||s.region!==r){
   s.update=now+.12;
   const fade=(p,v)=>p.setTargetAtTime(v,now,.32);
   fade(s.pre.gain,playing?0:1);
   const depth=r===2?clamp((player.position.z-87)/26,0,1):0;
-  fade(s.volume.gain,r===3?(.27+.15*Math.sin(1.22*now))*(trip7?.first&&!trip7.mode?clamp(trip7.time/9,.15,1):1):indoors?.014:.055+depth*.086+(w===2?.11:0));
+  fade(s.volume.gain,r===3?(.19+.078*Math.sin(1.22*now))*(trip7?.first&&!trip7.mode?clamp(trip7.time/9,.15,1):1):indoors?.014:.055+depth*.086+(w===2?.11:0));
   fade(s.filter.frequency,r===3?1300+650*Math.sin(1.22*now):indoors?340:780-depth*370);
   fade(s.rain.gain,rainy(w)?(w===4?.047:.026):0);fade(s.roof.frequency,indoors?870:5400)
  }
@@ -143,7 +144,7 @@ function score87(f,w){
    old.gain.setTargetAtTime(0,now,.46);
    setTimeout(()=>old.disconnect(),3800)
   }
-  s.region=r;s.theme=c.createGain();s.theme.gain.value=0;s.theme.connect(sound.music);
+  s.event=now+2.3;s.region=r;s.theme=c.createGain();s.theme.gain.value=0;s.theme.connect(sound.music);
   s.beat=0;s.next=now;s.phrase=0
  }
  if(now+.1>=s.next){
@@ -162,34 +163,30 @@ function score87(f,w){
   s.next=t+step;
   if(i===31&&++s.phrase%3===0)s.next+=night?14:7
  }
- if(prefs.muted)return;
- if(screen==='festival38'&&now>=(s.crowd||0)){
-  s.crowd=now+1.6;
-  for(let i=0;i<14;i++)voice87(s.env,145+Math.random()*195,now+i*.093,.34,.015,'triangle',130+Math.random()*150)
+ if(prefs.muted||!prefs.ambience||sound.focus47==='talk')return;
+ if(screen==='festival38'){
+  if(now>=(s.crowd||0)){
+   s.crowd=now+3.1+Math.random()*1.6;
+   for(let i=0;i<7;i++)voice87(s.env,145+Math.random()*195,now+i*.105,.29,.009,'triangle',130+Math.random()*150)
+  }
+  return
  }
+ if(screen!=='play'||!by('bubble').hidden)return;
  if(now<s.event)return;
- s.event=now+2+Math.random()*4;
- const cue=(f,d,v,delay=0,to=f)=>voice87(s.env,f,now+delay,d,v,'sine',to);
- if(indoors){if(fireBright&&!farm.shop&&!farm.home&&!farm.shed85){cue(130,.08,.06,0,64);cue(390,.043,.018,.12,110)}}
- else if(!r&&!night&&call39(s.env,now))return;
- else if(r===1&&!night){for(let i=0;i<5;i++)cue(175+i%3*29,.165,.022,.13*i,154+i%2*63)}
+ s.event=now+4+Math.random()*4;
+ const shift=.93+Math.random()*.14;
+ const cue=(f,d,v,delay=0,to=f)=>voice87(sound.animals47,f*shift,now+delay,d,v,'sine',to*shift);
+ if(indoors){if(fireBright&&!farm.shop&&!farm.home&&!farm.shed85){voice87(s.env,130,now,.08,.04,'sine',64);voice87(s.env,390,now+.12,.043,.016,'sine',110)}}
+ else if(!r&&!night&&call39(sound.animals47,now))return;
+ else if(r===1&&!night){for(let i=0;i<5;i++)voice87(s.env,175+i%3*29,now+.13*i,.165,.016,'sine',154+i%2*63)}
  else if(r===3){cue(910,.39,.024,0,540);cue(780,.25,.018,.42,590)}
  else if(night){for(let j=0;j<4;j++)cue(3140,.069,.008,.085*j,3250)}
  else if(!rainy(w)){const freq=r===2?1360:1830;cue(freq,.14,.033,0,freq*1.41);cue(freq*1.22,.18,.023,.17,freq*.91)}
- if(!indoors&&companions.some(d=>d.joy>1&&d.root.isEnabled())){cue(386,.142,.077,.66,166);cue(344,.12,.058,.88,172)}
+ if(!indoors&&now>=(s.bark47||0)&&companions.some(d=>d.joy>1&&d.root.isEnabled())){s.bark47=now+18;cue(386,.142,.043,.66,166);cue(344,.12,.031,.88,172)}
 }
 function step87(strength){
  print87(player.position);
- if(!sound.ctx||!sound.sfx)return;
- const r=farm.region,z=player.position.z;
- const wood=indoors||r===3&&z>106,stone=r===1,hoof=ride==='horse';
- const c=sound.ctx,t=c.currentTime;
- if(hoof||wood||stone){
-  const f=hoof?128:wood?196:342;
-  voice87(sound.sfx,f,t,.097,.085*strength,'triangle',f*.52);
-  if(hoof)voice87(sound.sfx,167,t+.091,.102,.077*strength,'triangle',82)
- }else noise83(r===3?2100:r===2?1150:1650,r===3?.27:.15,.078*strength);
- if(!indoors&&rainy(weather()))noise83(2360,.139,.047,.04)
+ foot47(strength)
 }
 
 // Suspended planters, window trim and a woven sunrise.
@@ -256,17 +253,21 @@ function call39(bus,t){
  const {x,z}=player.position;
  const nearest=[lib.Buttercup.root,lib.Clover.root,sheep84].map((m,i)=>
   [m?.isEnabled()?Math.hypot(x-m.position.x,z-m.position.z):Infinity,i]).sort((a,b)=>a[0]-b[0]);
- const [d,i]=nearest[0];if(d>=9)return false;
- const volume=.085*(1-d/9);
- for(let k=0;k<[1,3,5][i];k++){
-  const f=[118,590,283][i]*(1+.06*Math.sin(k)),start=t+k*(i===1?.16:.093);
-  for(const h of [1,2,3])voice87(bus,f*h,start,[1.24,.145,.26][i],volume/h,'triangle',f*h*[.69,.63,.89][i])
+ const candidate=nearest.find(([d,i])=>d<9&&t>=sound.calls47[i]&&i!==sound.lastCall47);
+ if(!candidate){sound.lastCall47=-1;return false}
+ const [d,i]=candidate;
+ sound.calls47[i]=t+15+Math.random()*6;sound.lastCall47=i;
+ const volume=.061*(1-d/9),shift=.91+.18*Math.random();
+ const count=[1,2+Math.floor(Math.random()*2),3+Math.floor(Math.random()*2)][i];
+ for(let k=0;k<count;k++){
+  const f=[132,590,283][i]*shift*(1+.065*Math.sin(k)),start=t+k*(i===1?.16:.093)/shift;
+  for(const h of [1,2,3])voice87(bus,f*h,start,[1.12,.145,.26][i]/shift,volume/h,'triangle',f*h*[.69,.63,.89][i])
  }
  return true
 }
 
 // Observe jobs before automatic packing clears them. Combine simultaneous completions.
-function batches39(){
+function batches39(dt=0){
  if(!playing)return;
  const finished=[];
  machines20.forEach((name,i)=>{
@@ -276,9 +277,6 @@ function batches39(){
    batches39.last[i]=due
   }else batches39.last[i]=0
  });
- if(finished.length){
-  hintLife(finished.join(' · ')+' — batch complete');
-  soundCue(660,.19,.045);soundCue(990,.29,.038,.14)
- }
+ batchNotice47(finished,dt);
 }
 batches39.last=[];
