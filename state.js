@@ -139,8 +139,18 @@ function restore(){
  }catch{blocked='Storage unavailable'}
 }
 
+// An options or first recovery-copy failure must not undo a committed farm.
+let optionsWarning50='',backupWarning50='';
+const retry50='Save failed. Free browser space and choose Save here to retry.';
+const saveStatus50=()=>blocked||[backupWarning50,optionsWarning50].filter(Boolean).join(' ')||'Saved in this browser';
 function preferences(){
- try{localStorage.setItem(keyName+'.options',JSON.stringify(prefs))}catch{blocked='Storage unavailable'}
+ try{localStorage.setItem(keyName+'.options',JSON.stringify(prefs));optionsWarning50=''}
+ catch{optionsWarning50='Settings could not be stored.'}
+}
+function manualSave50(){
+ // A retry still checks the primary against lastRaw. Never lift a stale-tab or version guard.
+ if(blocked===retry50)blocked='';
+ save()
 }
 function snapshot(){
  return {layout37:save37(),indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:27,offset16:clock.offset16,rate16:clock.rate16,elapsed:clock.elapsed,position:[player.position.x,player.position.z,petScene?.start??player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
@@ -158,11 +168,16 @@ function save(checkpoint){
    if(lastRaw&&loaded&&notice!=='Recovered the backup')localStorage.setItem(keyName+'.previous',lastRaw);
    const raw=JSON.stringify(next);
    localStorage.setItem(keyName,raw);
-   if(!loaded)localStorage.setItem(keyName+'.previous',raw);
-   lastRaw=raw;loaded=next;notice='';preferences()
+   const initial=!loaded;
+   lastRaw=raw;loaded=next;notice='';backupWarning50='';
+   if(initial){
+    try{localStorage.setItem(keyName+'.previous',raw)}
+    catch{backupWarning50='Farm saved. Recovery copy pending.'}
+   }
+   preferences()
   }
- }catch{blocked='Save unavailable'}
- by('saveText').textContent=blocked||'Saved in this browser';
- by('save').textContent=blocked||'Saved';
+ }catch{blocked=retry50}
+ by('saveText').textContent=saveStatus50();
+ by('save').textContent=blocked===retry50?'Save failed · Pause to retry':blocked||(optionsWarning50||backupWarning50?'Saved · Check pause menu':'Saved');
  savedAt=performance.now();
 }

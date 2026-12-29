@@ -182,7 +182,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M47 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M50 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

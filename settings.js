@@ -90,7 +90,7 @@ function openMenu(name){
  if(name==='options')configure('view');
  if(name==='play')canvas.focus();
  if(name==='pause'){
-  by('saveText').textContent=blocked||'';
+  by('saveText').textContent=blocked||optionsWarning50||backupWarning50?saveStatus50():'';
   by('pausePlace').textContent=farm.region?atlas[farm.region+2][0]:indoors?'Cottage':player.position.x>26?'Willow Bend':player.position.x>14?'Market':'Marigold Farm';
   by('pauseGoal').textContent=farm.finished?storyTitle11():'Chapter '+chapter()+'  ·  '+objective()[1]
  }
@@ -118,7 +118,7 @@ for(const el of document.querySelectorAll('[data-open]'))el.onclick=()=>{sound.i
 for(const el of document.querySelectorAll('[data-tab]'))el.onclick=()=>configure(el.dataset.tab);
 by('back').onclick=by('accept').onclick=by('resume').onclick=back;
 by('mute').onclick=()=>{prefs.muted=!prefs.muted;sound.mix();preferences();canvas.focus()};
-by('saveNow').onclick=save;
+by('saveNow').onclick=manualSave50;
 by('home').onclick=()=>{
  save();
  if(blocked){by('saveText').textContent=blocked+' · Keep playing to retain this session';return}

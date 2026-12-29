@@ -44,7 +44,7 @@
   if(prior&&!blocked)btn('Recover pre-restart farm',()=>confirm13('Recover previous farm?','The current save will become your recovery copy.','Recover',()=>{
    try{
     migrate16(prior);if(!valid(prior)||localStorage.getItem(keyName)!==lastRaw)throw Error();
-    if(lastRaw)localStorage.setItem(keyName+'.previous',lastRaw);
+    if(loaded)localStorage.setItem(keyName+'.previous',JSON.stringify(loaded));
     localStorage.setItem(keyName,JSON.stringify(prior));location.reload()
    }catch{error('Unable to recover. Check storage and reload.')}
   }));
