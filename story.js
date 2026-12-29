@@ -1,7 +1,8 @@
 // Story gates derive from saved facts, so arrival order is flexible.
 const GAME_MINUTE=calendarConfig.dayMs/1440;
 const GROW=200*GAME_MINUTE,FREE_CARE=50*GAME_MINUTE,CARE_COST=30;
-const newFarm=()=>({pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
+const rushLeft49=()=>dueIn('rushUntil49');
+const newFarm=()=>({rushUntil49:0,pip:false,letter:false,berries:false,elias:false,martha:false,welcome:false,
  lesson:false,tended:false,readyAt:0,harvests:0,sales:0,seeds:0,turnips:0,coins:0,gift:'',trust:0,stage:0,deal:'',...finaleDefaults(),...storyDefaults(),...gardenDefaults(),...dogDefaults(),...farmDefaults(),...lifeDefaults(),...roadDefaults(),...marketDefaults(),...defaults11(),...defaults17(),...defaults20(),...defaults23(),...defaults25(),...defaults27(),...defaults30()});
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
@@ -33,7 +34,7 @@ function validFarm(f,elapsed){
   if(typeof f[k]!==typeof v)return false;
   if(typeof v==='number'&&(!Number.isFinite(f[k])||f[k]<0||k!=='readyAt'&&k!=='rootDue'&&!Number.isSafeInteger(f[k])&&!(/^(cut|bed)86_/.test(k)&&Math.round(f[k]*100)/100===f[k])))return false
  }
- return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&
+ return ['','root','bread'].includes(f.gift)&&f.turnips<=24&&f.seeds<=24&&f.readyAt<=elapsed+GROW+1&&f.rushUntil49<=elapsed+GROW+1&&
  (!f.welcome||f.pip&&f.letter&&f.elias&&f.berries&&f.martha)&&(!f.lesson||f.welcome)&&
  (!(f.readyAt||f.harvests)||f.lesson)&&(!f.sales||f.harvests>0)&&(!f.gift||f.sales>0)&&validVillage(f)&&validFinale(f)&&validStory(f)&&validGarden(f,elapsed)&&f.stay<=3&&f.pompyXP<=100&&f.eveeXP<=100&&validHomestead(f,elapsed)&&valid17(f)&&valid20(f,elapsed)&&valid23(f,elapsed)&&valid25(f)&&valid27(f)&&valid30(f)&&validLife(f)&&validRoad(f,elapsed)&&validMarket(f,elapsed)
 }
@@ -157,15 +158,15 @@ function field(){
  if(clock.elapsed<farm.readyAt){
   const left=()=>Math.ceil((farm.readyAt-clock.elapsed)/GAME_MINUTE);
   function tend(paid){
-   if(farm.readyAt<=clock.elapsed||(paid?farm.coins<CARE_COST:farm.tended))return;
-   if(paid){farm.coins-=CARE_COST;farm.readyAt=clock.elapsed}
+   if(farm.readyAt<=clock.elapsed||(paid?farm.coins<CARE_COST||rushLeft49():farm.tended))return;
+   if(paid){farm.coins-=CARE_COST;farm.rushUntil49=Math.ceil(clock.elapsed+GROW);farm.readyAt=clock.elapsed}
    else{actionDust("water");farm.tended=true;farm.readyAt=Math.max(clock.elapsed,farm.readyAt-FREE_CARE)}
    showCrop();
    say(left()?'Row watered':'Ready to harvest',left()?left()+' game minutes until harvest. The soil is moist enough for this crop.':'White shoulders peek out of the earth. Lift the turnips while the soil is loose.')
   }
-  return panel('KITCHEN GARDEN   /   '+farm.coins+' COINS','Early turnips',left()+' game minutes until harvest. Water once per planting for free, or let the row grow while you explore.',[
+  return panel('KITCHEN GARDEN   /   '+farm.coins+' COINS','Early turnips',left()+' game minutes until harvest. Water once per planting for free. Instant tending recharges in 200 farm minutes.',[
    [farm.tended?'Watered this planting':'Water row  ·  −'+Math.min(50,left())+' min  ·  Free',farm.tended?null:()=>activity83('water',points[7][1],points[7][2],()=>tend(false)),'waterRow'],
-   ['Tend until ripe  ·  '+CARE_COST+' coins',farm.coins>=CARE_COST?()=>tend(true):null,'tend'],
+   [rushLeft49()?'Instant tending · '+rushLeft49()+' min to recharge':'Tend until ripe  ·  '+CARE_COST+' coins',!rushLeft49()&&farm.coins>=CARE_COST?()=>tend(true):null,'tend'],
    ...(guided46()?[['Find my bed · cottage',trackBed46,'nap46']]:[])])
 
  }

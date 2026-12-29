@@ -141,7 +141,7 @@ function bins20(n){
 function craft20(){
  book82('Made by Hand','One batch per station · timers run during farm time.\nSeasonal recipes use the lowest grade first.',[...machines20.map((n,i)=>{
  const j=farm['job20_'+i],min=dueIn('end20_'+i);
- return [n+' · '+(!farm['built20_'+i]?'Build':j?min?min+' min':'Ready':'Idle'),()=>station20(i),'station20_'+i]
+ return [n+' · '+(!farm['built20_'+i]?'Build':j?min?min+' min':full49(j-1)?'Storage full':'Ready':farm['repeat24_'+i]?status25(i):'Idle'),()=>station20(i),'station20_'+i]
  }),['Finished goods · eat or sell',shelf20,'shelf20']],farmBook,true)
 }
 function station20(i,returnPage=craft20){
@@ -158,20 +158,22 @@ function station20(i,returnPage=craft20){
  if(have<q)ok=false;
  return item+' '+have+'/'+q
  });
- buttons.push([n+' · '+min+' min · '+price+'c — '+bill.join(', '),ok?()=>{
+ buttons.push([n+(full49(r)?' · Storage full': ' · '+min+' min · '+price+'c — '+bill.join(', ')),ok&&!full49(r)?()=>{
  start25(r);commit20(again)
  }:null,'make20_'+r])
  });
+ if(farm[built]&&(j?full49(j-1):recipes20.some((a,r)=>a[1]===i&&full49(r))))
+  buttons.unshift(['Make space · Finished goods',()=>shelf20(again),'space49']);
  if(farm[built]&&farm.hub24)buttons.push([farm['repeat24_'+i]?'Queued × '+farm['repeat24_'+i]+' · '+status25(i):'Repeat batches',()=>queue25(i),'repeat25']);
  book82(machines20[i],!farm[built]?'Build this station once. You have '+farm.wood+' wood.':j?'Auto-packing uses one charge when enabled. Otherwise collect here.':'Start a batch · ingredients shown as owned / needed.',buttons,returnPage)
 }
-function shelf20(){
- const buttons=[];
+function shelf20(back=craft20){
+ const buttons=[],again=()=>shelf20(back);
  recipes20.forEach(([n,,,min,c,e],r)=>{
  const key='made20_'+r;if(!farm[key])return;
- buttons.push([n+' × '+farm[key]+' · Sell one +'+c,()=>{farm[key]--;farm.coins+=c;commit20(shelf20)},'sell20_'+r]);
- if(e)buttons.push(['Eat '+n+' · +'+e,energy<capacity86()?()=>{farm[key]--;energy=Math.min(capacity86(),energy+e);commit20(shelf20)}:null,'eat20_'+r])
+ buttons.push([n+' × '+farm[key]+' · Sell one +'+c,()=>{farm[key]--;farm.coins+=c;commit20(again)},'sell20_'+r]);
+ if(e)buttons.push(['Eat '+n+' · +'+e,energy<capacity86()?()=>{farm[key]--;energy=Math.min(capacity86(),energy+e);commit20(again)}:null,'eat20_'+r])
  });
- book82('Finished goods',buttons.length?'Up to 24 of each item.':'Collect a finished batch from a station first.',buttons,craft20)
+ book82('Finished goods',buttons.length?'Up to 24 of each item.':'Collect a finished batch from a station first.',buttons,back)
 }
 

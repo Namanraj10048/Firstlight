@@ -6,11 +6,13 @@ function defaults23(){
  for(let i=0;i<4;i++)for(const k of ['item21','end21','quote21','asked22','done22','keepsake22','fest23','ribbon23'])f[k+'_'+i]=0;
  return f
 }
+// Maximum locked offer, including daily demand, category bonus, reputation and premium wait.
+const maxQuote49=id=>Math.round(stock21[id-1][2]*(100+40+20+15+40)/100);
 function valid23(f,t){
  if(!valid48(f,t)||!f.level21||f.level21>4||f.shopName21>2)return false;
  for(let i=0;i<4;i++){
   const id=f['item21_'+i],end=f['end21_'+i],price=f['quote21_'+i];
-  if(id?(i>=f.level21||id>stock21.length||!end||end>t+180*GAME_MINUTE+1||!price||price>300):end||price)return false;
+  if(id?(i>=f.level21||id>stock21.length||!end||end>t+180*GAME_MINUTE+1||!price||price>maxQuote49(id)):end||price)return false;
   if(f['asked22_'+i]>3||f['keepsake22_'+i]>3||f['ribbon23_'+i]>4 )return false
  }
  return true

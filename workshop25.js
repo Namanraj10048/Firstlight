@@ -46,9 +46,10 @@ function plan25(r){
  }
  return costs
 }
+const full49=r=>farm['made20_'+r]>=24;
 function start25(r){
  const [,i,,min]=recipes20[r],plan=plan25(r);
- if(!plan||farm['job20_'+i]||!farm['built20_'+i])return false;
+ if(!plan||full49(r)||farm['job20_'+i]||!farm['built20_'+i])return false;
  for(const [key,use] of plan)farm[key]-=use;
  farm['job20_'+i]=r+1;farm['end20_'+i]=dueAfter(min);return true
 }
@@ -72,7 +73,9 @@ function status25(i){
  if(farm.pause24)return 'Paused';
  const j=farm['job20_'+i];
  if(j)return dueIn('end20_'+i)?'Working':farm['made20_'+(j-1)]>=24?'Storage full':farm.task24_4?'Ready':'Collect by hand';
- return plan25(farm['recipe24_'+i]-1)?'Ready to start':'Waiting for ingredients'
+ const r=farm['recipe24_'+i]-1;
+ if(full49(r))return 'Storage full';
+ return plan25(r)?'Ready to start':'Waiting for ingredients'
 }
 function hub24(){
  const rows=[],again=fn=>()=>{fn();commit20(hub24)};

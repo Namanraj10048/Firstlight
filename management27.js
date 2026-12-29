@@ -66,8 +66,8 @@ function report27(){
  for(const s of plots83){
   const i=farm['crop17'+s],time=farm['grainTime'+s],left=dueIn('grainTime'+s);
   if(s==='Extra'&&!bought(7))continue;
-  const full=i&&farm['crate17_'+i+'_'+grade17(s)]+crops17[i][4]>24;
-  add('Fields',(s||'Centre')+' · '+(i?crops17[i][0]:time?'Wheat':'Field'),!time?'Idle':left?left+' min':full?'Crate full':'Ripe',!time?'idle':left?'busy':full?'blocked':'ready',i?almanac17:fields83)
+  const full=i?farm['crate17_'+i+'_'+grade17(s)]+crops17[i][4]>24:time&&farm.wheat+6+farm.shovel>24;
+  add('Fields',(s||'Centre')+' · '+(i?crops17[i][0]:time?'Wheat':'Field'),!time?'Idle':left?left+' min':full?(i?'Crate full':'Wheat storage full'):'Ripe',!time?'idle':left?'busy':full?'blocked':'ready',i?almanac17:fields83)
  }
  for(let i=0;i<7;i++){
   const a=animalInfo26(i);if(!a.owned)continue;
@@ -95,6 +95,7 @@ function dashboard27(filter='Overview'){
    const total=all.filter(r=>r.area===k||r.kind===k).length;
    choices.push([n+' · '+total,total?()=>dashboard27(k):null,'dash27_'+k])
   }
+  if(stock17(false))choices.push(['Harvest crates · '+stock17(false)+' stored',()=>crates17(back),'crates49']);
   choices.push(['Livestock routines',herd26,'animals27'],['Automation',hub24,'power27'])
  }else for(const r of all)if(r.kind===filter||r.area===filter)choices.push([r.name+' · '+r.state,r.area==='Crafts'&&machines20.some(n=>r.name===n||r.name.startsWith(n+' ·'))?()=>station20(machines20.findIndex(n=>r.name===n||r.name.startsWith(n+' ·')),()=>dashboard27(filter)):r.go,'detail27_'+all.indexOf(r)]);
  const home=filter==='Overview';

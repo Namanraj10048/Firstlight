@@ -55,7 +55,7 @@ function route46(){
  };
  if(key==='harvest'&&farm.readyAt>clock.elapsed){
   const left=Math.ceil((farm.readyAt-clock.elapsed)/GAME_MINUTE);
-  return [farm.tended?'Wait for turnips':'Water or wait',left+' min left · '+(farm.tended?'Rest at the cottage.':'Water once for free.'),'The row grows on its own. Watering saves up to 50 game minutes once. Instant ripening costs '+CARE_COST+' coins. You can also sleep in the cottage.']
+  return [farm.tended?'Wait for turnips':'Water or wait',left+' min left · '+(farm.tended?'Rest at the cottage.':'Water once for free.'),'The row grows on its own. Watering saves up to 50 game minutes once. Instant ripening costs '+CARE_COST+' coins and recharges in 200 farm minutes. You can also sleep in the cottage.']
  }
  if(key==='plant'&&farm.turnSoil)return ['Prepare the row','Use the shovel at the wooden bed.','Choose the shovel at the row to turn the soil before sowing.'];
  return [title,brief[key]||detail,detail]

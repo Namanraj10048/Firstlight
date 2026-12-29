@@ -119,11 +119,12 @@ function tend17(s){
 }
 function crates17(back=almanac17){
  task();
- const rows=[];
+ const rows=[],lots=[];
  for(let i=1;i<crops17.length;i++)for(let g=0;g<4;g++){
   const k='crate17_'+i+'_'+g,n=farm[k],seed='packet17_'+i;
   if(!n)continue;
   const label=crops17[i][0]+' · '+grades17[g],price=rate17(i,g);
+  lots.push({k,n,label,price});
   rows.push([label+' × '+n,()=>{
    const sell=q=>{if(farm[k]<q)return;farm[k]-=q;farm.coins+=q*price;save();crates17(back)};
    book82(label,n+' / 24 held · '+price+' coins each\nSeed packets held · '+farm[seed],[
@@ -133,6 +134,20 @@ function crates17(back=almanac17){
     ['Compost one',farm.compost17<99?()=>{farm[k]--;farm.compost17++;save();crates17(back)}:null,'rot17']
    ],()=>crates17(back))
   },k])
+ }
+ if(lots.length>1){
+  const total=lots.reduce((sum,b)=>sum+b.n*b.price,0);
+  rows.unshift(['Review all crates · '+total+' coins',()=>{
+   const review=lots.map(b=>b.label+' × '+b.n+' · '+b.price*b.n+' coins').join('\n');
+   book82('Sell all seasonal crops?',review+'\n\nThis includes ingredients for queued recipes. Seeds and other goods stay in storage.',[
+    ['Sell all '+lots.length+' crates · +'+total+' coins',()=>{
+     if(lots.some(b=>farm[b.k]!==b.n))return crates17(back);
+     for(const b of lots)farm[b.k]=0;
+     farm.coins+=total;save();crates17(back)
+    },'sellAll49'],
+    ['Keep my crops',()=>crates17(back),'keep49']
+   ],()=>crates17(back))
+  },'review49'])
  }
  book82('Harvest crates',rows.length?'Martha collects from the farm. Choose a crate to sell, compost or save seed.':'Empty · harvest a seasonal crop first.',rows,back)
 }
