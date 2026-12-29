@@ -97,7 +97,7 @@ function openMenu(name){
   by('startText').textContent=loaded?'Continue':blocked?'Play without saving':'Begin';
   by('resumeLine').textContent=blocked||notice||(loaded&&!loaded.farm?(loaded.indoors?'Cottage  ·  ':'Marigold Farm  ·  ')+calendarText():'');
  }
- lastTime=performance.now()
+ lastTime=document.timeline?.currentTime??performance.now()
 }
 function back(){
  if(fair38)return leave38();

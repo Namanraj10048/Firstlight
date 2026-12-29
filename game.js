@@ -149,21 +149,32 @@ function scenery41(){
 }
 function tick(){
  if(document.hidden)return;
- // Static panels need fewer frames. Keep the active simulation at full rate.
- if(['pause','options','welcome'].includes(screen)&&performance.now()-lastTime<31)return;
- if(!frame451(performance.now()))return;
- const now=performance.now(),elapsed83=(now-lastTime)*.001,dt=clamp(elapsed83,0,.062);lastTime=now;
+ // The document timeline supplies this frame's rAF timestamp even when GPU work
+ // delays entry into the render callback. Keep saves and calendar on wall time.
+ const now=performance.now(),frame=document.timeline?.currentTime??now;
+ if(['pause','options','welcome'].includes(screen)&&frame-lastTime<31)return;
+ if(!frame451(frame))return;
+ const elapsed83=Math.max(0,(frame-lastTime)*.001),dt=Math.min(elapsed83,.1);
+ lastTime=frame;
+ let stepX=0,stepZ=0;
  syncClock(now);refreshDay();refreshFarm();sound.river();updateLights();
  if(screen==='play'&&!suspended){
+  const {x,z}=player.position;
   move(dt);goal[0]=player.position.x;goal[2]=player.position.z;
+  stepX=goal[0]-x;stepZ=goal[2]-z;
   markRoads();showCrop();prompt();
   if(now-savedAt>worldRules.savePeriod)save();
   if(!blocked&&now-savedAt>1550&&by('save').textContent)by('save').textContent=''
  }
  scene.animationsEnabled=!!(screen==='travel'&&farm.region===3&&trip7?.first&&!suspended)||!playing||(screen==='play'||screen==='passage'||screen==='raising'||screen==='supper'||screen==='homecoming'||inCinema())&&!suspended;
- const ease=1-Math.exp(-dt*9);
+ // Integrate follow lag along the actual displacement, including slides around
+ // collisions. Treating every stride as an instantaneous jump pumps the zoom
+ // when the display alternates long and short frames.
+ const ease=-Math.expm1(-dt*9);
+ const correction=dt>0?ease/(9*dt)-(1-ease):0;
  for(let i=0;i<6;i++)look[i]+=(i===3?shortArc(goal[i]-look[i]):goal[i]-look[i])*ease;
- animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera();if(!indoors&&!farm.region)trees(false);wayfinding();
+ look[0]-=stepX*correction;look[2]-=stepZ*correction;
+ animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera(frame);if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  if(line36&&(screen!=='play'||indoors||farm.region||!by('bubble').hidden))line36.hidden=true;
  living88(dt);tick9();coastTick10(dt);tick11();draw46();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw23();draw30();batches39();tick24();draw35();rooms37();draw38();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
@@ -171,7 +182,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M46.1 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M46.2 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

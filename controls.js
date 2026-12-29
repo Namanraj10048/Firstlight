@@ -6,7 +6,7 @@ const input={
  run:()=>run46||pad.has(sprintKey)||pad.has('ShiftLeft')||pad.has('ShiftRight')
 };
 function release(){
- release46();resetStride();pad.clear();endOrbit91();lastTime=performance.now()
+ release46();resetStride();pad.clear();endOrbit91();lastTime=document.timeline?.currentTime??performance.now()
 }
 window.onkeydown=e=>{
  if(!window.done||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -124,22 +124,24 @@ function titleCamera(){
 // Blend around the focus, not through the characters when the view reverses.
 let lastShot=null,transition=null,shotKey='';
 let orbit33,focus33;
-function poseCamera(){
+function poseCamera(now=document.timeline?.currentTime??performance.now()){
  const follow=playing&&!indoors&&screen==='play'&&by('bubble').hidden&&!meetingActive&&!outing;
  if(!follow||(reduced.matches||ui34.quiet)){orbit33=null;return shot33()}
- const now=performance.now();
  focus33=null;shot33();
  if(!focus33){orbit33=null;return}
  const end=camera.position.clone(),focus=focus33;
  if(orbit33&&now-orbit33.t<160&&V.Distance(focus,orbit33.focus)<1.5&&!transition){
   const dt=(now-orbit33.t)*.001;
   // Contract quickly at obstructions, release more gradually on the far side.
-  const contraction=V.Distance(orbit33.eye,focus)-V.Distance(end,focus);
+  // Carry the smoothed focus translation directly. Ease only changes to
+  // the orbit arm so walking never looks like an obstacle approaching.
+  const prior=orbit33.eye.add(focus.subtract(orbit33.focus));
+  const contraction=V.Distance(prior,focus)-V.Distance(end,focus);
   const rate=contraction>.6?80:contraction>0?34:contraction<-.5?10:18;
-  V.LerpToRef(orbit33.eye,end,1-Math.exp(-dt*rate),camera.position);
-  camera.setTarget(V.Lerp(orbit33.focus,focus,1-Math.exp(-dt*25)))
+  V.LerpToRef(prior,end,1-Math.exp(-dt*rate),camera.position);
+  camera.setTarget(focus)
  }
- orbit33={eye:camera.position.clone(),focus:camera.getTarget().clone(),t:now}
+ orbit33={eye:camera.position.clone(),focus:focus.clone(),t:now}
 }
 function shot33(){
  if(indoors||!playing){
