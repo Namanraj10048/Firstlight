@@ -209,8 +209,9 @@ function blocksPlayer(t,eye,hero){
  }
  return false
 }
-// Camera turns often change a single tree. Keep two GPU buffers instead
-// of recreating both sets of vertex bindings whenever the list changes.
+// Cache the transforms and staging arrays. Replace the GPU bindings only
+// when the visible list changes. Updating a matrix buffer still in use by
+// the driver caused irregular frame delivery on Intel HD 520.
 const matrices51=new Map();
 function treeBatch(name,list,refresh){
  const mesh=lib[name].meshes[0];
@@ -219,8 +220,11 @@ function treeBatch(name,list,refresh){
   if(!list.length){mesh.thinInstanceCount=0;return false}
   const capacity=planting.OrchardTree.length+planting.DistantTree.length;
   let data=matrices51.get(name);
-  const allocate=!data||data.length<list.length*16;
-  if(allocate)data=new Float32Array(capacity*16);
+  if(!data||data.length<list.length*16){
+   data=new Float32Array(capacity*16);
+   matrices51.set(name,data);
+   treeBuffers.set(name,new Float32Array(capacity))
+  }
   for(let i=0;i<list.length;i++){
    const t=list[i],state=treeStates.get(t);
    if(!state.transform){
@@ -229,14 +233,9 @@ function treeBatch(name,list,refresh){
    }
    state.transform.copyToArray(data,i*16)
   }
-  if(allocate){
-   matrices51.set(name,data);treeBuffers.set(name,new Float32Array(capacity));
-   mesh.thinInstanceSetBuffer('matrix',data,16,false);
-   mesh.thinInstanceSetBuffer('treeOpacity',treeBuffers.get(name),1,false)
-  }
-  mesh.thinInstanceCount=list.length;
-  if(!allocate)mesh.thinInstanceBufferUpdated('matrix');
-  mesh.thinInstanceRefreshBoundingInfo()
+  mesh.thinInstanceSetBuffer('matrix',data.subarray(0,list.length*16),16,true);
+  mesh.thinInstanceRefreshBoundingInfo();
+  mesh.thinInstanceSetBuffer('treeOpacity',treeBuffers.get(name).subarray(0,list.length),1,false)
  }
  if(!list.length)return false;
  const values=treeBuffers.get(name);
