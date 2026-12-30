@@ -170,8 +170,9 @@ function landmarks83(){
  if(el.hidden)return;
  const viewport=camera.viewport.toGlobal(innerWidth,innerHeight),transform=scene.getTransformMatrix(),placed=[];
  const head15=V.Project(new V(player.position.x,player.position.y+1.39,player.position.z),B.Matrix.Identity(),transform,viewport);
- for(const o of names83){o.tag.hidden=true;o.distance=V.Distance(o.point,player.position);o.priority=o.bit===0||o.bit===2}
- for(const {n,tag,point,bit,region,distance,priority} of names83.slice().sort((a,b)=>Number(b.priority)-Number(a.priority)||a.distance-b.distance)){
+ for(const o of names83){o.visible=false;o.distance=V.Distance(o.point,player.position);o.priority=o.bit===0||o.bit===2}
+ for(const entry of names83.slice().sort((a,b)=>Number(b.priority)-Number(a.priority)||a.distance-b.distance)){
+  const {n,tag,point,bit,region,distance,priority}=entry;
   if(farm.region!==region||distance>(priority?20:10.8)||placed.length>=5)continue;
   const v=V.Project(point,B.Matrix.Identity(),transform,viewport);
   if(priority&&bought(bit)&&camera.position.z<point.z-1.6&&distance<12){
@@ -192,13 +193,34 @@ function landmarks83(){
   // Keep labels clear of the farmer at close zoom.
 
   if(Math.abs(v.x-head15.x)<w+innerHeight*.13&&Math.abs(v.y-head15.y)<innerHeight*.16)continue;
-  placed.push([v.x,v.y,w]);tag.hidden=false;
+  placed.push([v.x,v.y,w]);entry.visible=true;
   if(tag.textContent!==label)tag.textContent=label;
   tag.style.left=v.x+'px';tag.style.top=v.y+'px'
  }
+ for(const {tag,visible} of names83)if(tag.hidden===visible)tag.hidden=!visible
+}
+// The optional project photographs are not part of the playable scene.
+// Share one background request. On failure, leave project text usable and
+// allow the next visit to retry without reloading the farm.
+let photos51=null;
+function loadPhotos51(){
+ if(!photos51)photos51=new Promise(resolve=>{
+  const script=document.createElement('script');
+  script.src='album83.js?v=380';script.fetchPriority='low';
+  script.onload=()=>resolve(album83);
+  script.onerror=()=>{photos51=null;script.remove();resolve(null)};
+  document.head.append(script)
+ });
+ return photos51
 }
 function photo83(el,i){
- const img=document.createElement('img');img.className='photo83';img.alt=upgrades[i]+' in Marigold Farm';img.src=album83[i];el.prepend(img)
+ const img=document.createElement('img');
+ img.className='photo83';img.alt=upgrades[i]+' in Marigold Farm';
+ img.hidden=true;el.prepend(img);
+ loadPhotos51().then(photos=>{
+  if(!photos||!photos[i]){img.remove();return}
+  img.src=photos[i];img.hidden=false
+ })
 }
 // Small transient props are owned by the calling activity or outing.
 function findProps91(type){

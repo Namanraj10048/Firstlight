@@ -130,20 +130,27 @@ function scenery41(){
  const names=new Set(['Summer garden','Lantern Row','East path','Market lane and seed bed','Lane lanterns','Cedar posts and flax rope']);
  for(const mesh of scene.meshes){
   if(!names.has(mesh.name)||mesh.subMeshes.length!==1)continue;
+  // Count first, then scatter into one stable index buffer. Keep every
+  // triangle intact. Tighter garden cells reject more off-camera crops.
   const pos=mesh.getVerticesData('position'),idx=mesh.getIndices(),cells=new Map();
+  const step=mesh.name==='Summer garden'?4:8,groups=new Uint16Array(idx.length/3);
+  const counts=[],offsets=[];
   for(let j=0;j<idx.length;j+=3){
-   const v=idx[j]*3,key=Math.floor(pos[v]/8)*1000+Math.floor(pos[v+2]/8);
-   if(!cells.has(key))cells.set(key,[]);
-   cells.get(key).push(idx[j],idx[j+1],idx[j+2])
+   const v=idx[j]*3,key=Math.floor(pos[v]/step)*1000+Math.floor(pos[v+2]/step);
+   let cell=cells.get(key);
+   if(cell===undefined){cell=cells.size;cells.set(key,cell);counts.push(0)}
+   groups[j/3]=cell;counts[cell]+=3
   }
   if(cells.size<2)continue;
-  const sorted=new Uint32Array(idx.length);
   let offset=0;
-  for(const indices of cells.values()){sorted.set(indices,offset);offset+=indices.length}
-  mesh.setIndices(sorted);mesh.releaseSubMeshes();offset=0;
-  for(const indices of cells.values()){
-   B.SubMesh.CreateFromIndices(0,offset,indices.length,mesh);offset+=indices.length
+  for(const count of counts){offsets.push(offset);offset+=count}
+  const sorted=new Uint32Array(idx.length);
+  for(let j=0;j<idx.length;j+=3){
+   const cell=groups[j/3],at=offsets[cell];
+   sorted[at]=idx[j];sorted[at+1]=idx[j+1];sorted[at+2]=idx[j+2];offsets[cell]+=3
   }
+  mesh.setIndices(sorted);mesh.releaseSubMeshes();offset=0;
+  for(const count of counts){B.SubMesh.CreateFromIndices(0,offset,count,mesh);offset+=count}
   mesh.freezeWorldMatrix()
  }
 }
@@ -162,7 +169,7 @@ function tick(){
   const {x,z}=player.position;
   move(dt);goal[0]=player.position.x;goal[2]=player.position.z;
   stepX=goal[0]-x;stepZ=goal[2]-z;
-  markRoads();showCrop();prompt();
+  markRoads();showCrop();
   if(now-savedAt>worldRules.savePeriod)save();
   if(!blocked&&now-savedAt>1550&&by('save').textContent)by('save').textContent=''
  }
@@ -174,7 +181,12 @@ function tick(){
  const correction=dt>0?ease/(9*dt)-(1-ease):0;
  for(let i=0;i<6;i++)look[i]+=(i===3?shortArc(goal[i]-look[i]):goal[i]-look[i])*ease;
  look[0]-=stepX*correction;look[2]-=stepZ*correction;
- animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){fieldPlay(dt);streetTime(dt)}tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera(frame);if(!indoors&&!farm.region)trees(false);wayfinding();
+ animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){
+  fieldPlay(dt);streetTime(dt);
+  // Read the same resident positions that this frame will draw.
+  prompt()
+ }
+ tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera(frame);if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  if(line36&&(screen!=='play'||indoors||farm.region||!by('bubble').hidden))line36.hidden=true;
  living88(dt);tick9();coastTick10(dt);tick11();draw46();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw23();draw30();batches39(dt);tick24();draw35();rooms37();draw38();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
@@ -182,7 +194,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M50 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M51 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -195,17 +207,41 @@ function tick(){
  const plants=['OrchardTree','DistantTree','Boxwood','Fence','Marigold','Turnip','Poppy','Grass'];
  for(const key of [...cast,...plants])script(key).catch(niceError);
  await Promise.all([meadow(),batch(['Vale','Cottage','Beds'],attach)]);
+ // Submit the first scene's shaders to the driver while we build the
+ // village. The final readiness check still covers all material variants.
+ const warm51=(mat,mesh,instances=false)=>mat.isReadyForSubMesh(mesh,mesh.subMeshes[0],instances);
+ for(const m of scene.meshes)if(m.material===terrain||m.material===skyLight)warm51(m.material,m);
+ for(const key of ['Vale','Cottage','Beds']){
+  const m=lib[key].meshes[0];warm51(m.material,m)
+ }
  phase('Meeting the neighbours');await batch(cast,attach);
- player=lib.Newcomer.root;tailor451();player.rotation.y=-.13;
+ player=lib.Newcomer.root;
+ warm51(mats[0],lib.Newcomer.meshes[0]);warm51(mats[13],lib.Pip.meshes[0]);
+ tailor451();player.rotation.y=-.13;
  phase('Planting the countryside');await batch(plants,attach);
+ for(const key of ['Grass','Boxwood','OrchardTree']){
+  const m=lib[key].meshes[0];warm51(m.material,m,true)
+ }
  await batch(['Martha','Elias'],attach);
  if(window.bootFailed42)return;
- phase('Building the village');loadProgress(94);await new Promise(r=>requestAnimationFrame(r));summer();cast455();cottage455();marketScene();buildRoots();buildVillage();buildLights();countryside32();prepareSpeakers();buildKeepsakes();buildDogs();buildFarm();character455(sheep84);buildTown();plates84();roadSigns();crossroads8();showCrop();scenery41();banks451();quality();phase('Finishing the lighting');loadProgress(98);tick();await scene.whenReadyAsync();
+ // Yield between dependent groups so progress, cancellation and retry
+ // stay responsive even on slower devices. Do not start play on a partial map.
+ const progress51=async(text,percent)=>{
+  phase(text);loadProgress(percent);
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  if(window.bootFailed42)throw Error('Loading interrupted')
+ };
+ await progress51('Planting the garden',93);summer();
+ await progress51('Getting the cottage ready',94);cast455();cottage455();marketScene();buildRoots();
+ await progress51('Lighting the paths',95);buildVillage();buildLights();countryside32();
+ await progress51('Gathering the neighbours',96);prepareSpeakers();buildKeepsakes();buildDogs();
+ await progress51('Opening the village',97);buildFarm();character455(sheep84);buildTown();plates84();roadSigns();crossroads8();showCrop();scenery41();banks451();quality();
+ phase('Finishing the lighting');loadProgress(98);tick();await scene.whenReadyAsync();
  if(window.bootFailed42)return;
  tick();loadProgress(100);phase('Ready');clearTimeout(slow42);
  by('boot').classList.add('depart');setTimeout(()=>by('boot').hidden=true,460);
  measure.firstView=performance.now();window.done=true;openMenu('welcome');
- engine.runRenderLoop(tick)
+ engine.runRenderLoop(tick);loadPhotos51()
 })().catch(niceError)
 
 // One-click restart. Keep the last run separate from the rotating recovery save.

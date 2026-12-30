@@ -3,25 +3,46 @@
 // Priority goes to long curved spans. Preserve the cuts between hard surfaces.
 function refine455(m,factor=2,weights=null){
  const v=m.getVerticesData('position'),n=m.getVerticesData('normal'),c=m.getVerticesData('color'),ix=m.getIndices();
- const count=v.length/3,edges=new Map(),a=[],b=[],score=[],uses=[],ids=new Uint32Array(ix.length);
- for(let j=0;j<ix.length;j++){
+ // Exact M45.5 topology. Store edges in a flat table and keep insertion
+ // order for tied scores, including the last partially selected ring.
+ const count=v.length/3,cap=ix.length;
+ const a=new Uint32Array(cap),b=new Uint32Array(cap),ids=new Uint32Array(cap);
+ const score=new Float64Array(cap),uses=new Uint32Array(cap);
+ const mask=(1<<Math.ceil(Math.log2(cap*1.5)))-1,slots=new Uint32Array(mask+1);
+ let edges=0;
+ for(let j=0;j<cap;j++){
   let x=ix[j],y=ix[j%3===2?j-2:j+1];
   if(y<x){const t=x;x=y;y=t}
-  const key=x*count+y;
-  let k=edges.get(key);
-  if(k===undefined){
-   k=a.length;edges.set(key,k);a.push(x);b.push(y);uses.push(0);
+  let slot=(Math.imul(x,73856093)^Math.imul(y,19349663))&mask;
+  while(slots[slot]&&(a[slots[slot]-1]!==x||b[slots[slot]-1]!==y))slot=(slot+1)&mask;
+  if(!slots[slot]){
+   const k=edges++;slots[slot]=k+1;a[k]=x;b[k]=y;
    const u=3*x,w=3*y;
    const dot=n[u]*n[w]+n[u+1]*n[w+1]+n[u+2]*n[w+2];
    const length=(v[u]-v[w])**2+(v[u+1]-v[w+1])**2+(v[u+2]-v[w+2])**2;
-   score.push(length*(.045+Math.max(0,1-dot))*(dot<.28?.01:1))
+   score[k]=length*(.045+Math.max(0,1-dot))*(dot<.28?.01:1)
   }
-  ids[j]=k;uses[k]++
+  ids[j]=slots[slot]-1;uses[ids[j]]++
  }
- const order=Uint32Array.from(a,(_,i)=>i).sort((i,j)=>score[j]-score[i]);
+ // Stable descending radix sort of the nonnegative Float64 edge weights.
+ // Reuse the retired hash table for scratch and then midpoint indices.
+ let order=new Uint32Array(edges),tmp=slots;
+ for(let i=0;i<edges;i++)order[i]=i;
+ const bytes=new Uint8Array(score.buffer),bins=new Uint32Array(256);
+ const little=new Uint8Array(new Uint16Array([1]).buffer)[0];
+ for(let pass=0;pass<8;pass++){
+  const shift=little?pass:7-pass;
+  bins.fill(0);
+  for(let j=0;j<edges;j++)bins[bytes[(j<<3)+shift]]++;
+  for(let j=255,s=0;j>=0;j--){const len=bins[j];bins[j]=s;s+=len}
+  for(let j=0;j<edges;j++){
+   const id=order[j];tmp[bins[bytes[(id<<3)+shift]]++]=id
+  }
+  const swap=order;order=tmp;tmp=swap
+ }
  let growth=0,k=0;
- while(k<order.length&&growth<ix.length/3*(factor-1))growth+=uses[order[k++]];
- const size=count+k,mid=new Uint32Array(a.length);
+ while(k<edges&&growth<ix.length/3*(factor-1))growth+=uses[order[k++]];
+ const size=count+k,mid=slots;mid.fill(0,0,edges);
  const p=new Float32Array(size*3),norm=new Float32Array(size*3),col=new Float32Array(size*4);
  p.set(v);norm.set(n);col.set(c);
  for(let j=0;j<k;j++){

@@ -2,6 +2,9 @@
 const B=BABYLON,V=B.Vector3,canvas=document.querySelector('canvas'),by=id=>document.getElementById(id);
 const started=performance.now(),engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,alpha:false,antialias:true},false);
 const scene=new B.Scene(engine);scene.useRightHandedSystem=true;
+// Camera drags use the canvas handlers in controls.js and proximity tests.
+// No hover action in this world needs Babylon to pick a triangle on every move.
+scene.skipPointerMovePicking=true;
 scene.clearColor=B.Color4.FromHexString('#a0dcecFF');
 const camera=new B.FreeCamera('Eye',new V(0,1.95,6.15),scene);camera.minZ=.05;camera.maxZ=150;camera.fov=.845;camera.setTarget(new V(0,1.33,0));
 const lib={},files={},stage=[],gl=engine._gl,dbg=gl.getExtension('WEBGL_debug_renderer_info');
@@ -297,7 +300,7 @@ void main(){
 }`;
 const mats=[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map((n)=>{
  // Material kind is immutable. Compile out unrelated branches on common surfaces.
- const specialize=source=>[0,1,4,8].includes(n)?source.replace('uniform float kind;', 'const float kind='+(n===4?1:n)+'.0;'):source;
+ const specialize=source=>[0,1,4,8,13].includes(n)?source.replace('uniform float kind;', 'const float kind='+(n===4?1:n)+'.0;'):source;
  const m=new B.ShaderMaterial('Orchard light '+n,scene,{vertexSource:specialize(vertex),fragmentSource:specialize(fragment)},{defines:n===4?['#define TREE_FADE']:[],needAlphaBlending:n===4,attributes:['position','normal','color',...(n===4?['treeOpacity']:[])],samplers:['lanternMap','crowns454'],uniforms:['sun454','reflect451','season16','paws87','actor87','air87','wake87','clearView85','marketLight','nightLight','world','viewProjection','eye','kind','breeze','light','tint']});
  m.backFaceCulling=false;m.transparencyMode=n===4?2:0;
  // Only blend the closest surface. Otherwise overlapping leaves stack to opaque.

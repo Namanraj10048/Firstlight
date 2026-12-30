@@ -209,22 +209,45 @@ function blocksPlayer(t,eye,hero){
  }
  return false
 }
+// Camera turns often change a single tree. Keep two GPU buffers instead
+// of recreating both sets of vertex bindings whenever the list changes.
+const matrices51=new Map();
 function treeBatch(name,list,refresh){
+ const mesh=lib[name].meshes[0];
  if(refresh){
-  instances(name,list);
-  if(list.length){
-   const values=new Float32Array(list.length);
-   treeBuffers.set(name,values);
-   lib[name].meshes[0].thinInstanceSetBuffer('treeOpacity',values,1,false)
+  mesh.setEnabled(list.length!==0);
+  if(!list.length){mesh.thinInstanceCount=0;return false}
+  const capacity=planting.OrchardTree.length+planting.DistantTree.length;
+  let data=matrices51.get(name);
+  const allocate=!data||data.length<list.length*16;
+  if(allocate)data=new Float32Array(capacity*16);
+  for(let i=0;i<list.length;i++){
+   const t=list[i],state=treeStates.get(t);
+   if(!state.transform){
+    const [x,y,z,yaw,k]=t;
+    state.transform=B.Matrix.Compose(new V(k,k,k),B.Quaternion.RotationYawPitchRoll(yaw,0,0),new V(x,y,z))
+   }
+   state.transform.copyToArray(data,i*16)
   }
+  if(allocate){
+   matrices51.set(name,data);treeBuffers.set(name,new Float32Array(capacity));
+   mesh.thinInstanceSetBuffer('matrix',data,16,false);
+   mesh.thinInstanceSetBuffer('treeOpacity',treeBuffers.get(name),1,false)
+  }
+  mesh.thinInstanceCount=list.length;
+  if(!allocate)mesh.thinInstanceBufferUpdated('matrix');
+  mesh.thinInstanceRefreshBoundingInfo()
  }
+ if(!list.length)return false;
  const values=treeBuffers.get(name);
- let dirty=refresh;
+ let dirty=refresh,fading=false;
  for(let i=0;i<list.length;i++){
   const alpha=Math.fround(treeStates.get(list[i]).alpha);
+  if(alpha!==1)fading=true;
   if(values[i]!==alpha){values[i]=alpha;dirty=true}
  }
- if(list.length&&dirty)lib[name].meshes[0].thinInstanceBufferUpdated('treeOpacity')
+ if(dirty)mesh.thinInstanceBufferUpdated('treeOpacity');
+ return fading
 }
 function trees(force){
  const near=[],far=[],p=camera.position,now=performance.now();
@@ -238,6 +261,7 @@ function trees(force){
   const d=Math.hypot(t[0]-p.x,t[2]-p.z);
   let state=treeStates.get(t);
   if(!state){state={alpha:1,last:-1000};treeStates.set(t,state)}
+  if(force)state.transform=null;
   // Keep the entire nearby canopy. Cull only distant crowns outside a padded horizontal frustum.
   const axial=(t[0]-p.x)*forward.x+(t[2]-p.z)*forward.z;
   if(d>10&&Math.abs(forward.y)<.68&&axial+5*t[4]<edge*d*.81){
@@ -252,7 +276,11 @@ function trees(force){
   (side==='N'?near:far).push(t);key+=side
  }
  const refresh=force||cache!==key;
- treeBatch('OrchardTree',near,refresh);treeBatch('DistantTree',far,refresh);
+ const fadeNear=treeBatch('OrchardTree',near,refresh);
+ const fadeFar=treeBatch('DistantTree',far,refresh);
+ // With alpha exactly one, depth writes already resolve the closest leaf.
+ // Restore the prepass before either batch begins a whole-tree fade.
+ mats[4].needDepthPrePass=fadeNear||fadeFar;
  cache=key;lastLOD=[near.length,far.length]
 }
 let foliageLevel=-1;
