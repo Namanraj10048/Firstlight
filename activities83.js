@@ -54,7 +54,11 @@ function end83(done){
  const a=activityNow83;if(!a)return;
  if(a.seated)player.setEnabled(true);
  if(a.searchFilm)a.searchFilm.remove();
- if(a.job86){if(a.tool&&a.score>=100)done=true;cleanup86(a)}
+ if(a.job86){
+  // Finishing contact is irreversible even if Escape arrives during recovery.
+  if(a.tool&&a.score>=100&&!done){train9(a);done=true}
+  cleanup86(a)
+ }
  if(a.care){if(a.care.head)a.care.head.rotation.x=0;else a.care.root.rotation.x=0}
  by('cancel83').textContent='Cancel';activityNow83=null;by('job83').hidden=true;
  for(const m of a.props)m.dispose();

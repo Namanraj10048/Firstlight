@@ -58,7 +58,7 @@ function begin86(k,x,z,finish){
   const id=forest8.findIndex(t=>t.x===x&&t.z===z),j=farmSites.findIndex(t=>t[1]===x&&t[2]===z);
   a.key=k==='axe'?'cut86_'+id:'bed86_'+(x===8&&z===22?8:j>0?(j-1)*2+(k==='shovel'?1:0):x===deepX?6:7);
   a.need=100;a.score=farm[a.key]||0;a.hint+=' · '+range86(k);
-  const p=a.origin,d=Math.hypot(x-p.x,z-p.z),r=k==='axe'?1.57:1.27;
+  const p=a.origin,d=Math.hypot(x-p.x,z-p.z),r=k==='axe'?1.65:1.19;
   a.stance=p.clone();
   if(d>.01){const sx=x+(p.x-x)*r/d,sz=z+(p.z-z)*r/d;if(k==='axe'?portFree(sx,sz,2):free(sx,sz,false))a.stance.set(sx,0,sz)}
   if(k==='axe'){a.tree=forest8[id];for(const m of a.props)m.layerMask=portMask;heldTool.layerMask|=portMask}
@@ -90,7 +90,11 @@ function cleanup86(a){
  if(a.direct)stop88();
  box86.hidden=true;by('pads86').replaceChildren();
  if(a.tree)a.tree.trunk.rotation.setAll(0);
- if(a.world&&a.eye)camera.position.copyFrom(a.eye);
+ if(a.world&&a.eye){
+  if(a.tool)releaseTool52(a);
+  else {camera.position.copyFrom(a.eye);camera.setTarget(a.focus)}
+  orbit33=null
+ }
  if(a.tool&&farm[a.key]>=100)farm[a.key]=0;
  if(a.world&&a.origin)player.position.copyFrom(a.origin)
 }
@@ -116,7 +120,7 @@ function press86(a,i=0){
  if(a.mode==='timing'){
   a.result=1-Math.abs(2*a.value-1);
   if(a.tool){
-   a.swing=.001;noise83(760,.2,.055,.24);a.length=({axe:1.08,shovel:1.26,pickaxe:1.12})[k]-.08*farm[k];a.length/=1+(k!=='axe'&&level9()>=10?.2:0)+.15*farm[k+'9'];a.contact=false;
+   a.swing=.001;noise83(760,.2,.055,.24);a.length=({axe:1.08,shovel:1.26,pickaxe:1.12})[k]-.08*farm[k];a.length/=1+(k!=='axe'&&level9()>=10?.2:0)+.15*farm[k+'9'];a.contact=false;a.rock52=null;
    a.dmg=damage86(farm[k],a.value,k);return
   }
   if((k==='skip'||k==='fetch')&&!a.stage){a.aim=a.value;a.stage=1;a.mode='hold';a.value=0;a.hint='Hold for power, release in the green';a.buttons=['Power'];render86(a);return}
@@ -218,6 +222,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{if(['Space','Enter'].includes(e.code))release86(activityNow83)},true);
 
 function impact86(a){
+ if(a!==activityNow83||a.contact)return;
  const k=a.kind,perfect=a.result>=(k!=='axe'&&level9()>=5?.8:.88);
  if(perfect)a.perfect9=true;
  a.contact=true;a.score=Math.min(100,Math.round((a.score+a.dmg)*100)/100);farm[a.key]=a.score;
@@ -228,8 +233,12 @@ function impact86(a){
 function frame86(a,dt){
  const k=a.kind;dt=Math.min(.1,dt);a.age+=dt;
  const speed=gentle86?.56:1;
- if(a.swing)a.swing+=dt;
- const u=a.swing?Math.min(1,a.swing/a.length):0;
+ if(a.swing){
+  // A fast upgraded swing must still arrive at the stance before the strike.
+  const next=a.swing+dt,contact=.56*a.length;
+  a.swing=a.tool&&!a.contact&&next>=contact?Math.min(contact, Math.max(.001,contact+Math.min(0,a.age-.42))):next
+ }
+ const u=a.tool&&a.swing>=.56*a.length&&!a.contact?.56:a.swing?Math.min(1,a.swing/a.length):0;
  if(!a.swing){
   if(a.tool&&k!=='axe'&&farm.assist9&&level9()>=20&&a.age>.42){a.value=.35;press86(a)}
   if(a.mode==='timing'){a.phase+=dt*speed*(a.tool?1.65:1.14);a.value=1-Math.abs(a.phase%2-1)}
@@ -289,11 +298,14 @@ function pose86(a,u){
   heldTool.setEnabled(true);
   player.rotation.y=y+(axe?-.82*lift+.42*hit:dig?-.68*scoop:.12*arc);
   player.rotation.x=axe?.06+.17*hit:dig?.12+.32*hit-.22*scoop:.1-.18*lift+.43*hit;
-  player.position.y=dig?-.14*hit+.12*scoop:-.095*hit;
-  petRig[3].rotation.x=dig?-.97*lift-.46*hit:-.35*hit;
-  petRig[4].rotation.x=dig?-.47*hit:-.21*hit;
-  petRig[5].rotation.x=dig?1.22*lift+.88*hit:.51*hit;
-  petRig[6].rotation.x=dig?.9*hit:.34*hit;
+  // Ground both boots while the trunk folds. Counter the pelvis pitch
+  // with the thighs, leaving a small stagger for the leading foot.
+  const crouch=(dig?.5:axe?.21:.37)*hit+.1*lift;
+  player.position.y=.623*(1-Math.cos(player.rotation.x))-.518*(1-Math.cos(crouch));
+  for(let j=0;j<2;j++){
+   petRig[3+j].rotation.x=-player.rotation.x-crouch+(j?1:-1)*.085*hit;
+   petRig[5+j].rotation.x=2*crouch
+  }
   if(arms){arms[0].rotation.x=-.6-(dig?.58*hit:1.3*lift);arms[0].rotation.z=-.37*arc;arms[1].rotation.x=0}
   farmArm.rotation.x=axe?-1.1-1.28*lift-.49*hit:dig?-.9-.37*lift-.59*hit-.22*scoop:-.91-1.87*lift+.08*hit;
   farmArm.rotation.z=axe?.86*lift-.29*hit:dig?-.45*scoop:0;
@@ -301,6 +313,7 @@ function pose86(a,u){
   farmArm.rotation.x-=recoil33;
   farmGrip.rotation.x+=recoil33*.65;
   farmGrip.rotation.z=axe?-.18-.44*hit:dig?.24*scoop:0;
+  farmGrip.rotation.y=0;heldTool.scaling.setAll(1);
   if(dig){
    // Keep the blade aligned with the bed as the shoulder moves.
    const wrist=farmGrip.computeWorldMatrix(true).getTranslation();
@@ -309,7 +322,7 @@ function pose86(a,u){
    farmGrip.rotation.z=Math.asin(clamp(dir.x,-1,1));
    farmGrip.rotation.x=Math.atan2(-dir.z,-dir.y);
   }
-  if(u>=.56&&!a.contact)impact86(a);
+  contact52(a,u);
   if(axe){
    a.notch.position.set(a.x-.49*sn,.88,a.z-.49*cs);a.notch.rotation.y=y;a.notch.scaling.set(a.score/100,a.score/80,1);
    a.tree.trunk.rotation.x=.021*cs*Math.sin(10*burst)*(1-burst);a.tree.trunk.rotation.z=-.021*sn*Math.sin(10*burst)*(1-burst)

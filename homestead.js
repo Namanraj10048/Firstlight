@@ -274,7 +274,7 @@ function buildFarm(){
  },()=>farm['plot'+suffix]<2);
  prop('Field stones',cx,cz,w=>{
   for(let j=0;j<9;j++)w.form([[.125,0,0,.146,.136],[.204,0,0,.177,.163],[.269,.022,0,.139,.129],[.33,.047,.012,.086,.076],[.348,.057,.019,.038,.037]],['756059','766c63','645653'][j%3],false,.73,11,(p,a,k)=>{
-    p[0]+=-1+j*.245+.022*Math.sin(a*4+j);p[1]+=.034*Math.sin(j*7+a*2)+.041*Math.sin(j);p[2]+=.34*Math.sin(j*5)+.027*Math.sin(a*3+j);return .93+.072*k
+    const stone=stone52(j);p[0]+=stone.x+.022*Math.sin(a*4+j);p[1]+=.034*Math.sin(j*7+a*2)+stone.y-.313;p[2]+=stone.z+.027*Math.sin(a*3+j);return .93+.072*k
    })
  },()=>farm['plot'+suffix]===0);
  for(const ripe of [false,true])prop(ripe?'Golden wheat':'Young wheat',cx,cz,w=>{
@@ -319,7 +319,7 @@ function useTool(kind,idle=false){if(!idle){farm.slot8=keys8.indexOf(kind)+1;act
   farmArm=new B.TransformNode('Work shoulder',scene);
   farmArm.parent=arm.parent;farmArm.setPivotPoint(arm.position.clone());arm.parent=farmArm;
   farmGrip=new B.TransformNode('Tool grip',scene);farmGrip.parent=arm;
-  farmGrip.position.set(-.065,-.36,.03);
+  farmGrip.position.set(-.074,-.307,.058);
   scene.onBeforeRenderObservable.add(()=>{
    if(!heldTool||activityNow83)return;
    const t=Math.min(1,(performance.now()-workAt)/1250);
@@ -346,10 +346,15 @@ function useTool(kind,idle=false){if(!idle){farm.slot8=keys8.indexOf(kind)+1;act
   }
  }else{
   w.disc(0,-.59,0,.061,.76,.061,w.timber);
+  for(let i=0;i<7;i++)w.disc(0,-.105+i*.025,0,.066,.021,.066,i%2?'85472a':'a76335');
+  w.disc(0,.151,0,.073,.021,.073,'d99a4a');
   if(kind==='pickaxe'){
-   for(let i=-5;i<=5;i++)w.box(0,-.59+.005*i*i,i*.052,.081,.095-.009*Math.abs(i),.065,metal)
-  }else if(kind==='axe')w.box(0,-.63,.066,.12,.235,.26,metal);
-  else w.solid(0,-.77,0,.253,.26,.057,metal,[[0,.16],[.28,.92],[.96,1],[1,.6]])
+   // The striking point and bevel coincide with edges52, in grip coordinates.
+   w.form([[-.284,0,-.465,.003,.004,'eee5c9'],[-.242,0,-.507,.013,.016,'dedcce'],[-.18,0,-.548,.022,.023],[-.105,0,-.577,.032,.03],[-.052,0,-.588,.043,.043],[0,0,-.59,.049,.049],[.065,0,-.585,.04,.037],[.15,0,-.567,.032,.028],[.225,0,-.53,.046,.017],[.261,0,-.505,.052,.005,'efe5d5']],metal,true,.72,16)
+  }else if(kind==='axe'){
+   w.form([[-.083,0,-.612,.034,.056],[-.067,0,-.612,.045,.066],[0,0,-.615,.05,.071],[.055,0,-.619,.037,.066],[.102,0,-.625,.029,.082],[.148,0,-.634,.021,.109],[.177,0,-.631,.014,.12,'cfccc8'],[.196,0,-.63,.003,.119,'fff2dd']],metal,true,.56,16)
+  }else w.solid(0,-.77,0,.253,.26,.057,metal,[[0,.16],[.28,.92],[.96,1],[1,.6]]);
+  if(kind==='pickaxe'||kind==='axe')w.disc(0,kind==='axe'?-.537:-.534,0,.078,.023,.078,'d99a4a')
  }
  heldTool=w.finish(kind);if(farm[kind+'9']||kind==='pickaxe'&&farm.fortune9)heldTool.material=mats[10];heldTool.parent=farmGrip;heldTool.layerMask=0x2fffffff;workAt=performance.now()-(idle?1300:0)
 }

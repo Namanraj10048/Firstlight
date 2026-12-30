@@ -50,18 +50,19 @@ function life15(dt){
  const nod=listen?.084*Math.sin(t*4.5)-.064:0;
  const weight33=(reduced.matches||ui34.quiet)?.18:1;
  const speed33=moving?clamp(pace/(mode===2?worldRules.run:worldRules.walk),0,1.12):0;
- stride33+=dt*(mode===2?14:10)*speed33;
- const bob=weight33*speed33*(mode===2?.033:.021)*Math.sin(stride33);
+ stride52(dt);
+ const bob=weight33*speed33*(mode===2?.033:.021)*Math.sin(stride33*2);
  const listen33=listen&&!(reduced.matches||ui34.quiet)?Math.max(0,Math.sin(t*1.8))**6:0;
- const turn=glance*.21*Math.sin(t*.94);
+ const turn=weight33*glance*.21*Math.sin(t*.94);
  const tilt=onFoot?weight33*nod+.072*listen33+bob+.132*squash+.043*tuck+.038*glance*Math.sin(t*1.42):0;
- head.rotation.set(tilt,turn,onFoot?lean15+.028*glance*Math.sin(t*.83):0);
+ head.rotation.set(tilt,turn,onFoot?lean15+weight33*.041*glance*Math.sin(t*.83):0);
  hat.rotation.copyFrom(head.rotation);hat.rotation.x+=squash*.051;
  pin.setEnabled(!(farm.equipped&2));
  bag.setEnabled(!ride&&!inWater()&&screen!=='petting');
  bag.rotation.x=onFoot?-.032+1.65*bob-.124*tuck-.16*squash:0;
  bag.rotation.z=onFoot?-lean15+.04*Math.sin(stride33*.5)*speed33:0;
  bag.position.z=-.024;bag.position.y=onFoot?.014*Math.sin(t*2.1)+bob*.52:0;
+ rig15.baseY52=bag.position.y;
  for(let j=0;j<2;j++){
   knees[j].rotation.x=(j?.46:.76)*tuck+.42*squash;
   if(onFoot&&swimRig){
@@ -69,6 +70,7 @@ function life15(dt){
    swimRig[j+2].rotation.x-=.22*squash
   }
  }
+ act52(dt);
  if(moving)lib.Newcomer.clips[mode].speedRatio=1.3125*clamp(speed33,.22,1.12);
 }
 
@@ -86,9 +88,11 @@ function animals33(){
  const gaze=shortArc(Math.atan2(d.x,d.z)-lib.Buttercup.root.rotation.y);
  const attention=1-smoothWeight((d.length()-1.1)/3.1);
  head.rotation.y=amount*(.056*Math.sin(t*.97)+attention*clamp(gaze,-.34,.34));
- head.rotation.x=amount*(.077*Math.sin(t*1.41)-.068*attention);
+ const graze=smoothWeight((Math.cos(t*.62)-.36)/.53)*(1-attention);
+ head.rotation.x=amount*(.063*Math.sin(t*1.41)-.068*attention+graze*(.54+.041*Math.sin(t*6.3)));
  tail.rotation.z=amount*.39*Math.sin(t*3.9)*(.55+.45*Math.cos(t*1.73));
  l.rotation.x=amount*.31*Math.max(0,Math.sin(t*3.31))**14;
  r.rotation.x=-amount*.29*Math.max(0,Math.sin(t*3.31-.7))**14;
- hen.rotation.set(.21*amount*Math.max(0,Math.sin(t*4.7))**5,.19*amount*Math.sin(t*2.43),0)
+ const peck=Math.max(0,Math.sin(t*5.7))**7;
+ hen.rotation.set(.46*amount*peck,.21*amount*Math.sin(t*2.43),.095*amount*(1-peck)*Math.sin(t*3.2))
 }

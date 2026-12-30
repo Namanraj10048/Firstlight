@@ -114,8 +114,11 @@ function move(dt){
  if(run)energy=Math.max(0,energy-staminaCost(distance*.16));
  if(inWater()){walk(0);return}
  walk(distance>.00001?run?2:1:0);
- if(!jumping)stepDistance+=distance;
- if(!jumping&&stepDistance>(run?.94:.72)){step87(run?.9:.65);stepDistance%=(run?.94:.72)}
+ if(!jumping&&!ride){
+  const step=.56+.27*step52.run;
+  stepDistance+=distance;
+  if(stepDistance>=step){step87(run?.9:.65);stepDistance%=step}
+ }
 }
 function titleCamera(){
  const ratio=innerWidth/innerHeight;
@@ -125,13 +128,17 @@ function titleCamera(){
 let lastShot=null,transition=null,shotKey='';
 let orbit33,focus33;
 function poseCamera(now=document.timeline?.currentTime??performance.now()){
+ if(return52){
+  if(screen!=='play'||indoors||!by('bubble').hidden||ui34.quiet||reduced.matches)return52=null;
+  else if(resumeView52(now))return
+ }
  const follow=playing&&!indoors&&screen==='play'&&by('bubble').hidden&&!meetingActive&&!outing;
  if(!follow||(reduced.matches||ui34.quiet)){orbit33=null;return shot33()}
  focus33=null;shot33();
  if(!focus33){orbit33=null;return}
  const end=camera.position.clone(),focus=focus33;
  if(orbit33&&now-orbit33.t<160&&V.Distance(focus,orbit33.focus)<1.5&&!transition){
-  const dt=(now-orbit33.t)*.001;
+  const dt=clamp((now-orbit33.t)*.001,0,.16);
   // Contract quickly at obstructions, release more gradually on the far side.
   // Carry the smoothed focus translation directly. Ease only changes to
   // the orbit arm so walking never looks like an obstacle approaching.
@@ -236,7 +243,7 @@ function farmCamera(){
   for(const [cx,cz,radius] of collisions.slice(0,3)){
    const t=clamp(((cx-x)*dx+(cz-z)*dz)/(dx*dx+dz*dz),0,1);
    const proximity=Math.hypot(cx-x-dx*t,cz-z-dz*t);
-   lift=Math.max(lift,clamp(1-proximity/(radius+.18),0,1)*clamp(t*7,0,1)*2.2)
+   lift=Math.max(lift,smoothWeight(1-proximity/(radius+.22))*smoothWeight(t*7)*2.2)
   }
  }
  camera.position.set(x+dx,y+r*Math.sin(b)+lift,z+dz);

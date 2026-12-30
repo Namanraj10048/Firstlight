@@ -178,9 +178,14 @@ function tick(){
  // collisions. Treating every stride as an instantaneous jump pumps the zoom
  // when the display alternates long and short frames.
  const ease=-Math.expm1(-dt*9);
+ // On reversal spend the residual follow lag before letting the camera
+ // change direction. A short tap should never push it the other way.
+ const travel2=stepX*stepX+stepZ*stepZ;
+ const along=travel2?((goal[0]-look[0])*stepX+(goal[2]-look[2])*stepZ)/travel2:0;
  const correction=dt>0?ease/(9*dt)-(1-ease):0;
  for(let i=0;i<6;i++)look[i]+=(i===3?shortArc(goal[i]-look[i]):goal[i]-look[i])*ease;
- look[0]-=stepX*correction;look[2]-=stepZ*correction;
+ const follow52=travel2&&along*ease<correction?along*ease:correction;
+ look[0]-=stepX*follow52;look[2]-=stepZ*follow52;
  animateSpeakers(dt);stageMeeting();dogTick(dt);if(screen==="play"&&!suspended){
   fieldPlay(dt);streetTime(dt);
   // Read the same resident positions that this frame will draw.
@@ -194,7 +199,7 @@ function tick(){
   lastDisplay=now;
   by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M51 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M52 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

@@ -128,6 +128,16 @@ function buildGathering(prop){
  willowArch.position.set(25.7,1.44,10.64);
  prop('Harvest tables',17,19,({box,disc,ball,solid,flowers,pot,oak,edge,pine,cream,red,gold,blue,timber})=>{
   for(const x of [17.95,22.05])for(const z of [11.72,12.28])box(x,0,z,.13,.76,.13,timber);
+  // Bench and individual curved-back place settings behind the harvest table.
+  for(const x of [17.98,19.04,20,21.03,22.16]){
+   box(x,.402,11.17,.72,.08,.52,timber);
+   for(const side of [-1,1]){
+    box(x+.265*side,0,11.34,.06,.43,.06,timber);
+    box(x+.265*side,0,10.96,.06,1.07,.06,timber)
+   }
+   box(x,.84,10.96,.61,.17,.057,oak);
+   box(x,.482,11.17,.64,.042,.45,pine)
+  }
   box(20,.7,12,4.64,.12,1.06,oak);
   box(20,.82,12,4.7,.035,.99,cream);
   box(20,.85,12,4.75,.02,.39,red);
@@ -145,9 +155,11 @@ function buildGathering(prop){
    for(let j=0;j<3;j++)ball(x-.07+j*.065,1.018,12.21+(j%2)*.05,.047,.024,.041,pine);
    ball(x-.25,.869,12.03,.22,.14,.14,'dc8734');
    box(x+.28,.86,12.21,.16,.03,.2,cream);
-   if(i%2===0)pot(x,.86,11.81,blue)
+   // Keep the centre of each place clear for faces and gesturing hands.
+   solid(x+.27,.86,11.87,.137,.14,.137,i%2?pine:blue,[[0,.81],[.82,1],[1,.98]],true);
+   disc(x+.27,1.001,11.87,.127,.006,.127,'8f4925')
   }
-  for(const x of [18.72,21.33])flowers(x,.85,11.78);
+  for(const x of [18.48,21.57])flowers(x,.85,11.78);
   for(const x of [15.05,24.61])for(const z of [5.18,15.94]){
    box(x,0,z,.9,.55,.66,oak);flowers(x,.55,z);
    for(let i=0;i<3;i++)ball(x-.26+i*.23,.56,z+.21,.19,.2,.2,i%2?gold:red)
@@ -226,11 +238,12 @@ function startLift(){
  showEvent('The last arch',farm.route==='braid'?'The braid stretches. The split closes. Together you lift the crown.':'“One, two, three!” The ropes draw tight and the two ends rise together.','Finish the lift')
 }
 function leaveEvent(){
+ if(screen==='supper')seat52(false);
  by('eventCard').hidden=true;
  player.position.copyFrom(returnPose[0]);player.rotation.y=returnPose[1];returnPose=null;
  for(const id of festivalCast){
   const actor=speakers.get(id);
-  actor.gesture(0,0);actor.neck.rotation.setAll(0);actor.blend=actor.time=0;actor.root.position.set(points[id][1],0,points[id][2]);actor.root.rotation.y=actor.home
+  actor.root.rotation.x=0;actor.gesture(0,0);actor.neck.rotation.setAll(0);actor.blend=actor.time=0;actor.root.position.set(points[id][1],0,points[id][2]);actor.root.rotation.y=actor.home
  }
  speakerId=-1;openMenu('play');look=goal.slice()
 }
@@ -246,7 +259,7 @@ function startFeast(){
  // Returning to the table after a reload must not advance another day.
  if(clock.read().fraction*24<18.4)festivalTime(18.4);
  beginEvent('supper');supperPage=0;pan44=0;last44=performance.now();
- player.position.set(20,0,11.21);player.rotation.y=0;
+ player.position.set(20,0,11.21);player.rotation.y=0;seat52(true);
  for(const [id,x,z,a] of supperSeats){
   const actor=speakers.get(id),r=actor.root;actor.blend=actor.time=0;actor.gesture(0,0);r.position.set(x,0,z);r.rotation.y=a
  }
@@ -295,9 +308,10 @@ function eventCamera(){
   const quiet=reduced.matches||ui34.quiet;
   const focus=speakers.get(speakerId)?.root.position.x??20;
   pan44+=((quiet?0:(focus-20)*.19)-pan44)*(1-Math.exp(-dt*5));
-  const depth=Math.max(4.28,7.32*innerHeight/innerWidth);
+  const depth=Math.max(4.28,6.16*innerHeight/innerWidth);
+  const lift52=clamp(by('eventCard').offsetHeight/innerHeight-.27,0,.24);
   camera.position.set(20+pan44,2.46,11.36+depth);
-  camera.setTarget(new V(20+pan44,.89,11.36));
+  camera.setTarget(new V(20+pan44,.86-lift52*depth*.72,11.36));
   for(const [id] of supperSeats){
    const actor=speakers.get(id),speaking=id===speakerId;
    actor.blend+=(Number(speaking)-actor.blend)*(1-Math.exp(-dt*6));
@@ -308,7 +322,9 @@ function eventCamera(){
    neck.x=quiet?0:.045+.088*w*beat+.028*(1-w)*Math.sin(now*.002+id);
    neck.z=quiet?0:.026*Math.sin(now*.0026+id);
    // Keep props and folded sleeves on the speaker's side of the place setting.
-   actor.gesture(quiet?0:w*(id===5?.32:id===10?.38:.57),beat*.72)
+   table52(id,actor,now);
+   const wait=quiet?0:.06*(1-w)*(.5+.5*Math.sin(now*.002+id));
+   actor.gesture(quiet?0:wait+w*(id===5?.39:id===10?.41:.54),beat*.72)
   }
  }else{
   camera.position.set(-3.1,1.89,-3.95-.43*smoothWeight(t/4));

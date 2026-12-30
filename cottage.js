@@ -79,12 +79,17 @@ async function passage(swap,sleeping=false,visit=false){
  release();walk(0);screen='passage';syncClock();
  by('hud').hidden=true;veil.style.pointerEvents='auto';veil.textContent='';
  const reduced=ui34.quiet||matchMedia('(prefers-reduced-motion: reduce)').matches;
- const from=look[5],sx=player.position.x,sz=player.position.z;
+ const from=look[5],heading=player.rotation.y,sx=player.position.x,sz=player.position.z;
  orbit33=null;
  const stride=!visit&&!sleeping&&!reduced;
- if(stride)walk(1);
+ if(stride){
+  walk(1);
+  // Turn while approaching instead of snapping to the door on input.
+  player.rotation.y=heading
+ }
  await tween(reduced?100:sleeping?660:520,t=>{
-  veil.style.opacity=String(smoothWeight(t*1.18));
+  veil.style.opacity=String(smoothWeight((t-.04)/.88));
+  if(stride)player.rotation.y=heading+shortArc((indoors?0:Math.PI)-heading)*smoothWeight(t*2);
   if(stride){
    goal[0]=player.position.x=sx+((indoors?0:-4)-sx)*t;
    goal[2]=player.position.z=sz+((indoors?3.07:-9.56)-sz)*t
@@ -98,7 +103,8 @@ async function passage(swap,sleeping=false,visit=false){
  }
  const end=player.position.z;
  await tween(reduced?100:680,t=>{
-  if(stride)player.position.z=end+(indoors?.94:-.72)*(1-t);
+  if(stride)goal[2]=player.position.z=end+(indoors?.94:-.72)*(1-t);
+  if(!reduced)goal[5]=prefs.distance*(.84+.16*t);
   veil.style.opacity=String(1-smoothWeight((t-.09)/.91))
  });
  walk(0);
@@ -111,7 +117,7 @@ function settle(x,z,yaw){
  near=-1
 }
 function crossDoor(enter){
- player.rotation.y=enter?Math.PI:0;sound.step(.44);
+ sound.step(.44);
  return passage(()=>{
   if(!enter)rest46=false;setRoom(enter);
   if(enter)settle(0,1.56,Math.PI);else settle(-4,-8.48,0);

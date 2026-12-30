@@ -104,8 +104,11 @@ function animateSpeakers(dt){
   const w=smoothWeight(s.blend),t=s.time;
   // Two lifts, a smaller follow-through, then relax before the next phrase.
   const phase=t%3.6,phrase=Math.floor(t/3.6);
-  const listen33=phrase%3===2;
-  const energy33=(reduced.matches||ui34.quiet)?.12:listen33?.24:phrase%2?.78:1;
+  const greet=t<.95,listen33=phase>2.45||phrase%3===2;
+  s.phrase52=greet?'greet':listen33?'listen':'speak';
+  const quiet52=reduced.matches||ui34.quiet;
+  const hear=smoothWeight((phase-2.24)/.48)*(1-smoothWeight((phase-3.19)/.41));
+  const energy33=quiet52?.09:(phrase%3===2?.32:phrase%2?.78:1)*(1-.72*hear);
   const pulse=(center,width)=>Math.exp(-(((phase-center)/width)**2));
   const beat=pulse(.52,.19)+.82*pulse(phrase%2?1.64:1.36,.22)+.57*pulse(2.08,.2)
              -.56*pulse(.94,.2)-.42*pulse(1.77,.16);
@@ -114,10 +117,13 @@ function animateSpeakers(dt){
   const gaze=id===5?Math.atan2(.23,Math.max(.75,Math.hypot(dx,dz))):.02;
   s.neck.rotation.x=w*(gaze+energy33*.16*pulse(.74,.19)-.08*pulse(1.1,.18)
                        +.115*pulse(1.6,.21)+.035*Math.sin(t*3.7));
-  s.neck.rotation.z=energy33*.047*w*Math.sin(t*2.39)+(listen33?.069*w:0);
+  s.neck.rotation.z=energy33*.047*w*Math.sin(t*2.39)+(quiet52?0:hear*.088*w);
+  if(!quiet52)s.neck.rotation.x+=w*(.11*pulse(2.94,.21)-.061*pulse(.31,.17));
   const glance=shortArc(Math.atan2(dx,dz)-r.rotation.y);
   s.neck.rotation.y=w*(clamp(glance,-.32,.32)+.046*energy33*Math.sin(t*3.2));
-  s.gesture(w*energy33*(1-.64*rest),clamp(beat,-.6,1));
+  const lift52=greet&&!quiet52?1+.14*Math.sin(t*Math.PI/.95):1;
+  const room=clamp((Math.hypot(dx,dz)-.23)/.67,.53,1);
+  s.gesture(Math.min(1,lift52*w*room*energy33*(1-.49*rest)),clamp(beat,-.6,1));
   if(!s.blend)s.time=0
  }
 }
