@@ -148,15 +148,16 @@ function sleepMenu(){
    if(room37)settle(0,1.42,Math.PI);else settle(-1.19,-1.21,.4)
   },true)
  }
- by('sunrise').textContent='Sunrise · '+fmt(morning)+(morning>=1440?' tomorrow':' today');
+ const describe=target=>rest56(target-d.fraction*1440);
+ by('sunrise').textContent='Sunrise · '+fmt(morning)+(morning>=1440?' tomorrow':' today')+'\n'+describe(morning);
  by('sunrise').onclick=()=>sleep(morning);
- by('fullRest').textContent='Fully rested · '+duration+' h';
+ by('fullRest').textContent='Fully rested · '+duration+' h\n'+rest56(duration*60);
  by('fullRest').onclick=()=>sleep(d.fraction*1440+duration*60);
  const input=by('wakeTime');
  input.oninput=()=>{
   const m=input.valueAsNumber/60000;
   by('chosen').disabled=!input.validity.valid||!Number.isFinite(m);
-  by('chosen').textContent=by('chosen').disabled?'Choose a time':'Wake at '+fmt(m)+(m<=d.minute?' tomorrow':' today');
+  by('chosen').textContent=by('chosen').disabled?'Choose a time':'Wake at '+fmt(m)+(m<=d.minute?' tomorrow':' today')+'\n'+describe(until(m));
   by('chosen').onclick=()=>sleep(until(m))
  };
  input.oninput();by('stay').onclick=()=>openMenu('play')

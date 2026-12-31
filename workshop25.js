@@ -93,7 +93,7 @@ function hub24(){
  }
  const waiting=plots83.filter(s=>{const i=farm['crop17'+s];return i&&!dueIn('grainTime'+s)&&farm['crate17_'+i+'_'+grade17(s)]+crops17[i][4]>24}).length;
  const full=report27().filter(r=>r.area==='Animals'&&r.kind==='blocked').length;
- book82('Farm automation',farm.hub24?(farm.pause24?'Paused':farm.fuel24?'Running':'Out of charge')+' · '+farm.fuel24+'/100 charges · '+farm.actions24+' jobs\nOne charge per action during play. Use Livestock routines for individual settings.\nStorage blocked · '+waiting+' fields, '+full+' animals.':'Build a controller with 20 charges. Choose each task separately. Full crates and missing ingredients cost nothing.\nWood stored · '+farm.wood,rows,farmBook)
+ book82('Farm automation',farm.hub24?(farm.pause24?'Paused':farm.fuel24?'Running':'Out of charge')+' · '+farm.fuel24+'/100 charges · '+farm.actions24+' jobs\n'+power56()+'\nOne charge per action during play. Use Livestock routines for individual settings.\nStorage blocked · '+waiting+' fields, '+full+' animals.':'Build a controller with 20 charges. Choose each task separately. Full crates and missing ingredients cost nothing.\nWood stored · '+farm.wood,rows,farmBook)
 }
 let next24=0;
 function tick24(){

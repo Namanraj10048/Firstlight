@@ -42,7 +42,7 @@ function storage54(key,label,held=0){
   const item=Object.keys(cost).find(n=>bins20(n).includes(key));
   options.push([title+' · needs '+cost[item]+' · '+machines20[station],()=>station20(station,backTo),'make54_'+options.length])
  }
- book82(label,farm[key]+' of 24 in storage · '+held+' on shop shelves\n'+(uses.length?'Choose a recipe to check its ingredients.':'Store for later or sell when trading opens.'),options,backTo)
+ book82(label,farm[key]+' of 24 in storage · '+ (key.startsWith('crate17_')?farm[key.replace('crate17_','store56_')]+' in harvest store':held+' on shop shelves')+'\n'+(uses.length?'Choose a recipe to check its ingredients.':'Store for later or sell when trading opens.'),options,backTo)
 }
 function accessPage54(box){
  const preview=document.createElement('div');preview.id='preview54';preview.textContent='Pip  ·  Meet me by the garden.';

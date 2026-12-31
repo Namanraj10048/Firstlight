@@ -38,7 +38,7 @@ function stock17(seed){
  let n=0;
  for(let i=1;i<crops17.length;i++){
   if(seed)n+=farm['packet17_'+i];
-  else for(let j=0;j<4;j++)n+=farm['crate17_'+i+'_'+j]
+  else for(let j=0;j<4;j++)n+=farm['crate17_'+i+'_'+j]+farm['store56_'+i+'_'+j]
  }
  return n
 }
@@ -81,10 +81,11 @@ function confirm17(s,i){
  const c=crops17[i],j=plots83.indexOf(s)+1,[name,x,z]=field88(j),seed='packet17_'+i;
  const old=farm['last17'+s],soil=clamp(farm['soil17'+s]+(old===i?-1:old?1:0),0,4);
  const duration=Math.round(c[2]*(1-.04*farm.shovel));
- book82(c[0],name+'   ·   '+duration+' min\n'+c[4]+' per harvest × '+c[8]+' picking(s). Base price '+c[5]+' each.\n'+(old===i?'Repeated crop · soil −1':old?'Rotation · soil +1':'First planting')+'   ·   Soil '+soil+'/4.\nRain or watering saves 25%. Crops survive a season change.',[
+ book82(c[0],name+' · '+plantInfo56(c,duration)+'\nBase price '+c[5]+' each.\n'+(old===i?'Repeated crop · soil −1':old?'Rotation · soil +1':'First planting')+'   ·   Soil '+soil+'/4.\nRain or watering saves 25%.',[
   ['Plant · '+(farm[seed]?'1 packet':c[3]+' coins')+' · 2 stamina',()=>{
-   if(!canWork(4)||farm['grainTime'+s]||!eligible17(c)||(!farm[seed]&&farm.coins<c[3]))return;
+   if(!canWork(4)||farm['plot'+s]!==2||farm['grainTime'+s]||!eligible17(c)||(!farm[seed]&&farm.coins<c[3]))return;
    activity83('sow',x,z,()=>{
+    if(farm['grainTime'+s]||farm['plot'+s]!==2||(!farm[seed]&&farm.coins<c[3]))return;
     sowBed17(s,i);
     farmDone(c[0]+' planted',duration+' minutes to first harvest. '+(weeds17(s)?'Clear weeds before picking.':'Water once to help them grow.'),4)
    })
@@ -102,36 +103,44 @@ function soilRow17(s){
 }
 function tend17(s){
  const j=plots83.indexOf(s)+1,[name,x,z]=field88(j),i=farm['crop17'+s],c=crops17[i],timer='grainTime'+s,wet='wateredGrain'+s,left=dueIn(timer),g=grade17(s),n=c[4],crate='crate17_'+i+'_'+g;
- const rows=[];
+ const rows=[],stamp=farm[timer];
+ if(farm[crate]+n>24)rows.push(['Make room · Move harvest',()=>transfer56(()=>tend17(s)),'moveFull56']);
  if(left)rows.push([farm[wet]?'Watered':'Water · save up to '+water17(s)+' min',farm[wet]?null:()=>activity83('water',x,z,()=>{
+  if(farm[wet]||farm[timer]!==stamp)return;
   farm[wet]=true;farm[timer]=Math.max(Math.ceil(clock.elapsed),farm[timer]-water17(s)*GAME_MINUTE);farmDone(name,'Watered '+c[0].toLowerCase()+'.')
  }),'water17']);
- else rows.push(['Harvest '+n+' · '+grades17[g],()=>{
-  if(farm[crate]+n>24)return say('Crate full','Sell this grade through F → Seasonal farming → Harvest crates. Your crop will wait.');
+ else rows.push(['Harvest '+n+' · '+grades17[g]+' · 2 stamina',()=>{
+  if(farm[timer]!==stamp||farm['crop17'+s]!==i||dueIn(timer))return;
+  if(farm[crate]+n>24)return transfer56(()=>tend17(s));
   if(canWork(4))activity83('harvest',x,z,()=>{
-   reapBed17(s);
-   farmDone(c[0],n+' '+grades17[g]+' stored. Sell through F → Seasonal farming.'+(farm[timer]?' The next crop is growing.':''),4)
+   if(farm[timer]!==stamp||farm['crop17'+s]!==i||farm['crate17_'+i+'_'+grade17(s)]+n>24)return;
+   const pickedGrade=grade17(s);reapBed17(s);
+   farmDone(c[0],n+' '+grades17[pickedGrade]+' stored · '+rate17(i,pickedGrade)*n+' coins at market. '+(farm[timer]?'Next pick in '+dueIn(timer)+' min.':farm.plough17?'Ready for rotation.':'Turn the soil to rotate crops.'),4)
   })
  },'pick17']);
  if(weeds17(s))rows.push(['Pull weeds · 1 stamina',()=>{if(canWork(2)){energy-=staminaCost(2);farm['weed17'+s]=0;save();tend17(s)}},'weed17']);
  rows.push(soilRow17(s),['Harvest crates',()=>crates17(()=>tend17(s)),'crates17']);
- book82(c[0],name+'   ·   '+(left?left+' min':'Ripe')+'   ·   '+farm['pick17'+s]+' picking(s) left\nSoil '+farm['soil17'+s]+'/4   ·   '+grades17[g]+'   ·   '+rate17(i,g)+' coins each\n'+(weeds17(s)?'Weeds reduce quality by one grade.':'Water, fertile soil and compost improve quality.'),rows,()=>openMenu('play'))
+ book82(c[0],name+'   ·   '+(left?left+' min':'Ripe')+'   ·   '+farm['pick17'+s]+' picking(s) left\nCrate '+farm[crate]+'/24 · +'+n+(farm[crate]+n>24?' · Needs space':'')+'\nSoil '+farm['soil17'+s]+'/4   ·   '+grades17[g]+'   ·   '+rate17(i,g)+' coins each\n'+(weeds17(s)?'Weeds reduce quality by one grade.':'Water, fertile soil and compost improve quality.'),rows,()=>openMenu('play'))
 }
 function crates17(back=almanac17){
  task();
  const rows=[],lots=[];
  for(let i=1;i<crops17.length;i++)for(let g=0;g<4;g++){
-  const k='crate17_'+i+'_'+g,n=farm[k],seed='packet17_'+i;
+  const k='crate17_'+i+'_'+g,bin='store56_'+i+'_'+g,n=farm[k]+farm[bin],seed='packet17_'+i;
   if(!n)continue;
   const label=crops17[i][0]+' · '+grades17[g],price=rate17(i,g);
-  lots.push({k,n,label,price});
+  lots.push({k,bin,n,label,price});
+  const take=q=>{
+   if(farm[k]+farm[bin]!==n||q>n)return false;
+   const free=Math.min(q,farm[k]);farm[k]-=free;farm[bin]-=q-free;return true
+  };
   rows.push([label+' × '+n,()=>{
-   const sell=q=>{if(farm[k]<q)return;farm[k]-=q;farm.coins+=q*price;save();crates17(back)};
-   book82(label,n+' / 24 held · '+price+' coins each\nSeed packets held · '+farm[seed],[
+   const sell=q=>{if(!take(q))return;farm.coins+=q*price;save();crates17(back)};
+   book82(label,farm[k]+'/24 in crate · '+farm[bin]+' in store · '+price+' coins each\nSeed packets held · '+farm[seed],[
     ['Sell one · +'+price,()=>sell(1),'one17'],
     ['Sell crate · +'+n*price,()=>sell(n),'all17'],
-    ['Mill one into a seed packet',farm.seedMill17&&farm[seed]<24?()=>{farm[k]--;farm[seed]++;save();crates17(back)}:null,'mill17'],
-    ['Compost one',farm.compost17<99?()=>{farm[k]--;farm.compost17++;save();crates17(back)}:null,'rot17']
+    ['Mill one into a seed packet',farm.seedMill17&&farm[seed]<24?()=>{if(farm[seed]>=24||!take(1))return;farm[seed]++;save();crates17(back)}:null,'mill17'],
+    ['Compost one',farm.compost17<99?()=>{if(farm.compost17>=99||!take(1))return;farm.compost17++;save();crates17(back)}:null,'rot17']
    ],()=>crates17(back))
   },k])
  }
@@ -141,15 +150,16 @@ function crates17(back=almanac17){
    const review=lots.map(b=>b.label+' × '+b.n+' · '+b.price*b.n+' coins').join('\n');
    book82('Sell all seasonal crops?',review+'\n\nThis includes ingredients for queued recipes. Seeds and other goods stay in storage.',[
     ['Sell all '+lots.length+' crates · +'+total+' coins',()=>{
-     if(lots.some(b=>farm[b.k]!==b.n))return crates17(back);
-     for(const b of lots)farm[b.k]=0;
+     if(lots.some(b=>farm[b.k]+farm[b.bin]!==b.n))return crates17(back);
+     for(const b of lots)farm[b.k]=farm[b.bin]=0;
      farm.coins+=total;save();crates17(back)
     },'sellAll49'],
     ['Keep my crops',()=>crates17(back),'keep49']
    ],()=>crates17(back))
   },'review49'])
  }
- book82('Harvest crates',rows.length?'Martha collects from the farm. Choose a crate to sell, compost or save seed.':'Empty · harvest a seasonal crop first.',rows,back)
+ if(lots.length)rows.push(['Move harvest · '+stored56()+'/96 stored',()=>transfer56(()=>crates17(back)),'moveStore56']);
+ book82('Harvest crates',rows.length?'Totals include stored produce. '+'Martha collects from the farm. Choose a crate to sell, compost or save seed.':'Empty · harvest a seasonal crop first.',rows,back)
 }
 function equipment17(){
  task();
@@ -183,7 +193,7 @@ function almanac17(){
  ],()=>{openMenu('play');farmBook()})
 }
 function guide17(index){
- const lines=crops17.map((c,i)=>c&&c[1]===index?c[0]+' · '+farm['packet17_'+i]+' packets · '+c[3]+' coins · '+c[4]+' × '+c[8]+' picks':'').filter(Boolean);
+ const lines=crops17.map((c,i)=>c&&c[1]===index?c[0]+' · '+farm['packet17_'+i]+' packets · '+c[3]+' coins · '+c[4]+' × '+c[8]+' picks · '+use56(c):'').filter(Boolean);
  book82(calendarConfig.seasons[index]+' crops',lines.join('\n')+'\n\nRotate varieties to restore soil. Repeating one reduces fertility. Compost raises fertility by two. Water, soil at 3+, compost and mastery 12 each add one grade. Weeds take one away.\nNormal ×1 · Silver ×1.25 · Gold ×1.5 · Perfect ×2. Unit prices round to the nearest coin.',[['Next season',()=>guide17((index+1)%4),'next17']],almanac17)
 }
 // Rebuild only a changed bed. All plants in one bed share a single draw.
@@ -265,6 +275,7 @@ function machinery17(){
  if(farm.harvester17)rows.push(['Harvest ripe beds · '+ready.length,ready.length?()=>{
   let picked=0;
   for(const s of ready){
+   if(!crop17(s)||dueIn('grainTime'+s))continue;
    const c=crop17(s),key='crate17_'+farm['crop17'+s]+'_'+grade17(s);
    if(farm[key]+c[4]>24)continue;
    reapBed17(s);picked++
@@ -276,8 +287,8 @@ function machinery17(){
   if(!c||!eligible17(c))return;
   const cost=Math.max(0,open.length-farm['packet17_'+i])*c[3];
   rows.push(['Sow '+c[0]+' · '+cost+' coins',farm.coins>=cost?()=>{
-   book82(c[0],open.map(fieldName17).join('\n')+'\nUses stored packets first. Remaining cost '+cost+' coins.',[['Sow all '+open.length+' fields',()=>{
-    if(farm.coins<cost)return;
+   book82(c[0],open.map(fieldName17).join('\n')+'\n'+plantInfo56(c,Math.round(c[2]*(1-.04*farm.shovel)))+'\nUses stored packets first. Remaining cost '+cost+' coins · no stamina.',[['Sow all '+open.length+' fields',()=>{
+    if(farm.coins<cost||!eligible17(c)||cost!==Math.max(0,open.length-farm['packet17_'+i])*c[3]||open.some(s=>farm['plot'+s]!==2||farm['grainTime'+s]))return;
     for(const s of open)sowBed17(s,i);
     task();refreshFarm();save();almanac17()
    },'batch17']],machinery17)

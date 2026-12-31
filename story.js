@@ -152,6 +152,7 @@ function field(){
  if(!farm.readyAt){
   if(!farm.seeds)return say('Turnip bed','Get seeds at Martha’s stall. If you have nothing left, ask Elias for a spare.');
   return activity83('sow',points[7][1],points[7][2],()=>{
+  if(farm.readyAt||!farm.seeds||farm.turnSoil)return;
   farm.seeds--;farm.tended=false;farm.readyAt=clock.elapsed+GROW;showCrop();
   return say('Sown  ·  Early turnips','You pat the soil into eight small mounds. Harvest in 3 h 20 min. Water once for free, wait, or sleep in the cottage.')})
  }
@@ -173,6 +174,7 @@ function field(){
  if(farm.turnips>16)return say('Storage full','The row is safe here. Sell '+(farm.turnips-16)+' more turnips to make room for eight.');
  const dried=farm.stage>=9&&farm.seeds<24;
  return activity83('harvest',points[7][1],points[7][2],()=>{
+ if(!farm.readyAt||farm.readyAt>clock.elapsed||farm.turnips>16)return;
  specialHarvest(farm.tended);farm.turnips+=8;if(dried)farm.seeds++;farm.harvests++;farm.turnSoil=true;farm.readyAt=0;farm.tended=false;showCrop();
  say('Harvest  ·  +8 turnips'+(dried?'  ·  +1 seed packet':''),'You brush the soil from eight roots and stack them in farm storage. Martha buys fresh turnips at the striped stall.')})
 }

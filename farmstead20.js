@@ -54,11 +54,11 @@ function animal18(i){
  if(!farm[born])buttons.push(['Adopt · '+cost+' coins',farm.coins>=cost?act(()=>{farm.coins-=cost;farm[born]=day69()}):null,'adopt18']);
  else{
  buttons.push(['Call me '+(farm[name]?n:m),act(()=>farm[name]=1-farm[name]),'name18'],
- [farm[pet]===day69()?'Already brushed':'Brush · +1 bond',farm[pet]!==day69()?act(()=>{farm[pet]=day69();farm[bond]=Math.min(5,farm[bond]+1)}):null,'pet18']);
- if(adult)buttons.push([!farm[due]?'Feed & water · '+time+' min':dueIn(due)?dueIn(due)+' min left':farm[stock]+count>24?'Storage full':'Collect × '+count,!farm[due]?act(()=>farm[due]=dueAfter(time)):!dueIn(due)&&farm[stock]+count<=24?act(()=>{farm[due]=0;farm[stock]+=count}):null,'feed18']);
+ [farm[pet]===day69()?'Already brushed':'Brush · +1 bond',farm[pet]!==day69()?act(()=>{if(farm[pet]===day69())return;record56(i+3,'brush');farm[pet]=day69();farm[bond]=Math.min(5,farm[bond]+1)}):null,'pet18']);
+ if(adult)buttons.push([!farm[due]?'Feed & water · '+time+' min':dueIn(due)?dueIn(due)+' min left':farm[stock]+count>24?'Storage full':'Collect × '+count,!farm[due]?act(()=>{if(farm[due])return;farm[due]=dueAfter(time);record56(i+3,'fed')}):!dueIn(due)&&farm[stock]+count<=24?act(()=>{if(!farm[due]||dueIn(due)||farm[stock]+count>24)return;record56(i+3,'gather',count);farm[due]=0;farm[stock]+=count}):null,'feed18']);
  buttons.push(['Sell one · '+price+' coins',farm[stock]?act(()=>{farm[stock]--;farm.coins+=price}):null,'sell18'])
  }
- book82(kind+' · '+(farm[name]?m:n),trait+' · '+item+' '+farm[stock]+'/24\n'+(farm[born]?(adult?'Adult':'Young · grows tomorrow')+' · Bond '+farm[bond]+'/5':'Raise from young to adult in one day.')+'\nBrush daily for double produce at bond 4.',buttons,pasture18)
+ book82(kind+' · '+(farm[name]?m:n),trait+' · '+item+' '+farm[stock]+'/24\n'+(farm[born]?(adult?'Adult':'Young · grows tomorrow')+' · Bond '+farm[bond]+'/5':'Raise from young to adult in one day.')+'\nBrush daily for double produce at bond 4.\n'+log56(i+3),buttons,pasture18)
 }
 const flock18=[];
 function model18(i){return pasture455(i)}
@@ -136,7 +136,7 @@ function draw19(){
 }
 function bins20(n){
  const crop=crops17.findIndex(a=>a?.[0]===n),animal=herd18.findIndex(a=>a[3]===n),made=recipes20.findIndex(a=>a[0]===n);
- return crop>0?grades17.map((_,g)=>'crate17_'+crop+'_'+g):[animal>=0?'stock18_'+animal:made>=0?'made20_'+made:n]
+ return crop>0?grades17.flatMap((_,g)=>['crate17_'+crop+'_'+g,'store56_'+crop+'_'+g]):[animal>=0?'stock18_'+animal:made>=0?'made20_'+made:n]
 }
 function craft20(){
  book82('Made by Hand','One batch per station · timers run during farm time.\nSeasonal recipes use the lowest grade first.',[...machines20.map((n,i)=>{
@@ -149,27 +149,30 @@ function station20(i,returnPage=craft20){
  if(!farm[built])buttons.push(['Build · 20 coins + 3 wood',farm.wood>=3&&farm.coins>=20?()=>{farm.wood-=3;farm.coins-=20;farm[built]=true;commit20(again)}:null,'build20']);
  else if(j){
  const key='made20_'+(j-1);
- buttons.push([recipes20[j-1][0]+' · '+(dueIn(end)?dueIn(end)+' min':farm[key]>=24?'Storage full':'Collect'),!dueIn(end)&&farm[key]<24?()=>{farm[key]++;farm[k]=farm[end]=0;commit20(again)}:null,'collect20'])
+ buttons.push([recipes20[j-1][0]+' · '+(dueIn(end)?dueIn(end)+' min':farm[key]>=24?'Storage full':'Collect'),!dueIn(end)&&farm[key]<24?()=>{if(readyCraft56(i)!==j)return;farm[key]++;farm[k]=farm[end]=0;commit20(again)}:null,'collect20'])
  }else recipes20.forEach(([n,s,items,min,price],r)=>{
  if(s!==i)return;
- let ok=true;
+ let ok=true;const missing=[];
  const bill=Object.entries(items).map(([item,q])=>{
- const keys=bins20(item),have=keys.reduce((sum,key)=>sum+farm[key],0);
- if(have<q)ok=false;
- return item+' '+have+'/'+q
+ const need=need56(item,q);
+ if(need.have<q){ok=false;missing.push(need)}
+ return need.line
  });
- buttons.push([n+(full49(r)?' · Storage full': ' · '+min+' min · '+price+'c — '+bill.join(', ')),ok&&!full49(r)?()=>{
+ buttons.push([n+(full49(r)?' · Storage full': ' · '+min+' min · '+price+'c · '+farm['made20_'+r]+'/24 stored — '+bill.join(', ')),ok&&!full49(r)?()=>{
  const started=start25(r,true);commit20(again);
  if(started&&prefs.captions55){
   const p=by('counter').querySelector('p');
   if(p)p.prepend(machines20[i]+' starts · '+n+' in '+min+' min. ')
  }
- }:null,'make20_'+r])
+ }:null,'make20_'+r]);
+ for(const need of missing)buttons.push(['Find '+need.name+' · need '+(need.q-need.have),()=>source56(need.name,again),'find56_'+r+'_'+missing.indexOf(need)])
  });
  if(farm[built]&&(j?full49(j-1):recipes20.some((a,r)=>a[1]===i&&full49(r))))
   buttons.unshift(['Make space · Finished goods',()=>shelf20(again),'space49']);
  if(farm[built]&&farm.hub24)buttons.push([farm['repeat24_'+i]?'Queued × '+farm['repeat24_'+i]+' · '+status25(i):'Repeat batches',()=>queue25(i),'repeat25']);
- book82(machines20[i],!farm[built]?'Build this station once. You have '+farm.wood+' wood.':j?'Auto-packing uses one charge when enabled. Otherwise collect here.':'Start a batch · ingredients shown as owned / needed.',buttons,returnPage)
+ if(farm['repeat24_'+i]&&(farm.pause24||!farm.fuel24))buttons.unshift(['Restore power',hub24,'refuel56']);
+ const preview=j?'Output · '+farm['made20_'+(j-1)]+'/24 stored · '+(full49(j-1)?'Free one space':'One space needed')+'\n':'';
+ book82(machines20[i],preview+(!farm[built]?'Build this station once. You have '+farm.wood+' wood.':j?'Auto-packing uses one charge when enabled. Otherwise collect here.':'Start a batch · available / needed. Shop reservations excluded.')+(farm['repeat24_'+i]?'\n'+nextBatch56(i):''),buttons,returnPage)
 }
 function shelf20(back=craft20){
  const buttons=[],again=()=>shelf20(back);

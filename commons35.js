@@ -64,7 +64,7 @@ function inventory34(k,title,summary,choices){
   rows.push([name+' × '+farm[key]+' / 24'+(held?' · '+held+' listed':''),()=>storage54(key,name,held),'stack34_'+i])
  }
  crops17.forEach((c,i)=>{if(i)grades17.forEach((g,j)=>{
-  const n=farm['crate17_'+i+'_'+j];if(n){rows.push([c[0]+' · '+g+' × '+n+' / 24',()=>storage54('crate17_'+i+'_'+j,c[0]+' · '+g),'crate34_'+i+'_'+j]);groups.push(1)}
+  const n=farm['crate17_'+i+'_'+j],held=farm['store56_'+i+'_'+j];if(n||held){rows.push([c[0]+' · '+g+' × '+n+' / 24'+(held?' · '+held+' in store':''),()=>storage54('crate17_'+i+'_'+j,c[0]+' · '+g),'crate34_'+i+'_'+j]);groups.push(1)}
  })});
  for(let i=1;i<=3;i++)if(!groups.includes(i)){rows.push(['Nothing stored yet',null,'empty34_'+i]);groups.push(i)}
  panel(k,title,summary,rows);

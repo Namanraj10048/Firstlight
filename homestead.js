@@ -49,7 +49,9 @@ function farmDone(name,line,cost=0){
 }
 function canWork(cost){
  if(energy>=staminaCost(cost))return true;
- say('Time for a break','This task takes '+staminaCost(cost)+' stamina. Press F for food, or rest in the cottage. You can always walk home.');
+ farmPanel('Time for a break','You need '+staminaCost(cost)+' stamina and have '+Math.floor(energy*10)/10+'. Eat from your basket or rest in the cottage.',[
+  ['Lunch basket',pantry,'lunch56'],...(!indoors&&!farm.region?[['Find the cottage',()=>track82(3),'bed56']]:[])
+ ]);
  return false
 }
 function careLabel(k){
@@ -64,6 +66,8 @@ function tendAnimal(index){
   for(const [bit,label] of [[1,k==='eggs'?'Scatter grain':'Offer hay'],[2,'Fill water bowl']]){
    buttons.push([bits&bit?(bit===1?'Fed':'Watered'):label,bits&bit?null:()=>{
     const give=()=>{
+    if(farm[care]&bit)return;
+    if(bit===1)record56(index,'fed');
     farm[care]|=bit;
     if(farm[care]===3)farm[timer]=dueAfter(minutes);
     refreshFarm();save();tendAnimal(index)
@@ -75,14 +79,16 @@ function tendAnimal(index){
   buttons.push([verb+' · +'+qty,()=>{
    if(farm[k]+qty>24)return say('Storage full','Make space for '+qty+' '+k+'. Your produce will wait.');
    if(!canWork(3))return;
-   begin86(tool==='bucket'?'milk':tool?'shear':'eggs',0,0,()=>{if(tool)useTool(tool);
+   begin86(tool==='bucket'?'milk':tool?'shear':'eggs',0,0,()=>{
+   if(farm[timer]===0||dueIn(timer)||farm[k]+qty>24)return;
+   if(tool)useTool(tool);record56(index,'gather',qty);
    farm["friend18_"+index]=Math.min(5,farm["friend18_"+index]+1);farm[k]+=qty;farm[care]=farm[timer]=0;
    farmDone(name,'You collect '+qty+' '+k+'. Feed and water '+name+' again to begin another cycle.',3)
   })},'collectGoods'])
  }
  if(!index)buttons.push(['Brush Buttercup',()=>care84(0,true,()=>tendAnimal(0)),'brush84']);
- farmPanel(name,careLabel(k)+'  ·  '+farm[k]+' / 24 '+k+' stored\n'+
- (tool?toolName(tool)+' · ':'')+qty+' '+k+' per '+minutes+' game minutes. '+(bits===3?'Collection costs '+staminaCost(3)+' stamina.':'Feed and fresh water are free from the farm.'),buttons)
+ farmPanel(name,((bits&1)?['Hay eaten','Grain scattered','Hay nibbled'][index]+' · ':'')+careLabel(k)+'  ·  '+farm[k]+' / 24 '+k+' stored\n'+
+ (tool?toolName(tool)+' · ':'')+qty+' '+k+' per '+minutes+' game minutes. '+(bits===3?'Collection costs '+staminaCost(3)+' stamina.':'Feed and fresh water are free from the farm.')+'\n'+log56(index),buttons)
 }
 function farmBook(){
  if(screen!=='play'||!by('bubble').hidden)return;
@@ -176,7 +182,7 @@ function grainPlot(j){
  if(crop17(plots83[j-1]))return tend17(plots83[j-1]);
  const [name,x,z]=field88(j),suffix=plots83[j-1],plot='plot'+suffix,timer='grainTime'+suffix,wet='wateredGrain'+suffix;
  let type='water';
- const left=dueIn(timer),qty=6+farm.shovel;
+ const left=dueIn(timer),qty=6+farm.shovel,stamp=farm[timer],stage=farm[plot];
  let label,cost=0,action;
  if(farm[plot]<2){
   const k=farm[plot]?'shovel':'pickaxe';cost=8-farm[k];type=k;
@@ -191,13 +197,13 @@ function grainPlot(j){
   type='harvest';label='Harvest '+qty+' wheat';cost=4;
   action=()=>{specialHarvest(farm[wet]);farm.wheat+=qty;farm.straw17=Math.min(99,farm.straw17+1);farm[plot]=farm.plough17?2:1;farm['soil17'+suffix]=Math.min(4,farm['soil17'+suffix]+1);farm['last17'+suffix]=0;farm[timer]=0;farm[wet]=false;return 'Bake bread in the lunch basket or sell wheat at the market.'}
  }
- farmPanel(name,(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free.',[
+ farmPanel(name,(left?left+' game minutes remaining. ':'')+farm.wheat+'/24 wheat stored. Seed is free. '+qty+' per harvest · 300 min before watering.',[
   ...(farm[plot]===2&&!farm[timer]&&farm.gift?[
    ['Plant seasonal crops',()=>menu17(suffix),'seasonSow17'],soilRow17(suffix)
   ]:[]),
   [label+(workTimes83[type]?' · '+range86(type)+'':'')+(cost?' · '+staminaCost(cost)+' stamina':''),action?()=>{
    if(farm[timer]&&!left&&farm.wheat+qty>24)return say('Storage full','Use or sell wheat first. The grain will wait.');
-   if(canWork(cost))activity83(type==="harvest"?"reap":type,x,z,()=>farmDone(name,action(),cost))
+   if(farm[timer]===stamp&&farm[plot]===stage&&canWork(cost))activity83(type==="harvest"?"reap":type,x,z,()=>{if(farm[timer]===stamp&&farm[plot]===stage)farmDone(name,action(),cost)})
   }:null,'grainAction']
  ])
 }
