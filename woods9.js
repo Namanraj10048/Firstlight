@@ -122,7 +122,7 @@ function build9(w){
   const [name,x,z]=sites9[i],m=resident8(name,j?8:7,j?'b25647':'27776b',portMask);
   m.position.set(x,0,z);m.rotation.y=j?-2:2;layers8.push(m);sign8(name,x,2.32,z,1.35,'245341',portMask);return m
  });
- for(const [label,x,z,h] of [['Hollow oak',-3,101.99,2.5],['Veil Falls',-18,118,3.4],['Echo cave',18,113.9,3.7],['Ancient ruins',0,113,4.95]])sign8(label,x,h,z,2.68,'214b46',portMask);
+ for(const [label,x,z,h] of [['Hollow oak',-3,101.65,2.5],['Veil Falls',-18,118,3.4],['Echo cave',18,113.9,3.7],['Ancient ruins',0,113,4.95]])sign8(label,x,h,z,2.68,'214b46',portMask);
  w.ball(-3,.53,102.15,1.2,1.59,.49,'352219');
  for(let i=0;i<3;i++)w.disc(0,.22*i,116,1.29-i*.19,.23,1.29-i*.19,i===1?'4c736f':'c5b68a');
  w.ball(0,.66,116,.52,.51,.52,'f6bb41');
@@ -252,7 +252,7 @@ function loop9(w){
  }
  for(const [x,z] of outer9){
   w.disc(x,0,z,.79,4.58,.79,'624133');
-  for(let j=0;j<3;j++)w.ball(x,2.67+j*1.22,z,4.7-j,3.48,4.7-j,j===0?'275c44':j===1?'43834b':'74a846')
+  for(let j=0;j<3;j++)foliage53(w,x,2.67+j*1.22,z,2.25-j*.46,3.43,x+z+j,j===0?'275c44':j===1?'43834b':'74a846',16)
  }
  for(let j=0;j<155;j++){
   const x=-28+7*Math.sin(j*2.24),z=173+6*Math.cos(j*1.31);

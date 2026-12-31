@@ -142,7 +142,7 @@ function buildTown(){
  for(let j=0;j<24;j++){
   const x=-11+j*1.45,z=36+Math.sin(j*5)*1.14;
   w.disc(x,0,z,.34,2.1,.34,w.timber);
-  w.ball(x,1.26,z,3.31,3.4+1.46*Math.sin(j*3),3.35,[w.pine,'679b42','8aba46'][j%3])
+  foliage53(w,x,1.26,z,1.87,3.4+1.46*Math.sin(j*3),j,[w.pine,'679b42','8aba46'][j%3],18)
  }
  for(let j=0;j<48;j++){
   const t=j*.131,x=-5.1+4.66*Math.cos(t),z=22.7+3.76*Math.sin(t);
@@ -177,7 +177,7 @@ function buildTown(){
  for(let j=0;j<4;j++){
   const g=workshop();
   if(j===2){barn31(g);barn455(g)}else if(j===1){
-   g.disc(10,0,19,.49,2.5,.53,w.oak);g.ball(10,1.55,19,3.43,2.76,3.22,'639335');
+   broadleaf53(g,10,19,.93,2);
    for(let k=0;k<15;k++)g.ball(10+1.44*Math.sin(k*3),2.35+.71*Math.cos(k*4),19+1.4*Math.cos(k*3),.21,.24,.2,w.red)
   }else if(j===3){
    continue

@@ -7,6 +7,7 @@ planting.Martha=[[10,0,2.84,.02,1.24]];
 let lanterns,records,stages=[],lastStage=-1;
 function marketScene(){
  const {box,ball,disc,solid,flowers,legs,pot,finish,timber,oak,edge,dark,cream,pine,blue,red,gold,ink,anchor}=placedWorkshop();
+ const awning53=workshop();
  anchor(10,2.84);
  for(const x of [8.28,11.72])for(const z of [1.99,3.71]){
   box(x,0,z,.122,2.54,.122,oak);
@@ -15,10 +16,13 @@ function marketScene(){
  }
  for(let j=-5;j<=5;j++){
   const x=10+j*.337,c=j%2?'cc4030':'fff1bd';
-  for(let k=0;k<10;k++)box(x,2.31+.38*Math.sin(k*Math.PI/9),1.71+k*.261,.35,.17,.285,c);
+  // Rolled canvas with a stitched selvage, continuous from back rail to valance.
+  awning53.form(Array.from({length:17},(_,k)=>[4.55+k*.148,10+x,2.39+.38*Math.sin(k*Math.PI/16),.169,.042]),c,true,.36,12,
+   (p,a,k,u,v)=>{p[1]-=.038*(1-u*u);return .94+.045*Math.cos(a*4)});
   box(x,2.14,4.08,.347,.29,.094,c);
   ball(x,2.03,4.08,.34,.21,.1,c)
  }
+ sunrise53(awning53,20,.28,6.87,.52);awning53.finish('Market canvas');
  box(10,.03,3.65,3.23,.68,.64,timber);
  for(let i=-7;i<=7;i++)box(10+i*.211,.11,3.976,.201,.53,.05,i%2?blue:pine);
  box(10,.65,3.68,3.36,.104,.81,edge);

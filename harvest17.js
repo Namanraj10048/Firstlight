@@ -351,11 +351,18 @@ function plant452(w,c,phase,x,z,h,id){
    }
   }
  }else if(kind==='head'){
+  if(name==='Cabbages'){
+   bulb(x,.22,z,.167*k,.265*k,ripe?'bdea72':'769b34',[[0,.5],[.28,1],[.65,.95],[.89,.7],[1,.15]],7,.047)
+  }
   if(name==='Cauliflower'){
    bulb(x,.241,z,.165*k,.24*k,ripe?colour:'81a834',[[0,.58],[.23,.95],[.53,1],[.78,.88],[.924,.61],[1,.19]],10,.056)
   }
   for(let i=0;i<12;i++){
-   const t=2.4*i+a,r=.154-.006*i;
+   const t=2.4*i+a,r=(name==='Spinach'?.21:.16)-.006*i;
+   if(curl)for(let l=1;l<5;l++)for(const side of [-1,1]){
+    const v=l*.21*k;
+    w.blade(x+r*v*Math.sin(t),.2+i*.011+.34*v,z+r*v*Math.cos(t),t+side*1.15,.071*k,.067*k,.036*k,l%2?'285c3f':'529b45')
+   }
    w.blade(x,.201+i*.011,z,t,r*k,(curl?.34:name==='Spinach'?.24:.213)*k,(curl?.072:.107)*k,i%3?name==='Cauliflower'?'618d38':colour:'44792e');
    w.blade(x,.202+i*.011,z,t,r*k*.91,(curl?.34:name==='Spinach'?.24:.213)*k+.009,.008,'a4be57')
   }
@@ -371,11 +378,13 @@ function plant452(w,c,phase,x,z,h,id){
    w.form([[Y-.022,X,Z,.016,.014],[Y+.058,X,Z,.036,.028],[Y+.151,X+.013,Z,.022,.019],[Y+.22,X+.022,Z,.003,.003]],ripe?colour:'a2b33a',false,.84,10)
   }
  }else if(name==='Leeks'){
+  for(let j=-2;j<=2;j++)w.blade(x,.38,z,a+j*1.58,.17*k,.61*k,.043*k,j%2?'308967':'4a9954');
   bulb(x,.162,z,.064,.414*k,colour,[[0,.86],[.22,1],[.86,.61],[1,.4]])
  }else{
   for(const s of [-1,1]){
    const X=x+s*.078,Y=y-.318*k+(s>0?.036:-.071),corn=kind==='corn',pepper=name==='Chillies';
-   const R=(corn?.068:pepper?.034:.045)*k;
+   const R=(corn?.068:pepper?.034:name==='Cucumber'?.066:.039)*k;
+   if(name==='Peas')for(let i=0;i<5;i++)w.solid(X+.026*s,Y+.052*i+.036,z-.019,.075*k,.078*k,.065*k,ripe?'a6d935':'7db437',[[0,.36],[.5,1],[1,.41]])
    const rows=[[0,.13],[.12,.66],[.31,.96],[.66,1],[.88,.77],[1,.12]];
    w.form(rows.map(([t,b])=>[Y+t*.31*k,X+s*(corn?t*.086:pepper?.06*(1-t)**2:.027*Math.sin(3*t)),z,b*R,b*R]),ripe?colour:'95b530',false,.94,16);
    if(corn)for(let j=0;j<3;j++)w.blade(X,Y,z,j*1.59+s,.148*k,.162*k,.044*k,'659629');

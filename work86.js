@@ -417,7 +417,8 @@ function fishFrame12(a){
  a.rod.position.copyFrom(hand);a.rod.rotation.set(pitch,y,0);
  const tip=hand.add(new V(s*Math.sin(pitch),Math.cos(pitch),c*Math.sin(pitch)).scale(1.88));
  const bob=V.Lerp(tip,at(-.33+.23*Math.sin(t*4)*pull,.07+.044*Math.sin(t*6)-(bite?.19:0)+Math.max(0,pull-.76)*4,4.3-3.24*pull),cast);
- if(cast===1&&!a.wet){a.wet=true;splash(bob,'92e1ef');water83(true)}
+ if(cast===1&&!a.wet){a.wet=true;ripple87(bob);splash(bob,'92e1ef');water83(true)}
+ if(bite&&!a.biteRipple53){a.biteRipple53=true;ripple87(bob)}
  a.float.position.copyFrom(bob);a.line.position.copyFrom(tip);
  const v=bob.subtract(tip);a.line.scaling.y=v.length();a.line.rotation.set(Math.atan2(Math.hypot(v.x,v.z),v.y),Math.atan2(v.x,v.z),0);
  a.catch.setEnabled(pull>.7);a.catch.position.copyFrom(bob);a.catch.rotation.set(-1,y,.4*Math.sin(t*23));

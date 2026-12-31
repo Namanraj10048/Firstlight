@@ -57,8 +57,8 @@ async function meadow(){
  vec2 v=u-hero.xz;
  vec2 q=vec2(dot(v,sunAxis),dot(v,vec2(-sunAxis.y,sunAxis.x)));
  float reach=length(shadowDir);
- float cast451=.57*shadow(q,vec2(.59*reach,0.),vec2(.56*reach,.21));
- cast451+=.43*shadow(q,vec2(1.13*reach,0.),vec2(.21,.19));
+ float cast451=.78*shadow(q,vec2(.59*reach,0.),vec2(.56*reach,.21));
+ cast451+=.61*shadow(q,vec2(1.13*reach,0.),vec2(.21,.19));
  float breeze=.5+.5*sin(u.x*.45+u.y*.24+time*.31+sin(u.y*.37-time*.15));
  float dapple=sin(u.x*6.+sin(u.y*5.+time))+sin(u.y*7.3+time*.7);
  float rim451=smoothstep(-.03,.065,g.g-g.r);
@@ -73,6 +73,25 @@ async function meadow(){
  g*=1.+.16*(wash451-.5)+.105*(brush451-.5);
  g+=vec3(.078,.061,.036)*stones451*(1.-rim451)*(1.-smoothstep(4.,13.,distance(eye.xz,u)));
  g+=vec3(-.065,.028,-.046)*moss451*rim451;
+ // A worn pair of wheel tracks separated by a ragged grassy crown.
+ float centre53=u.x+.14*sin(1.4*u.y)+.084*(wash451-.5);
+ float main53=1.-smoothstep(1.91,3.02,abs(centre53));
+ main53*=smoothstep(-1.7,1.44,u.y)*(1.-smoothstep(7.8,10.1,u.y));
+ float wagon53=abs(abs(centre53)-1.04);
+ float lane53=abs(abs(u.y-10.26+.18*sin(.89*u.x))-.62);
+ float tracks53=mix(lane53,wagon53,main53);
+ float route53=max(main53,(1.-smoothstep(1.23,1.87,abs(u.y-10.26)))*(1.-smoothstep(17.,19.,abs(u.x))));
+ float earth53=smoothstep(-.03,.08,g.r-g.g);
+ float gap53=smoothstep(.39,.89,wagon53+.35*(wash451-.5)+.19*(brush451-.5));
+ vec3 earthTone53=mix(vec3(.83,.856,.888),vec3(1.01,.992,.947),wash451);
+ g*=mix(vec3(1.),earthTone53,earth53);
+ g*=1.-.105*(1.-smoothstep(.024,.23,tracks53))*route53*earth53;
+ g=mix(g,vec3(.494,.638,.185)*(.72+.41*moss451),gap53*main53*(.25+.57*moss451));
+ vec2 bed53=abs(vec2(abs(u.x)-6.15,u.y-4.68))-vec2(2.31,3.24);
+ float edge53=max(bed53.x,bed53.y);
+ float bank53=1.-smoothstep(-.14,.55,edge53+.16*(brush451-.5));
+ g=mix(g,g*vec3(.66,.56,.6),bank53);
+ ao+=.68*(1.-smoothstep(-.05,.23,edge53));
  float wild31=smoothstep(.0,.35,path)*smoothstep(.01,.23,g.g-g.r+.05);
  g*=mix(vec3(1.,.96,.88),vec3(.82,.97,.77),wild31);
  g*=.975+.036*fleck31+.034*sin(u.x*3.2+cos(3.*u.y))*sin(u.y*2.8+.81*u.x);
@@ -91,8 +110,10 @@ async function meadow(){
    float pool14=sin(u.x*3.7+sin(u.y*4.))+cos(u.y*5.2+sin(u.x*2.));
    float wet14=smoothstep(.87,1.38,pool14+.11*grain14)*(1.-smoothstep(-.2,.16,path));
    float sky14=pow(1.-abs(normalize(eye-p).y),2.);
-   float ring14=sin(length(fract(u*1.8)-.5)*42.-time*9.);
-   g=mix(g,vec3(.44,.61,.68)+.18*sky14+.034*ring14,wet14*.67);
+   vec2 drop53=u*1.87;
+   float t53=fract(time*1.32+grain451(floor(drop53)));
+   float ring14=(1.-smoothstep(.014,.055,abs(length(fract(drop53)-.5)-.45*t53)))*(1.-t53)*3.;
+   g=mix(g,vec3(.44,.61,.68)+.18*sky14+.034*ring14,wet14*.57*season87.w);
  }
  if(season16==1.)g*=vec3(1.1,1.02,.87);
  if(season16==2.)g=mix(g,g*vec3(1.43,.96,.71),smoothstep(-.16,.36,path));
@@ -100,7 +121,8 @@ async function meadow(){
   float snow=smoothstep(-.19,.14,path+.075*grain14);
   g=mix(g*vec3(.9,.89,.98),vec3(.87,.931,.988)+.025*dapple+.025*grain14,.22+.74*snow);
  }
- g*=1.-.42*shadowWeight*shadow(u,hero.xz+vec2(.37,-.28),vec2(.47,.29));
+ g*=1.-.38*shadowWeight*shadow(u,hero.xz+shadowDir*.32,vec2(.37,.28));
+ g*=1.-.28*contact451*shadow(u,hero.xz,vec2(.28,.19));
  g*=1.-.34*shadowWeight*shadow(u,vec2(1.65,-.9),vec2(.48,.26));
  g*=light-min(max(contact451,shadowWeight),contact451*ao+shadowWeight*cast451)*vec3(.703,.615,.35);
  g*=field454(p)*mix(vec3(1.025,1.,.97),vec3(.91,.963,1.055),season87.w);
@@ -133,7 +155,7 @@ async function meadow(){
  c+=vec3(.84,.88,1.)*night*(.25*exp(-moon*9.)+1.-smoothstep(.029,.032,moon));
  vec2 uv=n.xz/(max(.08,n.y)+.17)*1.6+vec2(air87.x*.016,0.);
  float v=.61*clouds(uv)+.26*clouds(uv*2.37)+.13*clouds(uv*5.1);
- float amount=smoothstep(.5,.69,v+.17*air87.z)*smoothstep(.01,.21,n.y);
+ float amount=smoothstep(.475,.625,v+.044*clouds(uv*9.1)+.18*air87.z)*smoothstep(.008,.17,n.y);
  vec3 wool=mix(vec3(.84,.88,.95),vec3(1.,.99,.91),smoothstep(.55,.74,v))*tint;
  c=mix(c,wool*(1.-.64*night)*(.94+.085*smoothstep(.45,.8,v)),amount*.88);
  float rim14=4.*amount*(1.-amount);
@@ -163,7 +185,9 @@ let treeGrid,cache='',treeTime=0;
 function makeTreeGrid(type){
  const mesh=lib.OrchardTree.meshes[0],v=Float32Array.from(mesh.getVerticesData('position')),idx=mesh.getIndices();
  for(let i=0;i<v.length;i+=3){
-  const [sx,sy,sz]=treeScale452(type,v[i+1]);v[i]*=sx;v[i+1]*=sy;v[i+2]*=sz
+  const [sx,sy,sz]=treeScale452(type,v[i+1]);const a=clamp((v[i+1]-1.38)*.48,0,1),t=a*a*(3-2*a);
+  v[i]=v[i]*sx+t*[-.17,.19,.065][type];v[i+2]*=sz;
+  v[i+1]=v[i+1]*sy+t*v[i+2]*[.12,-.05,-.16][type]
  }
  const grid=new Uint8Array(48*48*56);
  for(let i=0;i<idx.length;i+=3){

@@ -79,11 +79,18 @@ function sign8(label,x,y,z,width,color,mask=0x0fffffff){
  c.font='bold 45px Georgia';c.fillStyle='#fff3cc';c.textAlign='center';c.fillText(label,256,73,468);tex.update();
  const mat=new B.StandardMaterial(label,scene);mat.disableLighting=true;mat.emissiveTexture=tex;mat.backFaceCulling=false;
  m.material=mat;m.position.set(x,y,z);m.billboardMode=B.Mesh.BILLBOARDMODE_Y;m.layerMask=mask;
+ // Right-handed Y billboards turn their backs to some cameras. Orient the printed face explicitly.
+ const turn=scene.onBeforeRenderObservable.add(()=>{
+  if((!m.face53&&m.billboardMode!==B.Mesh.BILLBOARDMODE_Y)||!m.isEnabled()||!m.isVisible)return;
+  m.billboardMode=B.Mesh.BILLBOARDMODE_NONE;m.face53=true;
+  m.rotation.y=Math.atan2(camera.position.x-m.position.x,camera.position.z-m.position.z)
+ });
+ m.onDisposeObservable.add(()=>scene.onBeforeRenderObservable.remove(turn));
  if(mask===portMask)layers8.push(m);else signList8.push(m);return m
 }
 function crossroads8(){
  const w=workshop();
- w.box(.68,1.46,12.29,.1,.41,.1,w.timber);
+ // The crossroads light is waist high. Its direction boards are floating UI.
  sign8('← Western Market',.68,2.73,12.29,2.65,'993f2c');
  sign8('East Market →',.68,2.1,12.29,2.53,'22574e');
  sign8('Western Market',-19,3.15,10.26,3.58,'973b29');
@@ -92,10 +99,10 @@ function crossroads8(){
  sign8('Lantern Row',4,2.36,23,2.52,'2b5b4d');
  for(let j=0;j<12;j++)for(const s of [-1,1]){
   const x=-12-j*.94,z=10.27+s*(5.8+.35*Math.sin(j));
-  w.ball(x,0,z,1.64,1.12,1.64,j%2?'638e45':'568340');
-  if(j%3===1){w.disc(x,0,z,.41,2.16,.41,w.oak);w.ball(x,1.36,z,3,2.9,3,'649540')}
+  foliage53(w,x,-.04,z,.79,.9+.21*Math.sin(j),j,j%2?'638e45':'568340',15);
+  if(j%3===1)broadleaf53(w,x,z,.74+.17*Math.sin(j*3.5+s),j+s)
  }
- for(let j=0;j<6;j++)w.ball(-26,0,6+j*1.63,3,4,3,'679440');
+ for(let j=0;j<6;j++)foliage53(w,-26,0,6+j*1.63,1.55,2.9+.55*Math.cos(j*2.4),j,'679440');
  w.finish('West hedgerow')
 }
 // Each resident has an independent hierarchy. Geometry is shared until a tint or gesture changes it.

@@ -128,7 +128,7 @@ function facade85(g,j){
  if(j===1){
   for(let k=0;k<9;k++){
    const a=k*.698,x=10+1.14*Math.sin(a),z=19+1.14*Math.cos(a);
-   g.ball(x,1.65+.19*Math.sin(k*4),z,1.69,1.97,1.72,k%2?'548c24':'77a625');
+   foliage53(g,x,1.63+.17*Math.sin(k*4),z,.88,1.78,k,k%2?'548c24':'77a625');
    for(let s=0;s<3;s++){
     const b=a+s*.29,r=1.84+.07*Math.cos(s);
     const u=10+r*Math.sin(b),v=19+r*Math.cos(b),y=1.94+.34*s+.1*Math.sin(k);
@@ -136,7 +136,7 @@ function facade85(g,j){
     g.ball(u+.048,y+.24,v,.138,.053,.082,'41831d')
    }
   }
-  g.ball(10,3.17,19,2.73,1.54,2.69,'79a936');return
+  return
  }
  if(j===3)return;
  const x=j?18:14,z=j?21:24,c=j?'84271c':'0f6859',trim=j?'ffde98':'e4f7cf';
@@ -243,24 +243,7 @@ function chestnut85(){
  refine455(r,(94016-limbs.reduce((a,m)=>a+m.getTotalIndices()/3,0))/(r.getTotalIndices()/3));
  return r
 }
-function pine85(w,i){
- const bark='54291b';
- w.solid(0,0,0,1.12,6,.99,bark,[[0,1],[.26,.79],[.84,.49],[1,.18]],true);
- for(let k=0;k<7;k++){
-  const a=k*.898;
-  w.ball(.39*Math.sin(a),-.38,.39*Math.cos(a),.43,1.15,.39,k%2?'783c20':'60361c');
-  w.ball(.365*Math.sin(a),.28,.365*Math.cos(a),.118,2.33,.126,'804327')
- }
- for(let j=0;j<5;j++){
-  const rad=(4.3-j*.55)*(.89+.042*(i%4)),y=2+j*1.03;
-  const col=['0f4439','126050','21805b','38905b','63ae57'][j];
-  w.solid(0,y,0,rad,2.84,rad,col,[[0,.69],[.1,1],[.45,.69],[1,.045]],true);
-  for(let k=0;k<6;k++){
-   const a=k*1.047+j*1.89+i;
-   w.ball(rad*.35*Math.sin(a),y-.18+.17*Math.sin(k*9),rad*.35*Math.cos(a),rad*.385,1.03,rad*.374,col)
-  }
- }
-}
+function pine85(w,i){pine53(w,i)}
 function region85(w,r){
  const forest=r===2;
  if(forest){

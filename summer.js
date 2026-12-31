@@ -23,51 +23,51 @@ function summer(){
  const round=[.01,.76,1,.87,.01],green=[.086,.38,.025],gold=[1,.51,.015];
  function leaf(x,y,z,a,l,h,w,c,curve){
   for(let j=0;j<=4;j++){
-   let t=j/4,b=w*Math.sin(.15+t*2.98),u=x+l*t*Math.cos(a),v=z+l*t*Math.sin(a),Y=y+h*t+curve*Math.sin(Math.PI*t);
+   let t=j/4,b=w*Math.sin(.07+t*3.06)*(.9+.16*Math.sin(5*t+a)),u=x+l*t*Math.cos(a),v=z+l*t*Math.sin(a),Y=y+h*t+curve*Math.sin(Math.PI*t);
    for(let i=-1;i<=1;i++){
-    const q=point(u+i*b*Math.sin(a),Y+(i===0?b*.36:0),v-i*b*Math.cos(a),c,.42+t*.72+(i===0?.17:0));
+    const q=point(u+i*b*Math.sin(a),Y+(i===0?b*.35:i*b*.25*Math.sin(a+t*4)),v-i*b*Math.cos(a),c,.31+t*.85+(i===0?.24:0));
     if(i>-1&&j)quad(q-4,q-1,q,q-3)
    }
   }
  }
  for(let [x,y,z,a,k] of planting.Turnip){
   if(x>0){
-   const H=(1.34+rand()*.39)*(x<5?.78:1);
+   const H=(1.39+rand()*.43)*(x<5?.86:1);
    shape(x,y,z,.024,H,green,[1,.84,.2],6);
-   for(let j=0;j<8;j++)leaf(x,y+H*(.1+j*.103),z,a+j*2.94,.32+rand()*.21,.062+j*.031,.084,[.12,.42+rand()*.19,.023],.18);
+   for(let j=0;j<8;j++)leaf(x,y+H*(.1+j*.103),z,a+j*2.94,.37+rand()*.21,.042+j*.037,.112,[.102,.36+rand()*.23,.019],.22);
    for(let d of [-1,1]){
     let u=x+d*.045,v=y+H*(d===1?.52:.32);
     const keep=seed,rows=11;
     for(let j=0;j<rows;j++)for(let i=0;i<12;i++){
      const t=j/(rows-1),angle=tau*i/12+.03*j;
-     const r=.077*Math.pow(Math.sin(.12+t*2.99),.48)*(1.14-.25*t);
+     const r=.084*(1+.047*Math.cos(5*j))*Math.pow(Math.sin(.12+t*2.99),.48)*(1.14-.25*t);
      const X=u+d*.134*t+r*Math.sin(angle),Z=z+r*Math.cos(angle);
-     const q=point(X,v+t*.371,Z,j===10?[.77,.308,.017]:gold,.97+.07*Math.sin(13*i+j*4));
+     const q=point(X,v+t*.371,Z,j===10?[1,.66,.082]:gold,.85+.15*t+.12*Math.sin(3*i+j*4));
      if(j){const e=i?q-1:q+11;quad(e-12,e,q,q-12)}
      if(i%2===0&&j>1&&j<10){
-      const shade=.84+.12*Math.sin(j*15+i);
+      const shade=.70+.11*Math.sin(j*15+i);
       col[q*4+1]*=shade
      }
     }
     seed=keep;for(let q=0;q<70;q++)rand();
-    for(let j=0;j<3;j++)leaf(u,v,z,(d>0?0:Math.PI)+(j-1)*1.21,.165,.18+.019*j,.054,green,.04);
+    for(let j=0;j<3;j++)leaf(u,v,z,(d>0?0:Math.PI)+(j-1)*1.21,.175,.20+.027*j,.069,green,.04);
     for(let j=0;j<3;j++)leaf(u+.134*d,v+.351,z,j*2.1,.046,.082,.008,[.89,.53,.07],.032)
    }
    for(let j=-1;j<=1;j++)leaf(x,y+H-.03,z,a,j*.08,.16,.012,gold,.016)
   }else{
-   for(let j=0;j<13;j++)leaf(x,y,z,j*2.4+a,.16+rand()*.14,.1+rand()*.23,.083,[.054,.27+rand()*.18,.035],.105)
+   for(let j=0;j<13;j++)leaf(x,y,z,j*2.4+a,.21+rand()*.145,.14+rand()*.246,.113,[.038,.215+rand()*.19,.026],.134)
    for(let j=0;j<7;j++){
-    let b=a+j*2.4,u=x+.215*Math.cos(b),v=z+.215*Math.sin(b),h=.21+rand()*.18;
+    let b=a+j*2.4,u=x+.215*Math.cos(b),v=z+.215*Math.sin(b),h=.246+rand()*.185;
     // Preserve the original random stream for the surrounding garden.
     leaf(x,y+.062,z,b,.222,h-y+.09,.009,[.095,.318,.045],.035);
     if(!j&&Math.cos(a*4)>.31){
      for(let k=0;k<5;k++)leaf(x,h+.1,z,k*1.257,.08,.01,.034,[1,.902,.719],.015)
     }
-    const R=.063+.007*Math.sin(b*8),H=.154+.013*Math.sin(b*12),lean=.029*Math.cos(b);
+    const R=.081+.009*Math.sin(b*8),H=.181+.013*Math.sin(b*12),lean=.029*Math.cos(b);
     shape(u,h,v,R,H,[.81+.11*Math.sin(b*4),.022,.011],[.04,.46,.75,1,.98,.018],8,lean);
     for(let row=1;row<=3;row++)for(let k=0;k<5;k++){
      const angle=1.2566*k+row*.57,t=.13+.175*row,r=R*[0,.614,.845,1][row];
-     const X=u+lean*t+r*Math.cos(angle),Z=v+r*Math.sin(angle),Y=h+t*H;
+     const X=u+lean*t+r*1.025*Math.cos(angle),Z=v+r*1.025*Math.sin(angle),Y=h+t*H;
      const a=point(X-.0035*Math.sin(angle),Y+.004,Z+.0035*Math.cos(angle),[1,.62,.14]);
      point(X+.0035*Math.sin(angle),Y+.004,Z-.0035*Math.cos(angle),[1,.59,.11]);
      point(X,Y-.006,Z,[1,.37,.08]);idx.push(a,a+1,a+2)
@@ -76,16 +76,17 @@ function summer(){
    }
   }
  }
+ flush('Fruit and golden ears',null).material=mats[12];
  function post(x,z){
-  const H=.555+.047*Math.sin(x*3.2+z*6.3);
+  const H=.616+.047*Math.sin(x*3.2+z*6.3);
   const start=pos.length/3;
-  shape(x,0,z,.067,H,[.427,.178,.055],[1,1,.94,1,.96,.96,.02],9);
+  shape(x,0,z,.078,H,[.361,.135,.038],[1,1,.94,1,.96,.96,.02],9);
   for(let i=start;i<start+63;i++){
    const j=i-start,f=.88+.16*Math.cos(j%9*7.39);
    col[i*4]*=f;col[i*4+1]*=f;
    if(j>=45){pos[i*3+1]=H-.024+.009*Math.sin(j%9*1.397)+(j>=54?.007:0);col[i*4]=.606;col[i*4+1]=.314;col[i*4+2]=.105}
   }
-  for(let y of [.317,.35])shape(x,y,z,.079,.028,[.74,.48,.19],[.94,1,.94],10)
+  for(let y of [.356,.391])shape(x,y,z,.088,.028,[.74,.48,.19],[.94,1,.94],10)
  }
  for(let s of [-1,1]){
   let corners=[[s*1.92,.72],[s*4.23,.72],[s*4.23,3.96],[s*1.92,3.96]];
@@ -97,8 +98,8 @@ function summer(){
     for(let j=0;j<=16;j++){
      let t=j/16,f=(k+t)/N;
      for(let m=0;m<6;m++){
-      let a=m*tau/6+j*.48,w=.021*Math.cos(a);
-      let q=point(x+(X-x)*f+(i%2?w:0),.348-(.29+.061*Math.sin(k+z))*t*(1-t)+.021*Math.sin(a),z+(Z-z)*f+(i%2?0:w),[.61,.334,.102],m%2?.59:1);
+      let a=m*tau/6+j*.48,w=.023*Math.cos(a);
+      let q=point(x+(X-x)*f+(i%2?w:0),.382-(.32+.061*Math.sin(k+z))*t*(1-t)+.023*Math.sin(a),z+(Z-z)*f+(i%2?0:w),[.61,.334,.102],m%2?.59:1);
       if(j){let d=m?q-1:q+5;quad(d-6,d,q,q-6)}
      }
     }

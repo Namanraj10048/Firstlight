@@ -70,7 +70,7 @@ function render87(dt){
  actor87.set(p.x,p.y,p.z,(reduced.matches||ui34.quiet)?0:w===2||w===4?1.85:1);
  wake87.z=Math.min(2,wake87.z+dt);
  if(playing&&screen==='play'&&inWater()&&pace>.15&&time87>nextRipple87){ripple87(p);nextRipple87=time87+.68}
- season87.set(time87,-1.18*Math.cos(a),-.56,playing&&rainy(w)?1:0);
+ season87.set(time87,-1.18*Math.cos(a),.61,playing&&rainy(w)?1:0);
  const dog=i=>companions[i]?.root.isEnabled()?companions[i].root.position:{x:80,z:80};
  const l=dog(0),r=dog(1);paws87.set(l.x,l.z,r.x,r.z);
  const strength=indoors||farm.region?0:[0,0,.52,.78][prefs.shadows]*(1-.73*z)*clamp((Math.sin(a)+.24)*2.9,0,1);

@@ -42,22 +42,26 @@ void main(){
  float canopy452=smoothstep(1.38,3.463333,position.y);
  bind452*=1.+canopy452*(tree452<.5?vec3(.17,-.13,.08):tree452<1.5?vec3(-.31,.18,-.19):vec3(-.09,.06,.11));
  #endif
+ #ifdef TREE_FADE
+ bind452.x+=canopy452*(tree452<.5?-.17:tree452<1.5?.19:.065);
+ bind452.y+=canopy452*bind452.z*(tree452<.5?.12:tree452<1.5?-.05:-.16);
+ #endif
  vec4 wp=finalWorld*vec4(bind452,1.);p=wp.xyz;
  #ifdef TREE_FADE
  if(position.y>1.45){
    float crown=smoothstep(1.45,4.9,position.y);
-   float gust=sin(breeze*.91+p.z*.41+sin(p.x*.7))+.22*sin(breeze*2.8+p.y*2.3);
+   float gust=sin(breeze*.91+p.z*.41+sin(p.x*.7))+.22*sin(breeze*2.8+p.y*2.3)+.155*sin(breeze*3.36+p.x*4.7+p.z*6.2);
    wp.xz+=vec2(.083,.031)*crown*gust*actor87.w;p=wp.xyz;
  }
 #endif
  if(kind==8.||kind==12.){
-   float tip=smoothstep(.025,.32,position.y);
+   float tip=kind==12.?smoothstep(.16,1.7,position.y):smoothstep(.025,.32,position.y);
    vec2 v=p.xz-actor87.xz;
    vec2 bend=normalize(v+vec2(.001))*max(0.,.72-length(v))*.46;
    float swath=sin(p.x*.41+p.z*.87+breeze*1.28);
    bend+=vec2(.054,.018)*swath*swath*swath*actor87.w;
    float wave=sin(p.x*1.42+p.z*.57+breeze*1.7)+.43*sin(4.*p.z+breeze*2.4);
-   wp.xz+=(kind==12.?.36:1.)*tip*(bend+vec2(.039,.016)*wave*actor87.w);p=wp.xyz;
+   wp.xz+=(kind==12.?.79:1.)*tip*(bend+vec2(.039,.016)*wave*actor87.w);p=wp.xyz;
  }
  if((kind==1.||kind==6.)&&position.y>1.8){
  float bl=clamp((position.y-1.8)*.45,0.,1.);
@@ -108,7 +112,7 @@ void main(){
      q.y+=q.x*(random-.5)*1.52;
      float leaf=1.-smoothstep(.1,.23,dot(q,q));
      base*=.91+leaf*(random-.25)*.77;
-     base*=mix(vec3(.57,.79,.78),vec3(1.13,1.05,.92),smoothstep(-.55,.66,N.y));
+     base*=mix(vec3(.47,.71,.72),vec3(1.19,1.16,.94),smoothstep(-.55,.66,N.y));
    }
    if(base.r>base.g*1.65){
      base*=.92+.14*sin(plane.x*49.+sin(p.y*7.));
@@ -133,16 +137,27 @@ void main(){
   col+=vec3(.115,.067,.013)*edge*max(0.,dot(-dir,sun))*(1.-air87.z);
   col=mix(col,base*(.62+.56*sky)*vec3(.74,.88,1.04),air87.z*.29);
  }
+ if(kind==12.){
+  // The dark heart of the row holds the brighter husks and red fruit.
+  float green53=smoothstep(.0,.13,c.g-c.r);
+  float kernels53=sin(p.y*207.+p.x*15.)*sin((p.x+p.z)*169.);
+  float ear53=smoothstep(.38,.62,c.g)*smoothstep(.15,.38,c.r-c.g);
+  col*=.74+.34*smoothstep(.09,.55,p.y);
+  col*=1.+ear53*.23*kernels53;
+  col+=vec3(.088,.119,.009)*green53*sky*max(0.,dot(-dir,sun));
+  col+=vec3(.077,.013,.006)*smoothstep(.32,.52,c.r-c.g);
+ }
  if(kind==13.){
   float portrait=clamp(dot(dir,N),0.,1.);
   col=mix(col,base*vec3(1.23,1.17,1.12)*(.79+.21*portrait),.39);
   col+=vec3(.046,.028,.017)*pow(1.-portrait,2.)*sky;
  }
  if(kind==3.){
+   if(c.r>.87)discard; // The continuous sky layer replaces the rigid strings of cloud beads.
    col=mix(col,base,.68);
-   if(c.r>.87)col=mix(vec3(.721,.863,.91),vec3(1.,.98,.893),smoothstep(-1.,.57,N.y));
+   col*=.945+.056*sin(6.*p.x+sin(7.*p.z))+ .036*sin(10.*p.y);
  }else col*=mix(.70,1.,smoothstep(0.,.32,p.y));
- col=pow(col*(1.+.17*col)/(1.+.336*col),vec3(.4545));
+ col=pow(max(vec3(0.),col)*(1.+.17*col)/(1.+.336*col),vec3(.4545));
  if(kind==9.){
    bool coast=air87.w>2.5;
    bool river=!coast&&p.x>32.;
@@ -201,7 +216,12 @@ void main(){
     float spume=.66*edgeFoam+.61*breaker*pockets+.21*(1.-smoothstep(.1,.86,swash));
     col=mix(col,vec3(.96,1.,.98),min(.91,spume)*(1.-smoothstep(2.,5.4,bank)));
    }
-   float rip=abs(length(uv-wake87.xy)-wake87.z*1.71);
+   float dist53=length(uv-wake87.xy);
+   float rip=abs(dist53-wake87.z*1.71);
+   float echo53=abs(dist53-wake87.z*1.16);
+   float wet53=1.-smoothstep(.12,.89,abs(bank-.17+.085*chop));
+   col=mix(col,vec3(.53,.77,.63)+wave*.085,.43*wet53);
+   col+=vec3(.37,.64,.71)*(1.-smoothstep(.006,.042,echo53))*(1.-smoothstep(.1,1.33,wake87.z))*wake87.w;
    col+=vec3(.53,.77,.8)*(1.-smoothstep(.008,.066,rip))*(1.-smoothstep(.08,1.32,wake87.z))*wake87.w;
    if(sun454.w>.5){
     vec2 cell=uv*1.66+vec2(.18*sin(uv.y*3.),.13*cos(uv.x*4.));
@@ -218,16 +238,23 @@ void main(){
   float sunfleck=sin(p.x*3.1+.32*breeze+sin(p.z*3.))+cos(p.z*5.7+sin(p.x*3.+breeze*.5));
   col*=.88+.18*smoothstep(-.54,1.6,sunfleck);
  }
- if(air87.w>.5&&kind==0.&&p.y<.11&&N.y>.6){
+ if(air87.w>.5&&kind==0.&&p.y<.16&&N.y>.6){
   vec2 dp=p.xz-actor87.xz;
   vec2 l=p.xz-paws87.xy,r=p.xz-paws87.zw;
   float coverage=exp(-dot(dp,dp)*5.1)+.88*exp(-dot(l,l)*8.)+.88*exp(-dot(r,r)*8.);
-  col*=1.-min(.38,coverage*.34);
+  vec2 cast53=dp+vec2(.62*cos(air87.y),-.27);
+  coverage+=.73*exp(-dot(cast53,cast53)*6.)*(1.-air87.z);
+  col*=1.-min(.48,coverage*.39);
+  if(air87.w>2.5){
+   float surf53=smoothstep(128.3,130.,p.z+.18*sin(p.x*3.+air87.x));
+   col=mix(col,vec3(.43,.56,.52)+.09*sin(p.z*21.+p.x),.42*surf53);
+  }
+  col*=1.-.16*sun454.w;
  }
  bool market=marketLight>.5;
- float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:8.))*(market?.018:.03));
+ float fog=1.-exp(-max(0.,length(p-eye)-(market?16.:8.))*(market?.018:.025));
  if(market)col=clamp(mix(vec3(dot(col,vec3(.21,.72,.07))),col,1.24)*1.06,0.,1.);
- if(kind==3.&&c.r>.87)fog=.14;
+
  fog=min(.98,fog+(1.-fog)*air87.z*.33*smoothstep(3.,27.,length(p-eye)));
  if(air87.w>1.5&&air87.w<2.5&&tint.r>.6){
   float beam=0.;

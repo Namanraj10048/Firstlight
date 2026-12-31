@@ -9,7 +9,8 @@ const lampSites=[
  [-3.06,11.63],[.68,12.29],[5.04,12.08],[8.48,8.10],
  [11.56,12.23],[14.84,8.35],[16.95,12.95],[18.53,7.12],
  [21.61,7.12],[22.97,12.94],[17.69,15.32],[25.7,9.44],
- [27.21,11.84],[29.82,9.44],[32.43,11.84],[35.04,9.44],[37.65,11.84],[-12,8.7],[-14.7,11.83],[-17.1,8.7],[-20,11.82]
+ [27.21,11.84],[29.82,9.44],[32.43,11.84],[35.04,9.44],[37.65,11.84],[-7.4,8.6],[-10.65,11.8],[2.34,16.14],[-.25,20.1],[2.4,23.41],
+ [-6.25,26.4],[-2.58,28.38],[1.65,28.57],[5.42,26.35],[9.28,28.54],[13.1,26.25],[16.54,28.36],[19.26,18.41],[-12,8.7],[-14.7,11.83],[-17.1,8.7],[-20,11.82]
 ];
 let flameMat,illumination=-1;
 function buildLights(){
@@ -30,8 +31,9 @@ function buildLights(){
    pole.box(x+.126*i,h+.036,z+.126*j,.022,.362,.022,bronze);
   pole.solid(x,h+.385,z,.425,.174,.425,roof,[[0,1],[.19,1],[.38,.69],[1,.19]]);
   pole.ball(x,h+.529,z,.099,.115,.099,brass);
-  const u=(x+16)*12,v=(z+16)*12;
-  const g=c.createRadialGradient(u,v,0,u,v,52);
+  sunrise53(pole,x,h+.11,z+.135,.177);
+  const u=(x+25)*10,v=(z+16)*10;
+  const g=c.createRadialGradient(u,v,0,u,v,55);
   for(const [at,k] of [[0,1],[.23,.72],[.5,.31],[.77,.065],[1,0]])g.addColorStop(at,'rgba(255,255,255,'+k+')');
   c.fillStyle=g;c.fillRect(u-60,v-60,120,120)
  }
@@ -86,8 +88,8 @@ vec3 lampLight(vec3 worldPos){
   float falloff=max(0.,1.-dot(d,d)*.054);
   return vec3(.84,.47,.16)*falloff*falloff*nightLight*(1.-smoothstep(1.6,3.,worldPos.y));
  }
- vec2 uv=(worldPos.xz+16.)*vec2(1./64.,1./42.666667);
- float pool=texture2D(lanternMap,uv).r;
+ vec2 uv=(worldPos.xz+vec2(25.,16.))*vec2(10./768.,10./512.);
+ float pool=texture2D(lanternMap,uv).r;pool=pool*(1.33-.44*pool);
  float height=1.-smoothstep(1.7,4.7,worldPos.y);
  return vec3(.64,.347,.085)*nightLight*height*pool;
 }`;
