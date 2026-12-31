@@ -159,7 +159,11 @@ function station20(i,returnPage=craft20){
  return item+' '+have+'/'+q
  });
  buttons.push([n+(full49(r)?' · Storage full': ' · '+min+' min · '+price+'c — '+bill.join(', ')),ok&&!full49(r)?()=>{
- start25(r);commit20(again)
+ const started=start25(r,true);commit20(again);
+ if(started&&prefs.captions55){
+  const p=by('counter').querySelector('p');
+  if(p)p.prepend(machines20[i]+' starts · '+n+' in '+min+' min. ')
+ }
  }:null,'make20_'+r])
  });
  if(farm[built]&&(j?full49(j-1):recipes20.some((a,r)=>a[1]===i&&full49(r))))

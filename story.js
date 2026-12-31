@@ -238,10 +238,13 @@ function trade(mode,item){
   unit+(unit===1?' coin':' coins')+' each   ·   '+(selling?farm[stock]+' in storage':farm[seed]+' / 24 stored'),
   [['Confirm',()=>exchange(selling),'confirmTrade']]);
  const row=document.createElement('div'),button=by('confirmTrade');
+ // Ignore a second tap on the replacement control after an exchange.
+ const commit=button.onclick;
+ button.onclick=()=>{if(performance.now()<(trade.lock54||0))return;trade.lock54=performance.now()+460;commit()};
  row.className='row quantity';
  row.innerHTML='<button aria-label="Less">−</button><strong aria-live="polite"></strong><button aria-label="More">+</button>';
  const help=document.createElement('span');
- help.className='help';help.textContent='Tap or hold − or + to change the quantity.';
+ help.className='help';help.textContent='Adjust with − or +. Back cancels without trading.';
  button.before(row,help);
  button.nextElementSibling.onclick=()=>trade(farm.gift?mode:undefined);
  const [less,more]=row.querySelectorAll('button');
@@ -249,7 +252,7 @@ function trade(mode,item){
   row.querySelector('strong').textContent=qty+' / '+limit;
   less.disabled=qty<=1;more.disabled=qty>=limit;
   const total=qty*unit;
-  button.textContent=(selling?'Sell ':'Buy ')+qty+' '+(selling?(qty===1?crop?.single||'turnip':crop?.name.toLowerCase()||'turnips'):qty===1?'packet':'packets')+'   ·   '+(selling?'+':'−')+total+(total===1?' coin':' coins')
+  button.textContent=(selling?'Confirm sale · ':'Confirm purchase · ')+qty+' '+(selling?(qty===1?crop?.single||'turnip':crop?.name.toLowerCase()||'turnips'):qty===1?'packet':'packets')+'   ·   '+(selling?'+':'−')+total+(total===1?' coin':' coins')
  }
  function bind(control,delta){
   function change(){

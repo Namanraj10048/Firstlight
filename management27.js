@@ -91,7 +91,7 @@ function dashboard27(filter='Overview'){
  const all=report27(),today=k=>farm.shift27===day69()?farm[k]:0;
  const choices=[],back=()=>dashboard27();
  if(filter==='Overview'){
-  for(const [k,n] of [['ready','Ready'],['blocked','Needs attention'],['Fields','Fields'],['Animals','Animals'],['Crafts','Crafts'],['Shop','Shop']]){
+  for(const [k,n] of [['blocked','Needs attention'],['ready','Ready'],['Fields','Fields'],['Animals','Animals'],['Crafts','Crafts'],['Shop','Shop']]){
    const total=all.filter(r=>r.area===k||r.kind===k).length;
    choices.push([n+' · '+total,total?()=>dashboard27(k):null,'dash27_'+k])
   }

@@ -248,8 +248,8 @@ function frame86(a,dt){
   }
   if(a.mode==='draw'){draw86(a,dt);if(activityNow83!==a)return}
   if(a.mode==='bite'&&a.age>=a.delay){
-   if(a.age>a.delay+1.6/speed){a.delay=a.age+1.4;a.hint='Wait for the next bite…';a.buttons=['Wait'];render86(a)}
-   else if(!a.dip||a.dip!==a.delay){a.dip=a.delay;water83(true);a.hint='Bite! Tap or press Space now';a.buttons=['Hook!'];render86(a)}
+   if(a.age>a.delay+1.6/speed){a.biteRipple53=false;a.delay=a.age+1.4;a.hint='Wait for the next bite…';a.buttons=['Wait'];render86(a)}
+   else if(!a.dip||a.dip!==a.delay){a.dip=a.delay;water83(true);a.hint='Bite! Hook now';a.buttons=['Hook!'];render86(a)}
   }else if(a.mode==='reel'){
    a.value=clamp(a.value+dt*speed*(a.held?.61:-.44),0,1);
    const tension=Math.abs(a.value-.5)<.24?'Steady · Keep tension in the green':a.value>.5?'Too tight · Release':'Slack line · Hold to reel';
@@ -351,7 +351,7 @@ function pose86(a,u){
    });
    a.bundle.position.copyFrom(pos(-.19+shift*bend,.77-.54*bend,.54));a.bundle.scaling.setAll(bend)}
   if(a.sickle){a.sickle.position.copyFrom(pos(.54*Math.sin(6.28*u),.8-.35*bend,.62));a.sickle.rotation.z=1.28*Math.sin(u*6.28)}
-  if(u>.41&&!a.sound){noise83(k==='sow'?1900:3200,.36,.18);a.sound=true}if(u===0)a.sound=false
+  if(u>.41&&!a.sound){cropSound55(k);a.sound=true}if(u===0)a.sound=false
  }
  const side=k==='skip'?2.34:k==='shovel'?1.05:1.33,knock=a.tool&&a.result>.87?.045*Math.sin(12*burst)*(1-burst):0;
  const eye=pos(3.28*Math.sin(side),1.86+knock,3.28*Math.cos(side));

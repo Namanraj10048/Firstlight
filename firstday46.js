@@ -84,7 +84,7 @@ function help46(){
    ]).concat(!farm.lesson?[['Fold belt',()=>{if(farm.slot8)select8(farm.slot8-1);tools46=false},'fold46']]:[]),help46,true)
   },'tools46'])
  }
- actions.push(['Farm journal',journal,'journal46'],['Full guide',guide82,'guide46']);
+ actions.push(['Field notes · search',()=>lessonsPage54(directions46),'learn54'],['Farm journal',journal,'journal46'],['Full guide',guide82,'guide46']);
  const tip=toolTip46();
  book82(title,details+'\n\n'+(tip|| (touch46?'Drag the pad to move. Tap the action when it appears.':'Press '+binding85('KeyE')+' at a prompt. Open the almanac with '+binding85('KeyF')+'.')),actions,undefined,true)
 }
@@ -114,7 +114,7 @@ function directions46(){
  actions.push(['Farm journal',journal,'journal46']);
  if(farm.finished)actions.push(['Story & requests',storyBook11,'story46']);
  if(!indoors)actions.push(['Map',map7,'map46']);
- actions.push(['Full guide',guide82,'guide46']);
+ actions.push(['Field notes · search',()=>lessonsPage54(directions46),'learn54'],['Full guide',guide82,'guide46']);
  book82(title,detail,actions,undefined,true)
 }
 // Regional guides also provide non-directional instructions such as ferry and gate fees.
@@ -131,6 +131,7 @@ function regionalCompass46(marker){
 card46.onclick=directions46;
 
 function draw46(){
+ labels54();
  const play=playing&&screen==='play'&&by('lens').hidden&&by('bubble').hidden;
  if(!play&&thumb46!==null)release46();
  const show=play&&touch46,early=playing&&guided46(),nav=playing&&!farm.quiet;

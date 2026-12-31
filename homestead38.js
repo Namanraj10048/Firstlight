@@ -234,7 +234,7 @@ function start38(i){
  if(fair38||screen!=='play'||indoors||farm.region||ride||!fairDay23()||clock.read().index!==i||farm['fest23_'+i]===day69()||Math.hypot(player.position.x-4,player.position.z-23)>=3)return festival23();
  if(atFestival(farm.stage)||meetingActive||farm.stage===15||farm.stage===16)return book82('Firstlight Gathering','Finish the gathering scene before joining the seasonal event.',[],festival23);
  const [names,sequence,calls]=program38[i],p=player.position;
- const a=fair38={i,names,sequence,calls,step:0,day:day69(),guide:ui34.quiet||reduced.matches,start:performance.now(),meshes:[],actors:[],position:p.clone(),yaw:player.rotation.y};
+ const a=fair38={i,names,sequence,calls,step:0,day:day69(),guide:prefs.calm55||ui34.quiet||reduced.matches,start:performance.now(),meshes:[],actors:[],position:p.clone(),yaw:player.rotation.y};
  release();walk(0);openMenu('festival38');by('hud').hidden=true;
  const x=i===1?-5.1:4,z=i===1?22.7:20.45;
  a.centre=new V(x,0,z);

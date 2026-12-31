@@ -24,6 +24,7 @@ function saveKeys85(){
  labels85()
 }
 function labels85(){
+ wasTouch54=undefined;
  by('almanac83').textContent='Farm almanac · '+binding85('KeyF');by('map7').textContent='Map · '+binding85('KeyG');by('dogs').textContent='Dogs · '+binding85('KeyB');slotStamp='';
  try{localStorage.setItem(keyName+'.keys85',JSON.stringify(layout85))}catch{by('fields').querySelector('small').textContent='Keys changed for this session only.'}
 }

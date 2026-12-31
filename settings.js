@@ -1,6 +1,6 @@
-const sections={
+const sections={reading:[],
  view:[['quality','Quality',['Low','Medium','High','Custom']],['size451','Resolution',['Auto','540p','720p','900p','1080p','Native']],['resolution','Render scale','%'],['full','Fullscreen'],['fps451','Frame limit',['Unlimited','30 FPS','45 FPS','60 FPS']],['counter451','Show FPS'],['adaptive451','Dynamic resolution'],['target451','Target',['30 FPS','45 FPS','60 FPS']],['grass451','Vegetation',['Low','Medium','High']],...['shadows','ao451','reflect451','aa451'].map((key,i)=>[key,['Shadows','Ground occlusion','Water reflections','Extra anti-aliasing'][i],['Off','Low','Medium','High']]),['bloom451','Bloom'],['light','Lighting','%']],
- sound:[['music','Music','%'],['ambience','Ambience','%'],['sfx','Effects','%'],['steps47','Footsteps','%'],['calls47','Animal calls','%'],['alerts47','Workshop alerts','%'],['duck47','Soften sound in dialogue'],['muted','Mute all']],
+ sound:[['music','Music','%'],['ambience','Ambience','%'],['sfx','Effects','%'],['steps47','Footsteps','%'],['calls47','Animal calls','%'],['alerts47','Workshop alerts','%'],['duck47','Soften sound in dialogue'],['calm55','Quiet alerts & guided choir'],['captions55','Sound captions'],['muted','Mute all']],
  control:[['distance','Distance',' m'],['sensitivity','Sensitivity','%'],['showTime','Show time of day']]
 };
 function configure(tab){
@@ -41,7 +41,7 @@ function configure(tab){
    if(tab==='sound'){
     sound.init();sound.mix();
     if(key==='sfx'||key==='steps47')foot47(.8,true);
-    if(key==='alerts47'&&performance.now()>(sound.sample47||0)){
+    if((key==='alerts47'||key==='calm55')&&performance.now()>(sound.sample47||0)){
      sound.sample47=performance.now()+260;soundCue(660,.18,.041,.035,'sine',sound.alerts47)
     }
    }
@@ -60,6 +60,7 @@ function configure(tab){
   summary451();container.scrollTop=0
  }
  if(tab==='control')controlPage85(container);
+ if(tab==='reading')accessPage54(container);
  if(tab==='sound')container.insertAdjacentHTML('beforeend','<div class="help">Prelude in C major · J. S. Bach, BWV 846<br>Opening excerpt · Adapted from the 1866 Kroll edition</div>')
 }
 document.onfullscreenchange=()=>{if(by('full'))by('full').checked=!!document.fullscreenElement};
@@ -79,6 +80,7 @@ function showCheckpoint(){
  by('savePlace').textContent=place+'   ·   '+calendarText()
 }
 function openMenu(name){
+ focus54(name);
  listen85='';
  if(fitting81&&name!=='counter')clearMirror81();
  stopQuantity?.();
@@ -97,7 +99,7 @@ function openMenu(name){
  if(name==='welcome'){
   by('restart').hidden=!loaded||!!blocked;
   showCheckpoint();
-  by('startText').textContent=loaded?'Continue':blocked?'Play without saving':'Begin';
+  by('startText').textContent=loaded?'Continue · Farm '+slot13:blocked?'Play without saving':'Begin';
   by('resumeLine').textContent=blocked||notice||(loaded&&!loaded.farm?(loaded.indoors?'Cottage  ·  ':'Marigold Farm  ·  ')+calendarText():'');
  }
  lastTime=document.timeline?.currentTime??performance.now()

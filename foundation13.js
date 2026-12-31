@@ -31,6 +31,12 @@
    const k=slotKey13(i),s=read(k)||read(k+'.previous'),f=s?.farm;
    const row=btn('Farm '+i+'   ·   '+(f?(f.finished?'After the Gathering':'Chapter '+(s.chapter||1))+'   ·   '+f.coins+' coins':s?'Saved':'New farm'),()=>i===slot13?box.close():change(i));
    if(i===slot13){row.className='primary';row.textContent='✓ '+row.textContent}
+   if(f&&Number.isFinite(s.elapsed)){
+    const mark=document.createElement('small'),date=clock.read(s.elapsed);
+    const place=s.indoors?'Indoors':f.region?atlas[f.region+2]?.[0]:'Marigold Farm';
+    mark.textContent='Day '+date.day+' · '+place+' · '+(arrival.find(a=>a[0]===s.objective)?.[1]||'Return to the farm');
+    row.append(mark)
+   }
   }
   if(loaded&&!blocked)btn('Export farm '+slot13,()=>{
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(loaded)],{type:'application/json'}));a.download='Firstlight-farm-'+slot13+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)

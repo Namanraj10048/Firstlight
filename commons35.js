@@ -1,5 +1,5 @@
 // Presentation only. All purchases, timers and rewards use their existing handlers.
-const saved34=new Map(),ui34={big:false,contrast:false,quiet:false};
+const saved34=new Map(),ui34={big:false,contrast:false,quiet:false,brief:false};
 try{const old=JSON.parse(localStorage.getItem(keyName+'.display34'));for(const k in ui34)ui34[k]=old?.[k]===true}catch{}
 function apply34(){
  for(const k in ui34)document.documentElement.classList.toggle(k+'34',ui34[k]);
@@ -10,7 +10,7 @@ function focus34(title){
  const el=by('counter'),heading=el.querySelector('h2');
  heading.tabIndex=-1;
  requestAnimationFrame(()=>{
-  if(!heading.isConnected||screen!=='counter')return;
+  if(!heading.isConnected||screen!=='counter'||el.contains(document.activeElement))return;
   const entry=saved34.get(title),target=entry&&by(entry.id);
   (target&&el.contains(target)&&!target.disabled?target:heading).focus({preventScroll:true});
   el.scrollTop=entry?.scroll||0;const list=el.querySelector(".pages82");if(list)list.scrollTop=entry?.inner||0
@@ -58,12 +58,13 @@ function recipes34(){
 function inventory34(k,title,summary,choices){
  const groups=[0,0],rows=[...choices];
  for(const [i,[key,name]] of stock21.entries()){
-  if(!farm[key])continue;
+  const held=[0,1,2,3].filter(j=>farm['item21_'+j]===i+1).length;
+  if(!farm[key]&&!held)continue;
   groups.push(key.startsWith('made20_')?3:i===1||i===2||i===5||key.startsWith('stock18_')?2:1);
-  rows.push([name+' × '+farm[key]+' / 24',null,'stack34_'+i])
+  rows.push([name+' × '+farm[key]+' / 24'+(held?' · '+held+' listed':''),()=>storage54(key,name,held),'stack34_'+i])
  }
  crops17.forEach((c,i)=>{if(i)grades17.forEach((g,j)=>{
-  const n=farm['crate17_'+i+'_'+j];if(n){rows.push([c[0]+' · '+g+' × '+n+' / 24',null,'crate34_'+i+'_'+j]);groups.push(1)}
+  const n=farm['crate17_'+i+'_'+j];if(n){rows.push([c[0]+' · '+g+' × '+n+' / 24',()=>storage54('crate17_'+i+'_'+j,c[0]+' · '+g),'crate34_'+i+'_'+j]);groups.push(1)}
  })});
  for(let i=1;i<=3;i++)if(!groups.includes(i)){rows.push(['Nothing stored yet',null,'empty34_'+i]);groups.push(i)}
  panel(k,title,summary,rows);
@@ -181,7 +182,7 @@ function init35(){
 }
 function draw35(){
  if(!playing)return;
- const tip=by('almanac83'),caption='Almanac · '+binding85('KeyF');
+ const tip=by('almanac83'),caption=touch46?'Almanac':'Almanac · '+binding85('KeyF');
  if(tip.textContent!==caption)tip.textContent=caption;
  by('slots8').classList.toggle('away34',!!(ride||inWater()||near<=-40));
  if(!units35.length)init35();

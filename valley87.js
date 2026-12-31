@@ -133,19 +133,30 @@ function score87(f,w){
   const fade=(p,v)=>p.setTargetAtTime(v,now,.32);
   fade(s.pre.gain,playing?0:1);
   const depth=r===2?clamp((player.position.z-87)/26,0,1):0;
-  fade(s.volume.gain,r===3?(.19+.078*Math.sin(1.22*now))*(trip7?.first&&!trip7.mode?clamp(trip7.time/9,.15,1):1):indoors?.014:.055+depth*.086+(w===2?.11:0));
-  fade(s.filter.frequency,r===3?1300+650*Math.sin(1.22*now):indoors?340:780-depth*370);
+  const {x,z}=player.position;
+  const grove=r===0?clamp(1-Math.hypot(x-10,z-19)/11,0,1):0;
+  const market=r===1?clamp(1-Math.hypot(x,z-99)/14,0,1):r===0?clamp(1-Math.hypot(x-points[6][1],z-points[6][2])/7,0,1):0;
+  const surge=.5+.32*Math.sin(.91*now)+.18*Math.sin(1.44*now);
+  const shore=clamp(1-Math.max(0,128-z,z-184)/18,0,1);
+  const sea=(.032+shore*(.067+.105*surge))*(trip7?.first&&!trip7.mode?clamp(trip7.time/9,.15,1):1);
+  fade(s.volume.gain,r===3?sea:indoors?.012:.045+grove*.049+market*.032+depth*.086+(w===2?.09:0));
+  fade(s.filter.frequency,r===3?510+shore*(465+790*surge):indoors?310:810-depth*370+grove*720-market*410);
   fade(s.rain.gain,rainy(w)?(w===4?.047:.026):0);fade(s.roof.frequency,indoors?870:5400)
  }
  if(!playing)return;
  if(s.region!==r){
   if(s.theme){
-   const old=s.theme;
-   old.gain.setTargetAtTime(0,now,.46);
-   setTimeout(()=>old.disconnect(),3800)
+   // Retire the previous crossfade quickly on another crossing.
+   if(s.tail55){
+    const tail=s.tail55;tail.gain.setTargetAtTime(0,now,.026);
+    setTimeout(()=>tail.disconnect(),240)
+   }
+   const old=s.tail55=s.theme;
+   old.gain.setTargetAtTime(0,now,.4);
+   setTimeout(()=>{old.disconnect();if(s.tail55===old)s.tail55=null},3300)
   }
   s.event=now+2.3;s.region=r;s.theme=c.createGain();s.theme.gain.value=0;s.theme.connect(sound.music);
-  s.beat=0;s.next=now;s.phrase=0
+  s.beat=0;s.next=now+.62;s.phrase=0
  }
  if(now+.1>=s.next){
   const t=Math.max(now+.015,s.next),i=s.beat++%32,j=i%16,part=songs87[r];
@@ -161,28 +172,34 @@ function score87(f,w){
    if(s.phrase%2&&j%4===2&&!wet)voice87(bus,hz*1.5,t+step*.5,step*4,.032)
   }
   s.next=t+step;
-  if(i===31&&++s.phrase%3===0)s.next+=night?14:7
+  if(i===31&&++s.phrase%3===0)s.next+=(night?15:8)+Math.random()*4
  }
- if(prefs.muted||!prefs.ambience||sound.focus47==='talk')return;
+ if(((prefs.muted||!prefs.ambience)&&!prefs.captions55)||sound.focus47==='talk')return;
  if(screen==='festival38'){
   if(now>=(s.crowd||0)){
-   s.crowd=now+3.1+Math.random()*1.6;
+   s.crowd=now+5.2+Math.random()*3.1;
    for(let i=0;i<7;i++)voice87(s.env,145+Math.random()*195,now+i*.105,.29,.009,'triangle',130+Math.random()*150)
   }
   return
  }
  if(screen!=='play'||!by('bubble').hidden)return;
  if(now<s.event)return;
- s.event=now+4+Math.random()*4;
+ s.event=now+(night?9:6)+Math.random()*5;
  const shift=.93+Math.random()*.14;
  const cue=(f,d,v,delay=0,to=f)=>voice87(sound.animals47,f*shift,now+delay,d,v,'sine',to*shift);
  if(indoors){if(fireBright&&!farm.shop&&!farm.home&&!farm.shed85){voice87(s.env,130,now,.08,.04,'sine',64);voice87(s.env,390,now+.12,.043,.016,'sine',110)}}
  else if(!r&&!night&&call39(sound.animals47,now))return;
- else if(r===1&&!night){for(let i=0;i<5;i++)voice87(s.env,175+i%3*29,now+.13*i,.165,.016,'sine',154+i%2*63)}
+ else if(r===1&&!night&&Math.hypot(player.position.x,player.position.z-99)<14){for(let i=0;i<5;i++)voice87(s.env,175+i%3*29,now+.13*i,.165,.016,'sine',154+i%2*63)}
  else if(r===3){cue(910,.39,.024,0,540);cue(780,.25,.018,.42,590)}
  else if(night){for(let j=0;j<4;j++)cue(3140,.069,.008,.085*j,3250)}
  else if(!rainy(w)){const freq=r===2?1360:1830;cue(freq,.14,.033,0,freq*1.41);cue(freq*1.22,.18,.023,.17,freq*.91)}
- if(!indoors&&now>=(s.bark47||0)&&companions.some(d=>d.joy>1&&d.root.isEnabled())){s.bark47=now+18;cue(386,.142,.043,.66,166);cue(344,.12,.031,.88,172)}
+ if(!indoors&&now>=(s.bark47||0)&&now>=(sound.gap55||0)){
+  const near=Math.min(...companions.filter(d=>d.joy>1&&d.root.isEnabled()).map(d=>Math.hypot(d.root.position.x-player.position.x,d.root.position.z-player.position.z)));
+  if(near<7){
+   const v=1-near/7;s.bark47=now+28+Math.random()*11;sound.gap55=now+9;
+   caption55('Dog barks nearby',true);cue(386,.142,.038*v,.66,166);cue(344,.12,.028*v,.88,172)
+  }
+ }
 }
 function step87(strength){
  print87(player.position);
@@ -253,11 +270,13 @@ function call39(bus,t){
  const {x,z}=player.position;
  const nearest=[lib.Buttercup.root,lib.Clover.root,sheep84].map((m,i)=>
   [m?.isEnabled()?Math.hypot(x-m.position.x,z-m.position.z):Infinity,i]).sort((a,b)=>a[0]-b[0]);
- const candidate=nearest.find(([d,i])=>d<9&&t>=sound.calls47[i]&&i!==sound.lastCall47);
- if(!candidate){sound.lastCall47=-1;return false}
- const [d,i]=candidate;
- sound.calls47[i]=t+15+Math.random()*6;sound.lastCall47=i;
- const volume=.061*(1-d/9),shift=.91+.18*Math.random();
+ if(t<(sound.gap55||0))return false;
+ const ready=nearest.filter(([d,i])=>d<9&&t>=sound.calls47[i]);
+ if(!ready.length)return false;
+ const [d,i]=ready.find(([,i])=>i!==sound.lastCall47)||ready[0];
+ sound.calls47[i]=t+26+Math.random()*13;sound.lastCall47=i;sound.gap55=t+10;
+ caption55(['Cow lows nearby','Hen clucks nearby','Sheep bleats nearby'][i],true);
+ const volume=.055*(1-d/9)**1.35,shift=.91+.18*Math.random();
  const count=[1,2+Math.floor(Math.random()*2),3+Math.floor(Math.random()*2)][i];
  for(let k=0;k<count;k++){
   const f=[132,590,283][i]*shift*(1+.065*Math.sin(k)),start=t+k*(i===1?.16:.093)/shift;

@@ -47,11 +47,11 @@ function plan25(r){
  return costs
 }
 const full49=r=>farm['made20_'+r]>=24;
-function start25(r){
+function start25(r,manual=false){
  const [,i,,min]=recipes20[r],plan=plan25(r);
  if(!plan||full49(r)||farm['job20_'+i]||!farm['built20_'+i])return false;
  for(const [key,use] of plan)farm[key]-=use;
- farm['job20_'+i]=r+1;farm['end20_'+i]=dueAfter(min);return true
+ farm['job20_'+i]=r+1;farm['end20_'+i]=dueAfter(min);if(manual)machine55(i);return true
 }
 function queue25(i){
  const left='repeat24_'+i,id='recipe24_'+i,back=()=>station20(i),rows=[];
