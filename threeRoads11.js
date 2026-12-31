@@ -153,7 +153,7 @@ function interact11(normal){
  case 'shell':
   act('Thread one shell · '+farm.shells10+' stored',()=>{farm.shells10--;advance11('“Hear that? A piece of the sea for every guest. Coral is waiting for your catch.”')},farm.shells10>0);break;
  case 'supper':
-  act('Cook the crossing stew · '+farm.fish10+'/2 fish',()=>begin86('cook',0,0,()=>{farm.fish10-=2;advance11('“The boat is loaded. Tell Pip we’ll be there before the lamps come on.”')}),farm.fish10>=2);break;
+  act('Cook the crossing stew · '+farm.fish10+'/2 fish',()=>begin86('cook',0,0,()=>{if(!takeFish57(2))return;advance11('“The boat is loaded. Tell Pip we’ll be there before the lamps come on.”')}),farm.fish10>=2);break;
  case 'guest':
   text='“Who leads the procession? I’ll teach everyone their tune.”';
   for(const [j,label] of ['Hazel · +1 wild seed per woodland search','Finn · +2 coins per fish sold'].entries())act(label,()=>{farm.route11=j+1;advance11()});break;

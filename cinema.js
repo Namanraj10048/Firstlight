@@ -17,7 +17,7 @@ const prologue=[
  ['Home','The blue door','Someone has fixed the latch. A letter waits on the step.','door'],
  ['The kitchen garden','Among the rows','Berries on one side, sweetcorn on the other. One bed is still empty.','beds'],
  ['Your neighbour','Elias','He can coax a seed out of almost anything. Ask him about the empty bed.',[5,1.37,.68,2.7]],
- ['Keeper of the notices','Pip','If something happens in the village, Pip will hear it first.',[0,1.06,-.55,2.41]],
+ ['Keeper of the notices','Pip','Pip knows where your welcome letter went. Look for the straw hat by the cow.',[0,1.06,-.55,2.41]],
  ['The pasture','Buttercup','She knows the rustle of a corn husk from across the yard.',[1,1.13,-.61,3.84]],
  ['The wool shed','Woolly','A soft fleece for a cold morning. Look for your sheep beside Buttercup.',[26,.76,-.92,2.36]],
  ['The garden patrol','Clover','The only hen in the valley with a taste for paper notices.',[2,.43,-.8,1.75]],
@@ -86,7 +86,7 @@ function chapterPage(){
  by('recap').hidden=c===1;
  by('recapName').textContent=c===1?'':'✓  '+chapters[c-1]+' complete';
  by('recapText').textContent=recap(c);
- sceneText('Guided chapter '+roman[c]+'   /   VI',chapters[c],lessons8[c]);
+ sceneText('Guided chapter '+roman[c]+'   /   VI',chapters[c],chapterReason58(c)+' '+lessons8[c]);
  by('pageDots').innerHTML=roman.slice(1).map((n,i)=>'<span class="'+(i<c?'lit':'')+'">'+(i+1===c?'◆':'◇')+'</span>').join('');
  by('beginPage').textContent='Begin chapter '+roman[c];
  by('sceneCopy').style.opacity='1';

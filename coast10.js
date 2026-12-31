@@ -51,17 +51,17 @@ function coastSay(name,line,next){
 }
 function feed10(i){
  if(!farm.fish10||resting(i))return;
- farm.fish10--;earnBond(i,7);companions[i].joy=3;farm.shared10=true;
+ if(!takeFish57(1))return;earnBond(i,7);companions[i].joy=3;farm.shared10=true;
  coastSay(companions[i].name,'A clean bowl and a wagging tail. +7 friendship.'+(farm.azure===3?' Bring two more fish to Coral.':''),4)
 }
 function basket10(){
  farmPanel('Seafood basket · '+farm.fish10+'/24','Fish from the coast, the pond or either stall. Call your companion first.',companions.map((d,i)=>['Feed '+d.name+' · 1 fish · +7 friendship',farm.fish10&&!resting(i)?()=>feed10(i):null,'feedFish'+i]),farmBook)
 }
 function trade10(bay){
- const sale=farm.route11===2?6:4,price=price8(bay?6:5),again=()=>{save();soundCue(630,.17);trade10(bay)};
- farmPanel(bay?'Marina’s bay stall':'Fish market',farm.fish10+'/24 fish · '+farm.shells10+' shells. Fish can be cooked or fed to a dog.',[
- ['Buy a fish · '+price+' coins',farm.fish10<24&&farm.coins>=price?()=>{farm.coins-=price;farm.fish10++;again()}:null,'buyFish'],
- ['Sell a fish · '+sale+' coins',farm.fish10?()=>{farm.coins+=sale;farm.fish10--;again()}:null,'sellFish'],
+ const sale=fishPrice57(),price=price8(bay?6:5),again=()=>{save();soundCue(630,.17);trade10(bay)};
+ farmPanel(bay?'Marina’s bay stall':'Fish market',farm.fish10+'/24 fish · '+farm.shells10+' shells. Catches sell first. Shop fish resell for at most what you paid.',[
+ ['Buy a fish · '+price+' coins',farm.fish10<24&&farm.coins>=price?()=>{if(farm.fish10>=24||farm.coins<price)return;farm.coins-=price;farm.fish10++;farm['paidFish'+price]++;again()}:null,'buyFish'],
+ ['Sell a fish · '+sale+' coins',farm.fish10?()=>{if(fishPrice57()===sale&&takeFish57(1,true))farm.coins+=sale;again()}:null,'sellFish'],
  ['Sell all shells · '+farm.shells10*7+' coins',farm.shells10?()=>{farm.coins+=7*farm.shells10;farm.shells10=0;again()}:null,'sellShells'],
  ['Feed a companion',basket10,'basket10']
  ])
@@ -78,14 +78,14 @@ function recipe10(cafe){
  const order=cafe&&farm.azure===4,meal=farm.gift11===2?35:25;
  function cook(n){
   begin86('cook',0,0,()=>{
-   farm.fish10-=n;
+   if(!takeFish57(n))return;
    if(order&&n===2){farm.coins+=36;return coastSay('Coral','Stew for the survey crew! Here are 36 coins. Pearl is waiting by the pools.',5)}
    energy=Math.min(capacity86(),energy+meal*n);
    say('Seafood supper','You share the warm meal. Up to '+meal*n+' stamina restored.')
   })
  }
  farmPanel(cafe?'Coral · Salt & Citrus':'Coastal recipes',farm.fish10+' fish · '+(order?'Two fish for the survey crew. Stir the pot for me?':cafe?'The market across the lane sells fresh fish.':'Eat a warm meal or visit Coral for her order.'),[
- ...(cafe&&farm.azure===3?[['Share a fish with Coral',farm.fish10?()=>{farm.fish10--;farm.shared10=true;coastSay('Coral','Thank you! Come back with two fish for the crew.',4)}:null,'shareFish']]:[]),
+ ...(cafe&&farm.azure===3?[['Share a fish with Coral',farm.fish10?()=>{if(!takeFish57(1))return;farm.shared10=true;coastSay('Coral','Thank you! Come back with two fish for the crew.',4)}:null,'shareFish']]:[]),
  ['Grilled fish · 1 fish · +'+meal+' stamina',farm.fish10?()=>cook(1):null,'grill10'],
  [order?'Deliver harbour stew · 2 fish · +36 coins':'Harbour stew · 2 fish · +'+(meal*2)+' stamina',farm.fish10>=2?()=>cook(2):null,'stew10']
  ])

@@ -136,7 +136,7 @@ function crates17(back=almanac17){
   };
   rows.push([label+' × '+n,()=>{
    const sell=q=>{if(!take(q))return;farm.coins+=q*price;save();crates17(back)};
-   book82(label,farm[k]+'/24 in crate · '+farm[bin]+' in store · '+price+' coins each\nSeed packets held · '+farm[seed],[
+   book82(label,farm[k]+'/24 in crate · '+farm[bin]+' in store · '+price+' coins each ('+grades17[g]+' ×'+rates17[g]+'). After full sale · '+(farm.coins+n*price)+' coins, 0 left.\nSeed packets held · '+farm[seed],[
     ['Sell one · +'+price,()=>sell(1),'one17'],
     ['Sell crate · +'+n*price,()=>sell(n),'all17'],
     ['Mill one into a seed packet',farm.seedMill17&&farm[seed]<24?()=>{if(farm[seed]>=24||!take(1))return;farm[seed]++;save();crates17(back)}:null,'mill17'],
@@ -148,7 +148,7 @@ function crates17(back=almanac17){
   const total=lots.reduce((sum,b)=>sum+b.n*b.price,0);
   rows.unshift(['Review all crates · '+total+' coins',()=>{
    const review=lots.map(b=>b.label+' × '+b.n+' · '+b.price*b.n+' coins').join('\n');
-   book82('Sell all seasonal crops?',review+'\n\nThis includes ingredients for queued recipes. Seeds and other goods stay in storage.',[
+   book82('Sell all seasonal crops?',review+'\n\nBalance after sale · '+(farm.coins+total)+' coins. All seasonal lots empty. Includes ingredients for queued recipes. Seeds and other goods stay in storage.',[
     ['Sell all '+lots.length+' crates · +'+total+' coins',()=>{
      if(lots.some(b=>farm[b.k]+farm[b.bin]!==b.n))return crates17(back);
      for(const b of lots)farm[b.k]=farm[b.bin]=0;
@@ -163,11 +163,11 @@ function crates17(back=almanac17){
 }
 function equipment17(){
  task();
- const rows=[['drill17','Seed drill',85,'Sow several prepared fields'],['harvester17','Harvester',120,'Pick ripe seasonal beds together'],['scare17','Scarecrow',25,'Protect all beds from weeds'],['seedMill17','Seed maker',35,'Mill produce in Harvest crates'],['plough17','Plough',55,'Leave harvested beds ready to plant'],['hive17','Beehive',48,'Collect honey daily after planting flowers']];
+ const rows=[['drill17','Seed drill',85,'Sow together · save 2 stamina per bed'],['harvester17','Harvester',120,'Pick together · save 2 stamina per bed'],['scare17','Scarecrow',25,'Protect all beds from weeds'],['seedMill17','Seed maker',35,'Mill produce in Harvest crates'],['plough17','Plough',55,'Skip digging after harvest · save '+staminaCost(8-farm.shovel)+' stamina per bed'],['hive17','Beehive',48,'Collect honey daily after planting flowers']];
  const flowers=plots83.some(s=>crop17(s)?.[7]==='flower');
  book82('Farm equipment',farm.straw17+' trimmings   ·   '+farm.compost17+' compost\nTwo trimmings make one compost. Tulips or sunflowers feed the bees while planted.',[
   ['Make compost',farm.straw17>=2&&farm.compost17<99?()=>{farm.straw17-=2;farm.compost17++;save();equipment17()}:null,'mix17'],
-  ...rows.map(([k,n,c,line])=>[n+' · '+(farm[k]?'Owned':c+' coins')+' · '+line,!farm[k]&&farm.coins>=c?()=>{farm[k]=true;farm.coins-=c;save();equipment17()}:null,k]),
+  ...rows.map(([k,n,c,line])=>[n+' · '+(farm[k]?'Owned':c+' coins')+' · '+line,!farm[k]&&farm.coins>=c?()=>{if(farm[k]||farm.coins<c)return;farm[k]=true;farm.coins-=c;save();equipment17()}:null,k]),
   ['Collect & sell honey · +12 coins',farm.hive17&&flowers&&farm.honey17!==day69()?()=>{farm.honey17=day69();farm.coins+=12;save();equipment17()}:null,'honey17']
  ],almanac17)
 }

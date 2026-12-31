@@ -45,6 +45,7 @@ function roomHost(){
  const n=farm.home-1,id=castIds[n],name=villagerNames[n],like='likes'+id,visit='visit'+id,gift='present'+id;
  const item=['rolls','carrot','eggs','wood'][n];
  function visitFriend(giving){
+  if(!indoors||farm.home!==n+1||giving&&(!farm[item]||farm[gift]===day69()))return;
   markLife(4);
   const first=farm[visit]!==day69();farm[visit]=day69();
   if(giving){farm[item]--;farm[gift]=day69()}
@@ -65,9 +66,9 @@ function roomHost(){
    if(n===3)farm.coins+=6;
    response+=' '+['Tea restores up to 25 stamina.','I’ve watered any growing rows.','Here’s a wild seed.','Here are six coins.'][n]
   }
-  say(name+' · '+farm[like]+'/100',giving?'Thank you! You remembered my favourite. '+response:memory+response)
+  say(name+' · '+farm[like]+'/100'+(farm[like]>prev?' · +'+(farm[like]-prev)+(giving?' for your visit and gift':' for visiting'):''),giving?'Thank you! You remembered my favourite. '+response:memory+response)
  }
- farmPanel(name+'’s home',greet36(n)+'\n'+farm[like]+' / 100 friendship. First chat each day +8. A favourite gift adds 15.',[
+ farmPanel(name+'’s home',greet36(n,true)+'\n'+farm[like]+' / 100 friendship. First chat each day +8. A favourite gift adds 15.',[
   ...(mail88()[0]===n?[[farm.postDay88===day69()?'About today’s letter':'Answer today’s letter',letter88,'homeMail88']]:[]),
   ['Requests & memories',()=>request22(n),'home22'],
   ...(n===2&&farm.martha&&farm.lesson?[['Buy or sell with Martha',()=>trade(),'trade36']]:[]),
@@ -375,8 +376,23 @@ function exchange36(chat){
   if(V.Distance(a,b)>1.95)continue;
   const phase=gameTime%24;if(phase>8)return;
   const j=Number(phase>=4),k=i/2+(clock.read().minute<960?2:0);
-  const text=villagerNames[i+j]+'   ·   '+lines36[k][j];
+  const other=i===0?[
+   ['Did my lantern reach your kitchen?',farm.gift==='bread'?'Just in time to see the crust turn gold.':'Just in time to chop the last turnip.'],
+   ['Elias, why have you got my hat?','There’s a wren nesting in it. Walk softly.']
+  ]:[
+   ['Rowan, your shelf is bending.','Martha, that’s a lot of jam.'],
+   ['A girl asked for a wooden bird today.','I’ve got just the knot for an eye.']
+  ];
+  const words=[lines36[k],...other][(day69()+k)%3];
+  const text=villagerNames[i+j]+'   ·   '+words[j];
   if(last36!==text)line36.textContent=last36=text;
   line36.hidden=false;return
+ }
+ if(gameTime%24>4)return;
+ const i=towns.findIndex((n,j)=>available36(j)&&!n.route36?.length&&!priority36(n.id)&&distanceTo(n.id)<3.25);
+ if(i>=0){
+  const text=villagerNames[i]+'   ·   '+work58(i);
+  if(last36!==text)line36.textContent=last36=text;
+  line36.hidden=false
  }
 }

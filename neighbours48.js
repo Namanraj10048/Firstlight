@@ -7,7 +7,7 @@ function defaults48(){
 function valid48(f,t){
  for(let i=0;i<4;i++){
   const job=f['lastJob48_'+i],day=f['chatDay48_'+i],answer=f['reply48_'+i];
-  if(job>3||job&&!f['done22_'+i]||day>1+Math.floor(t/calendarConfig.dayMs)||!!day!==!!answer||answer>scenes48[i].length*2)return false
+  if(job>4||job&&!f['done22_'+i]||day>1+Math.floor(t/calendarConfig.dayMs)||!!day!==!!answer||answer>scenes48[i].length*2)return false
  }
  return true
 }
@@ -26,6 +26,15 @@ const skies48=[
  ['Rain and sunshine! Look for a rainbow.','Sun on the wet leaves. Lovely.','Even the raindrops look like coins.','Sun’s out and my saw’s still getting wet.'],
  ['I can tell Clover’s tracks from a mile off.','A blanket of snow for the roots.','Snowflakes on the scales again.','Snow makes the whole lane quiet.']
 ];
+function afterSoup58(){
+ const road=farm.dedication==='road';
+ if(farm.gift==='root')return road?'A traveller stopped at your light. I sent her on with a pocket of turnip seed.':'Pip has sown your turnip seeds in four little rows. One for each name on the lantern.';
+ if(farm.gift==='bread')return road?'Your lantern brought a walker to the kitchen. We split a loaf on the step, just like that first night.':'I baked four little rolls for the names on your lantern. Pip put a fifth in the basket for you.';
+ return 'We still set an extra place at supper.'
+}
+function chapterReason58(c){
+ return ['','Help Pip gather supper for the lantern crew.','Elias needs a first harvest for the soup pot.','Martha needs a price that will keep the stalls supplied.','Find willow for Rowan before the gate can open.','Help Rowan raise the arch so the procession can pass.','Carry the flame to the table and give it a home.'][c]
+}
 function story48(i){
  switch(i){
  case 0:
@@ -42,11 +51,30 @@ const asides48=[
  ['I keep my first coin in a little blue tin.','Have you ever tried weighing a feather?','I sold my last basket and had to carry the change home in my hat.','I could tie a parcel in my sleep.'],
  ['Every good bench needs a pocket for a pencil.','I’m carving a sparrow from a scrap of pine.','My smallest hammer belonged to my father.','There’s a knot in my oak shaped like a hare.']
 ];
-function greet36(i){
+// Shared work uses the existing daily completion record. Codes 1–3 remain deliveries.
+const jobs58=[
+ ['Help light the lane','Fold a paper shade, trim the wick, then strike a match.',['Trim','Fold','Light'],[1,0,2],'I could read my list all the way home last night.'],
+ ['Plant beans together','Poke a hole, drop in a bean, tuck it under the soil.',['Plant','Cover','Poke'],[2,0,1],'I found a robin inspecting our bean row this morning.'],
+ ['Set out the stall','Spread the cloth, stack the pears, then chalk the price.',['Cloth','Price','Pears'],[0,2,1],'The pears we piled up yesterday sold before breakfast.'],
+ ['Mend the bench','Measure the gap, cut a slat, then drive the nail.',['Cut','Measure','Nail'],[1,0,2],'Two children sat on our new slat this morning. It held!']
+];
+function work58(i){
+ const h=clock.read().minute/60;
+ const slot=indoors||h<6||h>=19?0:rainy(weather())?1:h<9?2:h>=16?3:4;
+ return [
+ ['I’m drawing a map by lamplight.','I’m shelling beans by the stove.','I’m counting the till.','I’m whittling a spoon for Martha.'],
+ ['I’m drying the wicks in my sleeves.','I’ve put a bucket under the eaves for the peas.','I’m wrapping each order in waxed paper.','I’m listening for loose tiles.'],
+ ['I’m checking the path for fallen lamps.','I’m counting the buds on the apple tree.','I’m picking mint for the stall.','I’m looking for a board with a straight edge.'],
+ ['I’m teaching the frogs our meeting call.','I’m watching for the first swallow.','I’m putting my feet up for five minutes.','I’m testing the bench for squeaks.'],
+ ['I’m snipping the wicks to the length of my thumbnail.','I’m pinching out the tops of the beans.','I’m chalking up today’s prices.','I’m smoothing the willow with a scrap of cloth.']
+ ][slot][i]
+}
+const recent58=new WeakMap();
+function greet36(i,enter=false){
  const day=day69(),done=farm['done22_'+i],job=farm['lastJob48_'+i];
- if(done===day)return ['The lantern walk is all set. Thanks for helping!','Your delivery is in the pantry. Thank you!','Your parcel arrived just in time.','That delivery saved me a trip.'][i];
+ if(done===day)return job===4?['The lamps are glowing already!','Our beans are tucked in.','Our pears look good enough to paint.','Try our new bench slat!'][i]:['The lantern walk is all set. Thanks for helping!','Your delivery is in the pantry. Thank you!','Your parcel arrived just in time.','That delivery saved me a trip.'][i];
  const yesterday=done>0&&done===day-1;
- const first=yesterday?(delivered48[i][job-1]||'Thanks for helping with my request yesterday.'):skies48[weather()][i];
+ const first=yesterday?(job===4?jobs58[i][4]:delivered48[i][job-1]||'Thanks for helping with my request yesterday.'):skies48[weather()][i];
  const answer=farm['reply48_'+i]-1;
  if(answer>=0&&farm['chatDay48_'+i]===day-1)return first+' '+scenes48[i][answer>>1][2+(answer%2)][2];
  if(yesterday)return first;
@@ -61,7 +89,16 @@ function greet36(i){
   ['I’ve sorted the seeds by colour.','I’m polishing the stall bell.','Even my spare apron has pockets.'],
   ['I’m sharpening my pencils.','A good book deserves a proper shelf.','I like to sketch before I start cutting.']
  ];
- return first+' '+(extra||fallback[i][slot===0?0:slot===4?1:2])
+ const asked=farm['asked22_'+i];
+ if(asked)return first+' '+['Still need','Could you bring','I’ve left room for','I’m waiting for'][i]+' one '+stock21[stories22[i][1][asked-1]][1]+(i===1?'?':'.');
+ const normal=extra||fallback[i][slot===0?0:slot===4?1:2];
+ if(!recent58.has(farm))recent58.set(farm,[]);
+ const history=recent58.get(farm),last=history[i],key=day+' '+first+' '+normal;
+ if(!enter)return first+' '+(last?.key===key?last.line:normal);
+ const options=[...new Set([...(i===1&&farm.finished?[afterSoup58()]:[]),normal,work58(i),asides48[i][(day+i)%4]])];
+ const line=options[((last?.key===key?last.index:-1)+1)%options.length];
+ history[i]={key,line,index:options.indexOf(line)};
+ return first+' '+line
 }
 
 // Morning and work, midday, evening and rain. Each answer has a next-day line.

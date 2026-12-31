@@ -131,8 +131,8 @@ function toolShop(){
   const n=farm[k];
   if(n===3)return [toolName(k)+' · Max',null,'up'+k];
   const [base,wood]=cost[n],coins=price8(base);
-  return [farmTools[k]+' → '+tiers[n+1]+' · '+coins+' coins'+(wood?' + '+wood+' wood':''),farm.coins>=coins&&farm.wood>=wood?()=>{
-   farm.coins-=coins;farm.wood-=wood;farm[k]++;save();toolShop()
+  return [farmTools[k]+' → '+tiers[n+1]+' · '+coins+' coins'+(wood?' + '+wood+' wood':'')+' · '+({shovel:'+1 wheat, quicker planting',pickaxe:'Stronger strikes · save 0.5 stamina per bed',axe:'+1 wood per tree',bucket:'+1 milk per collection',shears:'+1 wool per collection'})[k],farm.coins>=coins&&farm.wood>=wood?()=>{
+   if(farm[k]!==n||farm.coins<coins||farm.wood<wood)return;farm.coins-=coins;farm.wood-=wood;farm[k]++;save();toolShop()
   }:null,'up'+k]
  }),farm.shop===2?counter8:farmBook)
 }
@@ -159,7 +159,7 @@ function kitchen(){
 function farmTrade(){
  farmPanel('Farm produce','Sell a whole stack to Martha or buy a roll for the road.',[
   ['Buy bread roll · '+price8(3)+' coins',farm.coins>=price8(3)&&farm.rolls<24?()=>{farm.coins-=price8(3);farm.rolls++;save();farmTrade()}:null,'buyRoll'],
-  ...Object.entries(goods).map(([k,v])=>['Sell '+farm[k]+' '+k+' · '+farm[k]*v+' coins',farm[k]?()=>{
+  ...Object.entries(goods).map(([k,v])=>['Sell '+farm[k]+' '+k+' · '+farm[k]*v+' coins · 0 left · balance '+(farm.coins+farm[k]*v),farm[k]?()=>{
    farm.coins+=farm[k]*v;farm[k]=0;save();farmTrade()
   }:null,'sell'+k])
  ],()=>trade())

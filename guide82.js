@@ -50,7 +50,7 @@ function buildMenu(back=farmBook){
 function project82(i,back=farmBook){
  const [offset,,info]=plans82[i],cost=price8(prices[i]),own=bought(i);
  const actions=[];
- if(!own&&farm.coins>=cost)actions.push(['Unlock for '+cost+' coins',()=>{
+ if(!own&&farm.coins>=cost)actions.push(['Unlock for '+cost+' coins · '+(farm.coins-cost)+' left',()=>{
   if(!bought(i)&&price8(prices[i])===cost&&farm.coins>=cost){
    farm.coins-=cost;farm.projects|=1<<i;
    if(i<=2&&!farm.region&&!indoors&&!free(player.position.x,player.position.z,false)){

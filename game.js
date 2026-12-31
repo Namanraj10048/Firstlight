@@ -96,7 +96,7 @@ function talk(normal=false){
  const v36=castIds.indexOf(i);
  if(v36>=0&&!priority36(i)&&farm['asked22_'+v36]&&farm['done22_'+v36]!==day69()){
   player.rotation.y=Math.atan2(points[i][1]-player.position.x,points[i][2]-player.position.z);
-  return book82(villagerNames[v36],greet36(v36),[['Deliver or review request',()=>request22(v36),'review36'],['Continue conversation',()=>{faceSpeaker(i);meet(i)},'continue36'],...choices48(v36)],()=>{})
+  return book82(villagerNames[v36],greet36(v36,true),[...(v36===2&&farm.lesson&&farm.martha?[['Buy or sell',()=>trade(),'trade58']]:[]),['Deliver or review request',()=>request22(v36),'review36'],['Continue conversation',()=>{faceSpeaker(i);meet(i)},'continue36'],...choices48(v36)],()=>{})
  }
  meet(i)
 }
@@ -194,12 +194,12 @@ function tick(){
  tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera(frame);if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  if(line36&&(screen!=='play'||indoors||farm.region||!by('bubble').hidden))line36.hidden=true;
- living88(dt);tick9();coastTick10(dt);tick11();draw46();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw23();draw30();batches39(dt);tick24();draw35();rooms37();draw38();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
+ living88(dt);tick9();coastTick10(dt);tick11();draw46();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw57();draw23();draw30();batches39(dt);tick24();draw35();rooms37();draw38();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M56 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M58 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }

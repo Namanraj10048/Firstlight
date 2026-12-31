@@ -7,7 +7,7 @@ const newFarm=()=>({rushUntil49:0,pip:false,letter:false,berries:false,elias:fal
 let farm=newFarm(),step=0;
 const chapters=['','A New Beginning','Finding Your Feet','Becoming Familiar','Growing Roots','A Place Among Them','Your Own Story'];
 const arrival=[
- ['pip','Meet Pip','Find the straw hat beside the cow. Pip keeps the village noticeboard.',0],
+ ['pip','Meet Pip','Pip knows where Elias left your key. Look for the straw hat beside the cow.',0],
  ['letter','Read the cottage letter','Follow the stones through the fence to the blue door.',3],
  ['elias','Meet Elias','Your neighbour is between the berry patch and the cottage fence.',5],
  ['berries','Pick welcome berries','Inspect the rope at the kitchen garden. The left bed holds the berries.',4],
@@ -58,7 +58,7 @@ function task(){
  const past=c===1?['Pip welcomed me.','Elias left the key under the pot.','I met my neighbour Elias.','I picked a basket of berries.','I met Martha at the market.'].filter((_,i)=>farm[arrival[i][0]]):
  ['We lit the lanterns for the Firstlight Gathering.',farm.lesson?'Elias shared his turnip seeds.':'',farm.harvests?'My first crop went into storage.':'',farm.sales?'Martha bought my first harvest.':'',farm.gift==='root'?'I gave Elias a turnip for the village soup.':farm.gift==='bread'?'I paid for bread to go with the village soup.':''].filter(Boolean);
  if(farm.gift)past.unshift(farm.dug?'My deep bed grows carrots and potatoes. Check inventory for the harvest.':'Elias left a wooden shovel and seeds at the deep bed west of the turnips.');
- past.unshift(...stopNotes(),...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+chapterProgress()+'<p>Guide · '+lessons8[c]+'<small>1 Shovel · 2 Pickaxe · 3 Axe · 4 Bucket · 5 Shears · C Camera · H Horse · G Map · F Farm</small></p>'+past.map(t=>'<p>✓ '+t+'</p>').join('');
+ past.unshift(...stopNotes(),...legacyNotes(),...villageNotes());by('entries').innerHTML='<p class="current">'+entry[1]+'<small>'+(indoors?'Step outside at the green mat. ':'')+entry[2]+'</small></p>'+chapterProgress()+'<p>'+(farm.finished?'After the Gathering':chapterReason58(c))+'<small>'+((farm.finished?afterSoup58():recap(c))||'Your letter is waiting at the blue door.')+'</small></p><p>Guide · '+lessons8[c]+'<small>1 Shovel · 2 Pickaxe · 3 Axe · 4 Bucket · 5 Shears · C Camera · H Horse · G Map · F Farm</small></p>'+past.map(t=>'<p>✓ '+t+'</p>').join('');
  journal11();
  by('closeBook').textContent=indoors?'Back to the cottage':'Back to the farm'
 }
@@ -72,7 +72,7 @@ function say(name,text,greet=true){
  const who=name.split('·')[0].trim();
  const id=villagerNames.indexOf(who),visitor=locals8.indexOf(who);
  const casual=greet&&id>=0&&screen==='play'&&!indoors&&speakerId===castIds[id]&&!priority36(speakerId)&&text.length<155;
- if(casual)text=greet36(id)+(greet==='idle'?'':' '+text);
+ if(casual)text=greet36(id,true)+(greet==='idle'?'':' '+text);
  offer48(casual?id:-1);
  if(id>=0)murmur(castIds[id],text);
  else if(visitor>=0)murmur(castIds[visitor%4],text);
@@ -95,7 +95,7 @@ function meet(i){
  }
  if(farm.gift&&villageTalk(i))return;
  if(i===0){
-  if(!farm.pip){farm.pip=true;return say(name,'I’m Pip. I keep the noticeboard, and Clover keeps eating the notices! Your cottage has the blue door. Elias left you a letter there.')}
+  if(!farm.pip){farm.pip=true;return say(name,'I’m Pip. That hen just pinched the corner of your letter! I tucked the rest under the blue door. Elias wrote where to find your key.')}
   if(step===5)return lanternChoice();
   if(farm.gift)return say('Pip  ·  Becoming Familiar',(farm.gift==='root'?'“Elias says your turnip sweetened the whole pot.”':'“That loaf disappeared before the soup was even ladled out.”')+' Pip unfolds two notices. “One’s about a fair price, the other’s about a favour. Know anyone who might help?”')
   return say(name,objective()[2])
@@ -195,7 +195,7 @@ function trade(mode,item){
  let qty=1;
  function exchange(sell){
   const count=sell?Math.min(qty,sellMax):Math.min(qty,buyMax);
-  if(!count)return;
+  if(!count||sell&&farm[stock]<count||!sell&&(farm[seed]+count>24||farm.coins<count*cost))return;
   if(sell){
    farm[stock]-=count;farm.coins+=count*price;farm.sales++;farm.trust++;
   }else{
@@ -213,7 +213,7 @@ function trade(mode,item){
  }
  const heading='EAST MARKET   /   '+farm.coins+' COINS';
  if(farm.gift&&!item){
-  if(!mode)return panel(heading,'Martha’s stall',greet36(2)+'\n“Would you like to buy or sell?”',[
+  if(!mode)return panel(heading,'Martha’s stall',greet36(2,true)+'\n“Would you like to buy or sell?”',[
    ['Buy seed packets',()=>trade('buy'),'buy'],['Sell produce',()=>trade('sell'),'sell'],['Seasonal crates',()=>crates17(()=>trade()),'martha17'],['Animal goods, wheat & supplies',farmTrade,'farmTrade'],...choices48(2)]);
   const selling=mode==='sell';
   panel(heading,selling?'Sell produce':'Buy seeds',selling?'Choose a harvest to sell.':'One packet plants a full row.',[
@@ -229,8 +229,8 @@ function trade(mode,item){
  if(!mode){
   const note=[];
   if(!sellMax)note.push('Harvest turnips to sell them here.');
-  if(!buyMax)note.push(farm[seed]===24?'Your seed storage is full.':'You need '+cost+' coins for a seed packet.');
-  return panel(heading,'Martha’s stall',[greet36(2),'“Would you like to buy or sell?”',...note].join('\n'),[
+  if(!buyMax)note.push(farm[seed]===24?'Your seed storage is full.':'You need '+cost+' coins for a seed packet.'+(!farm.seeds&&!farm.turnips&&!farm.readyAt?' Ask Elias for a spare packet.':''));
+  return panel(heading,'Martha’s stall',[greet36(2,true),'“Would you like to buy or sell?”',...note].join('\n'),[
    ['Buy seed packets',buyMax?()=>trade('buy'):null,'buy'],
    ['Sell turnips',sellMax?()=>trade('sell'):null,'sell'],...choices48(2)])
  }
@@ -253,7 +253,8 @@ function trade(mode,item){
  function update(){
   row.querySelector('strong').textContent=qty+' / '+limit;
   less.disabled=qty<=1;more.disabled=qty>=limit;
-  const total=qty*unit;
+  const total=qty*unit,held=farm[selling?stock:seed];
+  help.textContent='After trade · '+(farm.coins+(selling?total:-total))+' coins · '+(held+(selling?-qty:qty))+(selling?' left':' packets')+' / 24. Back cancels.';
   button.textContent=(selling?'Confirm sale · ':'Confirm purchase · ')+qty+' '+(selling?(qty===1?crop?.single||'turnip':crop?.name.toLowerCase()||'turnips'):qty===1?'packet':'packets')+'   ·   '+(selling?'+':'−')+total+(total===1?' coin':' coins')
  }
  function bind(control,delta){
@@ -264,12 +265,17 @@ function trade(mode,item){
    if(!e.isPrimary||e.button!==0||control.disabled)return;
    stopQuantity?.();
    control.setPointerCapture(e.pointerId);
-   let timer;
+   let timer,repeats=0;
+   control.onpointermove=point=>{
+    if(point.pointerId!==e.pointerId)return;
+    const b=control.getBoundingClientRect();
+    if(point.clientX<b.left||point.clientX>b.right||point.clientY<b.top||point.clientY>b.bottom)stop()
+   };
    const stop=()=>{
     clearTimeout(timer);stopQuantity=null;
     window.removeEventListener('blur',stop);
     document.removeEventListener('visibilitychange',stop);
-    control.onlostpointercapture=control.onpointercancel=control.onpointerup=null
+    control.onpointermove=control.onlostpointercapture=control.onpointercancel=control.onpointerup=null
    };
    stopQuantity=stop;
    control.onlostpointercapture=control.onpointercancel=control.onpointerup=stop;
@@ -279,7 +285,7 @@ function trade(mode,item){
     if(screen!=='counter'||!control.isConnected||!control.hasPointerCapture(e.pointerId))return stop();
     change();
     if(control.disabled)return stop();
-    timer=setTimeout(repeat,95)
+    timer=setTimeout(repeat,++repeats<5?120:72)
    }
    change();
    if(control.disabled)stop();else timer=setTimeout(repeat,380)

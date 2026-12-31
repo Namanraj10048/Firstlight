@@ -2,14 +2,14 @@
 const stock21=[['turnips','Turnips',5],['eggs','Eggs',5],['milk','Milk',8],['wheat','Wheat',4],['wood','Wood',2],['wool','Wool',14],
  ...herd18.map((a,i)=>['stock18_'+i,a[3],a[6]]),...recipes20.map((a,i)=>['made20_'+i,a[0],a[4]])];
 function defaults23(){
- const f={...defaults48(),level21:1,sales21:0,earned21:0,shopName21:0};
+ const f={...defaults57(),...defaults48(),level21:1,sales21:0,earned21:0,shopName21:0};
  for(let i=0;i<4;i++)for(const k of ['item21','end21','quote21','asked22','done22','keepsake22','fest23','ribbon23'])f[k+'_'+i]=0;
  return f
 }
 // Maximum locked offer, including daily demand, category bonus, reputation and premium wait.
 const maxQuote49=id=>Math.round(stock21[id-1][2]*(100+40+20+15+40)/100);
 function valid23(f,t){
- if(!valid48(f,t)||!f.level21||f.level21>4||f.shopName21>2)return false;
+ if(!valid57(f)||!valid48(f,t)||!f.level21||f.level21>4||f.shopName21>2)return false;
  for(let i=0;i<4;i++){
   const id=f['item21_'+i],end=f['end21_'+i],price=f['quote21_'+i];
   if(id?(i>=f.level21||id>stock21.length||!end||end>t+180*GAME_MINUTE+1||!price||price>maxQuote49(id)):end||price)return false;
@@ -19,8 +19,7 @@ function valid23(f,t){
 }
 const names21=['Marigold Goods','The Copper Kettle','Little Lantern'];
 function market21(i){
- const n=clock.read(),group=i<6?0:i<10?1:2;
- return 100+((day69()*7+i*3)%5)*10+(group===(n.index+day69())%3?20:0)+Math.min(15,Math.floor(farm.sales21/4)*3)
+ return demand57(i).rate
 }
 function shop21(){
  const l=farm.level21,c=l*30;
@@ -28,8 +27,10 @@ function shop21(){
  const id=farm['item21_'+i],time=dueIn('end21_'+i);
  return ['Shelf '+(i+1)+' · '+(id?stock21[id-1][1]+' · '+(time?time+' min':'Collect '+farm['quote21_'+i]+'c'):'List goods'),()=>id?buyer21(i):list21(i),'shelf21_'+i]
  });
+ rows.push(['Shop ledger · Demand',ledger57,'ledger57']);
+ if(farm.finished)rows.push(['The four seasons · Village projects',projects57,'projects57']);
  rows.push(['Change sign',()=>{farm.shopName21=(farm.shopName21+1)%3;commit20(shop21)},'sign21']);
- if(l<4)rows.push(['Add shelf · '+c+' coins',farm.coins>=c?()=>{farm.coins-=c;farm.level21++;commit20(shop21)}:null,'expand21']);
+ if(l<4)rows.push(['Shelf '+l+' → '+(l+1)+' · '+c+' coins · One more simultaneous sale',farm.coins>=c?()=>{if(farm.level21!==l||farm.coins<c)return;farm.coins-=c;farm.level21++;commit20(shop21)}:null,'expand21']);
  book82(names21[farm.shopName21],farm.sales21+' sold · '+farm.earned21+' coins earned\nToday’s demand · '+['farm staples','pasture goods','handmade goods'][(clock.read().index+day69())%3]+'\nEach four sales add 3% reputation, up to 15%.',rows,farmBook)
 }
 function list21(i){
@@ -38,18 +39,18 @@ function list21(i){
 }
 function offer21(i,j){
  const [k,n,base]=stock21[j];
- book82(n+' · '+farm[k]+' stored','Choose a price and delivery time. The buyer reserves one item. You can withdraw it before pickup.',[30,90,180].map((mins,r)=>{
+ book82(n+' · '+base+' base coins',marketNote57(j)+'\nFree stock '+farm[k]+' → '+(farm[k]-1)+' · '+held56([k])+' already reserved. Net amounts include no fees. Withdraw before pickup.',[30,90,180].map((mins,r)=>{
  const q=Math.round(base*(market21(j)+r*20)/100);
- return [['Quick','Standard','Premium'][r]+' · '+q+' coins · '+mins+' min',()=>{
- if(!farm[k]||farm['item21_'+i])return shop21();
+ return [['Quick','Standard','Premium'][r]+' · '+q+' coins · '+mins+' min · balance '+(farm.coins+q),()=>{
+ if(!farm[k]||i>=farm.level21||farm['item21_'+i])return shop21();
  farm[k]--;farm['item21_'+i]=j+1;farm['quote21_'+i]=q;farm['end21_'+i]=dueAfter(mins);commit20(shop21)
  },'price21_'+r]
  }),()=>list21(i))
 }
 function buyer21(i){
- const [k,n]=stock21[farm['item21_'+i]-1],left=dueIn('end21_'+i),q=farm['quote21_'+i];
+ const id=farm['item21_'+i],due=farm['end21_'+i],[k,n]=stock21[id-1],left=dueIn('end21_'+i),q=farm['quote21_'+i];
  book82(n+' · '+q+' coins',left?'Reserved for '+left+' more farm minutes.':'Your customer has paid.',[[left?(farm[k]>=24?'Storage full':'Withdraw listing'):'Collect '+q+' coins',left&&farm[k]>=24?null:()=>{
- if(!farm['item21_'+i])return shop21();
+ if(farm['item21_'+i]!==id||farm['end21_'+i]!==due||left&&(!dueIn('end21_'+i)||farm[k]>=24))return shop21();
  if(left)farm[k]++;else{farm.coins+=q;farm.sales21++;farm.earned21+=q}
  farm['item21_'+i]=farm['quote21_'+i]=farm['end21_'+i]=0;commit20(shop21)
  },'settle21']],shop21)
@@ -61,28 +62,49 @@ const stories22=[
  [['Wood for the loose shutter','Planks for the schoolroom','A shelf for the village library'],[4,18,22],['I kept the old hinge. It sings in the wind.','The children carved their initials on the underside.','There’s a place for your books now. Here’s a bookmark from the last offcut.'],'Oak bookmark']
 ];
 function friends22(){
- book82('Lantern Row · Neighbours','Meet them on the road or visit their cottage. One delivery each per day. Open a name for directions.',castIds.map((id,i)=>[villagerNames[i]+' · '+where36(i)+' · '+farm['likes'+id]+'/100 · '+(farm['done22_'+i]===day69()?'Done today':farm['asked22_'+i]?'Deliver':'Request'),()=>request22(i),'friend22_'+i]),farmBook)
+ book82('Lantern Row · Neighbours','Meet them on the road or visit their cottage. One favour each per day. Open a name for directions.',castIds.map((id,i)=>[villagerNames[i]+' · '+where36(i)+' · '+farm['likes'+id]+'/100 · '+(farm['done22_'+i]===day69()?'Done today':farm['asked22_'+i]?'Deliver':'Request'),()=>request22(i),'friend22_'+i]),farmBook)
 }
-function request22(i){
+function offerTier58(i){
+ const max=Math.min(2,Math.floor(farm['likes'+castIds[i]]/25)),last=farm['lastJob48_'+i]-1;
+ // Leave accepted orders alone. Prefer a different stocked delivery on repeat visits.
+ if(max!==last)return max;
+ for(let t=max-1;t>0;t--)if(farm[stock21[stories22[i][1][t]][0]])return t;
+ return 0
+}
+function request22(i,receipt=''){
  const [titles,ids,memories,token]=stories22[i],like='likes'+castIds[i],a='asked22_'+i,d='done22_'+i,m='keepsake22_'+i,
- step=farm[a]?farm[a]-1:Math.min(2,Math.floor(farm[like]/25)),[k,n,price]=stock21[ids[step]],
+ step=farm[a]?farm[a]-1:offerTier58(i),[k,n,price]=stock21[ids[step]],
  here=present36(i),again=()=>request22(i),rows=[],reward=price+8+step*4;
  if(!indoors&&!farm.region){
   if(available36(i))rows.push(['Follow '+villagerNames[i]+' · '+where36(i),()=>track82(castIds[i]),'track36']);
   rows.push(['Find cottage · Lantern Row',()=>track82(townBase+i),'home36'])
  }
- if(farm[d]!==day69())rows.push(!farm[a]?['Accept request',()=>{farm[a]=step+1;commit20(again)},'accept22']:
- [!here?'Visit '+villagerNames[i]+'’s cottage':!farm[k]?'Bring '+n:'Deliver · +'+reward+' coins and +10 friendship',here&&farm[k]?()=>{
- if(!present36(i)||farm[d]===day69()||!farm[a]||!farm[k])return again();
- farm[k]--;farm[like]=Math.min(100,farm[like]+10);farm.coins+=reward;farm[d]=day69();farm['lastJob48_'+i]=farm[a];farm[a]=0;commit20(again)
+ const today=day69(),canStart=()=>today===day69()&&!farm[a]&&farm[d]!==today;
+ if(canStart()&&here&&farm['lastJob48_'+i]!==4){
+  const [title,hint,labels,order]=jobs58[i];
+  rows.push([title+' · no items · up to +8 friendship',()=>{
+   if(!canStart()||!present36(i))return again();
+   pattern(title,hint,labels,order,()=>{
+    if(!canStart()||!present36(i))return again();
+    const boost=Math.min(8,100-farm[like]);
+    farm[like]+=boost;farm[d]=today;farm['lastJob48_'+i]=4;
+    commit20(()=>request22(i,'Working together · +'+boost+' friendship'))
+   })
+  },'join58'])
+ }
+ if(farm[d]!==today)rows.push(!farm[a]?['Accept request',()=>{if(!canStart())return;farm[a]=step+1;commit20(again)},'accept22']:
+ [!here?'Visit '+villagerNames[i]+'’s cottage':!farm[k]?'Bring '+n:'Deliver · +'+reward+' coins and +'+Math.min(10,100-farm[like])+' friendship',here&&farm[k]?()=>{
+ if(!present36(i)||today!==day69()||farm[d]===today||farm[a]!==step+1||!farm[k])return again();
+ const boost=Math.min(10,100-farm[like]);
+ farm[k]--;farm[like]+=boost;farm.coins+=reward;farm[d]=day69();farm['lastJob48_'+i]=farm[a];farm[a]=0;commit20(()=>request22(i,'Delivered '+n+' · +'+reward+' coins · +'+boost+' friendship'))
  }:null,'deliver22']);
- if(!farm[a]&&step&&farm[d]!==day69())rows.push(['Take a smaller job · '+stock21[ids[0]][1],()=>{farm[a]=1;commit20(again)},'small22']);
+ if(!farm[a]&&step&&farm[d]!==day69())rows.push(['Take a smaller job · '+stock21[ids[0]][1],()=>{if(!canStart())return;farm[a]=1;commit20(again)},'small22']);
  if(farm[a])rows.push(['Release request',()=>{farm[a]=0;commit20(again)},'cancel22']);
  rows.push(...choices48(i));
  const level=farm[m],threshold=[25,50,75][level];
- if(level<3)rows.push(['Share a memory · '+threshold+' friendship',here&&farm[like]>=threshold?()=>{farm[m]++;commit20(again)}:null,'memory22']);
+ if(level<3)rows.push(['Share a memory · '+threshold+' friendship',here&&farm[like]>=threshold?()=>{if(farm[m]!==level||!present36(i)||farm[like]<threshold)return;farm[m]++;commit20(again)}:null,'memory22']);
  if(level)rows.push(['Read memories',()=>book82(villagerNames[i],memories.slice(0,level).join('\n\n'),[],again),'read22']);
- book82(villagerNames[i]+' · '+farm[like]+'/100',greet36(i)+'\n'+where36(i)+' · '+(farm[d]===day69()?'Thank you. Come back tomorrow!':titles[step]+'\nBring one '+n+' · '+farm[k]+' stored')+'\n'+(level?memories[level-1]:'Visit at 25 friendship for a personal story.')+(level===3?'\nKeepsake · '+token:''),rows,friends22)
+ book82(villagerNames[i]+' · '+farm[like]+'/100',(receipt?receipt+'\n':'')+greet36(i)+'\n'+where36(i)+' · '+(farm[d]===day69()?'Thank you. Come back tomorrow!':titles[step]+'\nBring one '+n+' · '+farm[k]+' stored')+'\n'+(level?memories[level-1]:'Visit at 25 friendship for a personal story.')+(level===3?'\nKeepsake · '+token:''),rows,friends22)
 }
 const fairs23=[
  ['Blossom Parade','Rose','Daisy','Iris','ec7191','Pip gathers the last petals in his hat. The whole lane smells of spring.'],

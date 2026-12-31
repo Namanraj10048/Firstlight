@@ -268,11 +268,11 @@ function startFeast(){
 function nextToast(){
  const hand=farm.route==='braid';
  const lines=[
-  [0,'Pip  ·  The first light',(farm.dedication==='home'?'“To the people who made you welcome.” ':farm.dedication==='road'?'“To the next traveller.” ':'')+'“We leave a chair empty every year, just in case somebody new comes down the lane.” Pip slides the last bowl in front of you. “I was hoping it’d be you.”','Pass the bowl'],
+  [0,'Pip  ·  The first light',(farm.dedication==='home'?'“To the people who made you welcome.” ':farm.dedication==='road'?'“To the next traveller.” ':'')+'Pip ties a '+ribbonName()+' bow beneath your bowl. “Same as your blue door. I kept this chair for whoever came down the lane. I hoped it’d be you.”','Pass the bowl'],
   [5,'Elias  ·  A second helping',farm.gift==='root'?'“You put the first root in our pot. Tonight we’ve got enough to feed the whole lane.” Elias fills your bowl to the brim.':'“The first time we ate together you bought the bread.” Elias breaks a warm loaf and gives you half. “Tonight it’s my turn.”','Raise a cup'],
   [6,'Martha  ·  Marigold Farm',farm.deal==='share'?'“To the grower who kept supper within reach of every family.” Martha taps her cup against yours.':'“To the grower who named a fair price and kept a promise.” Martha raises her cup. “To Marigold Farm!”','Light the lantern'],
   [10,'Rowan  ·  A light for home',(hand?'“Three strands, one strong binding.”':'“Two ropes, a dozen hands.”')+' Rowan passes you a small lantern. “Take this home. When the next traveller comes, they’ll know which door to try.”','Carry it home'],
-  [-1,'Your Own Story  ·  Story complete','A lantern glows at your blue door.'+(farm.dedication==='road'?' You turn it towards the road.':farm.dedication==='home'?' Four familiar names circle its base.':'')+' In the journal, beneath the names of your neighbours, you write one more line. “Next year, I’ll set the extra place.”','Continue in free play']
+  [-1,'Your Own Story  ·  Story complete',(farm.gift==='root'?'On your step, a twist of paper holds turnip seeds.':'On your step, the heel of a loaf is still warm.')+' A lantern glows at your blue door.'+(farm.dedication==='road'?' You turn it towards the road.':farm.dedication==='home'?' Four familiar names circle its base.':'')+' In the journal, beneath the names of your neighbours, you write one more line. “Next year, I’ll set the extra place.”','Continue in free play']
  ];
  const [id,title,line,label]=lines[supperPage];speakerId=id;
  if(supperPage===3){homeGlow.position.set(23.48,-.7,21.08);homeGlow.setEnabled(true)}

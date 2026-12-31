@@ -61,6 +61,35 @@ function buildKeepsakes(){
   const w=workshop();draw(w);
   const mesh=w.finish(name);keepsakes.push([mesh,visible]);return mesh
  }
+ // The ribbon and shared dish use the original save choices, even after reload.
+ for(const gift of ['root','bread'])add('Serving platter · '+gift,w=>{
+  const x=19.59,z=11.95;
+  w.disc(x,.867,z,.61,.04,.42,w.blue);w.disc(x,.903,z,.565,.018,.385,w.cream);
+  if(gift==='root'){
+   for(const [u,v] of [[-.129,.013],[.079,-.05],[.025,.069]]){
+    w.solid(x+u,.916,z+v,.182,.142,.17,'fff0c6',[[0,.38],[.44,1],[.8,.94],[1,.7]],true);
+    w.disc(x+u,1.045,z+v,.134,.022,.12,'bf5974');
+    for(let j=-1;j<=1;j++)w.blade(x+u,1.06,z+v,j*2.1,.081,.099,.046,'66a53e')
+   }
+  }else{
+   w.ball(x,.923,z,.49,.217,.288,'bc5826');
+   for(let j=-1;j<=1;j++)w.ball(x+.11*j,1.042-.016*Math.abs(j),z,.06,.104,.218,'ffd684');
+   w.ball(x+.179,.935,z+.049,.132,.145,.241,'ffe29f')
+  }
+  for(let i=-2;i<=2;i++)for(let j=0;j<3;j++){
+   const a=20+i*.9+(j-1)*.069,b=12.285-.023*(j%2);
+   if(gift==='root')w.disc(a,1.025,b,.057,.024,.052,'ffeab7');
+   else w.solid(a,1.024,b,.052,.038,.045,'eaa350',.1,false,.38*j)
+  }
+ },()=>atFestival(farm.stage)&&farm.gift===gift);
+ for(const tone of ['red','gold'])add('Door ribbon at supper · '+tone,w=>{
+  const c=w[tone];
+  for(const side of [-1,1]){
+   w.ball(20+side*.117,.747,12.555,.241,.143,.087,c);
+   w.beam(20,.746,12.557,20+side*.115,.516,12.575,.056,c,.02)
+  }
+  w.ball(20,.719,12.591,.112,.11,.086,w.gold)
+ },()=>atFestival(farm.stage)&&(farm.ribbon||'gold')===tone);
  for(const [id,when] of [[15,4],[17,9],[18,10],[19,11],[20,16],[23,20]]){
   const [,x,z]=points[id],y=x>25?1.07:.89;
   for(const colour of ['red','gold']){
