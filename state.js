@@ -147,6 +147,34 @@ function preferences(){
  try{localStorage.setItem(keyName+'.options',JSON.stringify(prefs));optionsWarning50=''}
  catch{optionsWarning50='Settings could not be stored.'}
 }
+// Hold a per-farm writer lease for a playing tab. The raw-save check also protects
+// browsers without Web Locks and detects edits from older builds.
+let owner60=false,acquiring60=false,release60;
+function claim60(action){
+ if(owner60||!navigator.locks?.request)return action();
+ if(acquiring60)return;
+ acquiring60=true;
+ const unavailable=()=>{
+  acquiring60=false;
+  if(!blocked){
+   blocked='Another tab is using this farm. Close it and reload.';
+   by('startText').textContent='Reload farm '+slot13;
+   by('start').onclick=()=>location.reload()
+  }
+  by('resumeLine').textContent=blocked;by('save').textContent=blocked;
+  if(by('saves13')?.open)by('saves13').close()
+ };
+ navigator.locks.request('firstlight-write-'+keyName,{ifAvailable:true},lock=>{
+  acquiring60=false;
+  if(!lock)return unavailable();
+  owner60=true;
+  const held=new Promise(resolve=>release60=resolve);
+  try{action()}catch(e){owner60=false;release60();throw e}
+  return held
+ }).catch(unavailable)
+}
+function yieldFarm60(){if(owner60){owner60=false;release60()}}
+window.addEventListener('pageshow',e=>{if(e.persisted&&playing&&!owner60&&navigator.locks?.request)location.reload()});
 function manualSave50(){
  // A retry still checks the primary against lastRaw. Never lift a stale-tab or version guard.
  if(blocked===retry50)blocked='';
@@ -156,7 +184,7 @@ function snapshot(){
  return {layout37:save37(),indoors,energy,fireBright,farm:{...farm},chapter:chapter(),objective:arrival[goalIndex()][0],version:27,offset16:clock.offset16,rate16:clock.rate16,elapsed:clock.elapsed,position:[player.position.x,player.position.z,petScene?.start??player.rotation.y],yaw:storyView?.[0]??goal[3],pitch:storyView?.[1]??goal[4],visited}
 }
 function save(checkpoint){
- if(screen==='festival38')return;
+ if(screen==='festival38'||navigator.locks?.request&&!owner60)return;
  if(activityNow83&&checkpoint!==activityNow83||!playing||!window.done||screen==='supper'||screen==='raising'||screen==='passage'&&!completedPassage)return;
  try{
   if(!blocked&&localStorage.getItem(keyName)!==lastRaw)blocked='Another tab saved. Reload to continue.';

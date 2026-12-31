@@ -68,7 +68,7 @@ function begin86(k,x,z,finish){
  if(['sow','milk','eggs'].includes(k)){a.mode='pads';a.need=k==='milk'?6:k==='sow'?5:3;a.buttons=k==='milk'?['Left','Right']:k==='eggs'?['🥚','🥚','🥚']:['1','2','3','4','5'];a.hint=k==='milk'?'Alternate sides in rhythm · left / right':k==='sow'?'Plant each glowing spot · click or press its number':'Tap each egg to put it in the basket'}
  if(['brush','pet','shear','apple','cook'].includes(k)){a.mode='draw';a.need=({brush:4,pet:3,shear:6,apple:3,cook:8})[k];a.buttons=[];a.hint=({brush:'Drag across the coat, back and forth',pet:'Stroke the head from side to side',shear:'Drag over all six tufts',apple:'Tap branches to shake, then move the basket',cook:'Drag the spoon clockwise through the gold dots · or tap Space'})[k];a.cursor=.5;a.spots=new Set()}
  pad86.width=k==='cook'?520:800;pad86.height=k==='cook'?520:190;if(k==='cook')by('job83').classList.add('pot12');
- if(k==='fish'){cast12(a);a.mode='bite';a.delay=1.3+Math.random()*1.5;a.hint='Wait for the bobber to dip…';a.buttons=['Wait…']}
+ if(k==='fish'){cast12(a);a.mode='bite';a.delay=1.3+Math.random()*1.5;a.hint='Watch for Hook! · Tap or press Space';a.buttons=['Wait…']}
  if(k==='fetch'||k==='skip'){a.hint='Choose direction · centre aims straight';a.buttons=['Aim']}
  if(k==='photo'){a.hint='Focus in the centre to take a clear photo';a.buttons=['Focus']}
  if(['sow','brush','feed','shear'].includes(k)){
@@ -80,7 +80,7 @@ function begin86(k,x,z,finish){
 }
 function render86(a){
  by('track86').hidden=['draw','pads','bite'].includes(a.mode);pad86.hidden=a.mode!=='draw';
- by('hint86').textContent=a.hint;
+ by('hint86').style.backgroundImage='none';by('hint86').textContent=a.hint;
  const area=by('pads86');area.classList.toggle('bite12',a.buttons[0]==='Hook!');area.replaceChildren();
  a.buttons.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.dataset.i=i;b.className=a.mode==='pads'&&(a.kind==='eggs'||i===a.score%a.buttons.length)?'hot86':'';if(a.kind==='eggs'&&a.collected?.has(i)){b.disabled=true;b.textContent='✓'}area.append(b)})
 }
@@ -247,9 +247,13 @@ function frame86(a,dt){
    if(k==='feed'&&a.value===1)release86(a)
   }
   if(a.mode==='draw'){draw86(a,dt);if(activityNow83!==a)return}
+  if(a.mode==='bite'){
+   const left=clamp(1-(a.age-a.delay)*speed/1.6,0,1),bar=by('hint86');
+   bar.style.backgroundImage=a.age<a.delay?'none':'linear-gradient(to right,#d992312e '+left*100+'%,transparent 0)'
+  }
   if(a.mode==='bite'&&a.age>=a.delay){
    if(a.age>a.delay+1.6/speed){a.biteRipple53=false;a.delay=a.age+1.4;a.hint='Wait for the next bite…';a.buttons=['Wait'];render86(a)}
-   else if(!a.dip||a.dip!==a.delay){a.dip=a.delay;water83(true);a.hint='Bite! Hook now';a.buttons=['Hook!'];render86(a)}
+   else if(!a.dip||a.dip!==a.delay){a.dip=a.delay;water83(true);a.hint='Hook now · Tap or press Space';a.buttons=['Hook!'];render86(a)}
   }else if(a.mode==='reel'){
    a.value=clamp(a.value+dt*speed*(a.held?.61:-.44),0,1);
    const tension=Math.abs(a.value-.5)<.24?'Steady · Keep tension in the green':a.value>.5?'Too tight · Release':'Slack line · Hold to reel';

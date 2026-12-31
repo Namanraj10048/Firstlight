@@ -16,7 +16,12 @@ function book82(title,body,choices,back,grid=false){
  const group=document.createElement('div');group.className=grid?'pages82 grid82':'pages82';
  const end=el.lastElementChild;
  for(const b of el.querySelectorAll('button'))if(b!==end)group.append(b);
- end.before(group)
+ end.before(group);
+ // Restore the list as it is attached, even if focus changes before the next frame.
+ const remembered=saved34.get(title);
+ if(remembered&&group.contains(by(remembered.id))){
+  group.scrollTop=remembered.inner;el.scrollTop=remembered.scroll
+ }
 }
 function track82(id){
  if(farm.region||indoors)return;

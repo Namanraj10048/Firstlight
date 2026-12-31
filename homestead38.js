@@ -294,7 +294,7 @@ function play38(j){
  }
  festivalSound47(a.i,j);a.last=j;a.start=performance.now();
  if(++a.step===a.sequence.length){
-  a.finish=true;a.panel.children[1].textContent=fairs23[a.i][5];
+  a.finish=true;a.panel.children[1].textContent=fairStory59(a.i);
   a.buttons.forEach(b=>b.disabled=true);
   by('guide38').hidden=true;by('leave38').textContent='Finish · Collect 25 coins';by('leave38').onclick=()=>leave38(true)
  }else cue38()

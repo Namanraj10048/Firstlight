@@ -77,7 +77,8 @@ function roadInfo(i,gate){
    }:null,'job7'])
   }
  }else if(i>=3&&!farm.region)actions.push(['Show me the entrance',()=>{focusRoad=roadStart+i-3;hintLife('Follow the compass to '+name)},'track7']);
- farmPanel(name,body,actions,gate?undefined:map7)
+ const route=i<3?'':'\nReturn through the south gate to '+['Marigold Farm','Willow Bend','East Market'][i-3]+'.\n'+prints59[i-3][3];
+ farmPanel(name,body+route,actions,gate?undefined:map7)
 }
 function roadTalk(n){
  if(n<3){focusRoad=-1;return roadInfo(n+3,true)}

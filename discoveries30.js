@@ -29,14 +29,14 @@ const trails29=[
  [0,136,'Look along the fishing pier.','A blue shard still bends the light.']],'Beacon lens']
 ];
 function defaults30(){
- const f={rig28:0,active29:0,display30:0,prizes30:0};
+ const f={...defaults59(),rig28:0,active29:0,display30:0,prizes30:0};
  fish28.forEach((_,i)=>{f['best28_'+i]=0;f['caught28_'+i]=0});
  trails29.forEach((_,i)=>f['step29_'+i]=0);
  return f
 }
 function found30(f,i){return i<12?!!f['best28_'+i]:f['step29_'+(i-12)]===3}
 function valid30(f){
- return f.rig28<6&&f.active29<=3&&f.display30<32768&&f.prizes30<8&&
+ return valid59(f)&&f.rig28<6&&f.active29<=3&&f.display30<32768&&f.prizes30<8&&
  fish28.every((a,i)=>f['best28_'+i]<=a[2]&&!!f['best28_'+i]===!!f['caught28_'+i])&&
  trails29.every((_,i)=>f['step29_'+i]<=3&&(f.active29!==i+1||f['step29_'+i]<3))&&
  Array.from({length:15},(_,i)=>!(f.display30&(1<<i))||found30(f,i)).every(Boolean)
@@ -52,7 +52,7 @@ function discoveries30(){
  const count=fish28.filter((_,i)=>found30(farm,i)).length;
  book82('Field journal',count+'/12 fish · '+trails29.filter((_,i)=>found30(farm,12+i)).length+'/3 relics\nCurrent tackle · '+rig28(farm.rig28)+'\nMuseum · Between Pip and Elias, west of the noticeboard.',[
  ['Change tackle',tackle28,'tackle28'],['Lantern Pond',()=>album28(0),'pond28'],['Azure Coast',()=>album28(6),'coast28'],
- ['Treasure trails',paths29,'paths29'],['Museum & rewards',museum30,'museum30']
+ ['Treasure trails',paths29,'paths29'],['Museum & rewards',museum30,'museum30'],['Rowan’s field press',journal59,'press59']
  ],farmBook)
 }
 function tackle28(){
@@ -90,6 +90,7 @@ function trail29(i,text=''){
  farm[key]++;if(farm[key]===3){farm.active29=0;farm.coins+=30}
  commit20(()=>trail29(i,steps[j][3]+(j===2?' +30 coins.':'')+'\n'))
  } :null,'search29'],['Stop tracking',()=>{farm.active29=0;commit20(paths29)},'stop29']]:[['Track this route',()=>{farm.active29=i+1;commit20(again)},'track29']];
+ if(j<3&&isFinite(d))choices.push(['Show exact location',()=>book82(title,steps[j][2]+'\n'+bearing59(steps[j][0],steps[j][1]),[],again),'hint59']);
  book82(title,text+place+' · Clue '+(j+1)+'/3\n'+steps[j][2]+'\n'+(isFinite(d)?Math.ceil(d)+' m away':'Travel to '+place),choices,paths29)
 }
 const nearMuseum30=()=>!indoors&&!farm.region&&Math.hypot(player.position.x+3,player.position.z-29.4)<2.85;
@@ -99,15 +100,16 @@ function museum30(){
  if(pending.length)rows.push([at?'Exhibit '+pending.length+' discoveries':'Visit the museum to exhibit',at?()=>{for(const i of pending)farm.display30|=1<<i;commit20(museum30)}:null,'donate30']);
  for(const [j,target] of [3,8,15].entries()){
  const claimed=farm.prizes30&(1<<j),value=[35,90,200][j];
- rows.push([(claimed?'✓ ':'')+['Scout','Naturalist','Curator'][j]+' · '+target+' exhibits · '+value+' coins',at&&n>=target&&!claimed?()=>{farm.prizes30|=1<<j;farm.coins+=value;commit20(museum30)}:null,'award30_'+j])
+ rows.push([(claimed?'✓ ':'')+['Scout','Naturalist','Curator'][j]+' · '+target+' exhibits · '+value+' coins',at&&n>=target&&!claimed?()=>{if(!nearMuseum30()||farm.prizes30&(1<<j))return;farm.prizes30|=1<<j;farm.coins+=value;commit20(museum30)}:null,'award30_'+j])
  }
- rows.push(['Exhibit register',()=>book82('Exhibit register',Array.from({length:15},(_,i)=>(farm.display30&(1<<i)?'✓ ':found30(farm,i)?'Pending · ':'')+(found30(farm,i)?i<12?fish28[i][0]:trails29[i-12][4]:'—')).join('\n'),[],museum30),'register30']);
+ rows.push(['Rowan’s field press',journal59,'press59']);
+ rows.push(['Exhibit register',()=>book82('Exhibit register',Array.from({length:15},(_,i)=>(farm.display30&(1<<i)?'✓ ':found30(farm,i)?'Pending · ':'')+(found30(farm,i)?i<12?fish28[i][0]:trails29[i-12][4]:i<12?(i<6?'Pond':'Coast')+' · '+rig28(i):trails29[i-12][0])).join('\n'),[],museum30),'register30']);
  book82('Lantern Row Museum',n+'/15 displayed · '+pending.length+' pending\n'+(at?'Exhibit sketches and relics here. Your fish remain available for cooking.':'Find the teal pavilion between Pip and Elias on Lantern Row. Claim rewards there.'),rows,discoveries30)
 }
 let hall30,stamp30='',tracker29;
 function draw30(){
  if(!playing)return;
- const stamp=farm.display30+'-'+farm.prizes30;
+ const stamp=farm.display30+'-'+farm.prizes30+'-'+farm.gallery59;
  if(stamp!==stamp30){
  stamp30=stamp;hall30?.dispose();
  const w=workshop(),{box,disc,ball,oak,cream,pine,gold,timber,edge}=w;
@@ -135,16 +137,18 @@ function draw30(){
  for(let j=0;j<5;j++)box(0,2.57+j*.12,0,4.88-.32*j,.145,1.93-.31*j,j%2?'22665d':pine);
  box(0,2.49,0,4.82,.1,1.9,gold);
  for(let j=0;j<3;j++)if(farm.prizes30&(1<<j))ball((j-1)*.5,3.16,0,.26,.32,.27,gold);
- hall30=w.finish('Lantern Row Museum');hall30.position.set(-3,0,29.4)
+ gallery59(w);hall30=w.finish('Lantern Row Museum');hall30.position.set(-3,0,29.4)
  }
  hall30.setEnabled(!indoors&&!farm.region);
  if(!tracker29){
  tracker29=document.createElement('button');tracker29.id='tracker29';document.body.append(tracker29);
- tracker29.onclick=()=>{if(screen==='play'&&farm.active29)trail29(farm.active29-1)}
+ tracker29.onclick=()=>{if(screen==='play'&&distance59(farm.region-1)<=3.35&&farm.region&&!farm.active29)return print59(farm.region-1);if(screen==='play'&&farm.active29)trail29(farm.active29-1)}
  }
  const i=farm.active29-1;
- tracker29.hidden=i<0||screen!=='play'||!by('bubble').hidden||indoors||activityNow83!=null;
+ const rub=i<0&&farm.region>0&&!(farm.prints59&1<<(farm.region-1))&&distance59(farm.region-1)<=3.35;
+ tracker29.hidden=!rub&&i<0||screen!=='play'||!by('bubble').hidden||indoors||activityNow83!=null;
  if(tracker29.hidden)return;
+ if(rub){if(tracker29.textContent!=='✿ Field press')tracker29.textContent='✿ Field press';return}
  const d=range29(i),label=d<=4?'✦ Search here':isFinite(d)?'✦ Clue · '+Math.ceil(d)+' m':'✦ '+trails29[i][1];
  if(tracker29.textContent!==label)tracker29.textContent=label
 }

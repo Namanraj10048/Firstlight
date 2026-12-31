@@ -121,17 +121,19 @@ function festival23(){
  const won=farm['fest23_'+i]===day69(),open=fairDay23(),rows=[];
  if(open&&!won)rows.push([at?'Join the challenge':'Go to the Lantern Row board',at?()=>start38(i):null,'join23']);
  if(open&&at)rows.push(['Regular village activity',localEvent,'daily23']);
+ rows.push(['Village project · '+greens59[i][1],()=>greenBook59(i),'project59']);
  rows.push(['Ribbon album',()=>book82('Village ribbons',fairs23.map(([n],j)=>n+' · '+farm['ribbon23_'+j]+'/4').join('\n')+'\n\nEarn four ribbons per season to complete the collection.',[],festival23),'album23']);
- book82(title,season+' '+day+' · Days 1, 7, 14, 21 and 28\n'+(won?story+'\nToday’s prize collected.':open?'Meet at Lantern Row, north of the pond. Win 25 coins and a seasonal ribbon.':'Next celebration · '+season+' '+(Math.ceil(day/7)*7)),rows,farmBook)
+ book82(title,season+' '+day+' · Days 1, 7, 14, 21 and 28\n'+(won?fairStory59(i)+'\nToday’s prize collected.':open?'Meet at Lantern Row, north of the pond. Win 25 coins and a seasonal ribbon.':'Next celebration · '+season+' '+(Math.ceil(day/7)*7)),rows,farmBook)
 }
 // Decorative arches leave the existing board interaction and walking lanes clear.
 let green23,style23='';
 function draw23(){
- const i=clock.read().index,style=i+'-'+farm.level21+'-'+farm.shopName21+'-'+fairDay23()+'-'+farm['ribbon23_'+i];
+ const i=clock.read().index,style=[farm.green59,farm.finished,farm.ribbon,farm.gift,farm.route,farm.dedication].join('/')+'-'+i+'-'+farm.level21+'-'+farm.shopName21+'-'+fairDay23()+'-'+farm['ribbon23_'+i];
  if(style!==style23){
  style23=style;green23?.dispose();
  const w=workshop(),{box,ball,disc,timber,cream,gold}=w,c=fairs23[i][4];
  if(fairDay23()){
+ festivalArt59(w,i);
  for(const s of [-1,1]){
  const x=4+s*2.35;disc(x,0,24.7,.13,3.3,.13,timber);ball(x,3.2,24.7,.28,.31,.28,gold);
  for(let k=0;k<3;k++)ball(x+.24*(k-1),2.35+.18*(k%2),24.7,.34,.4,.34,k%2?cream:c);

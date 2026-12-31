@@ -44,16 +44,16 @@
   if(!loaded&&!blocked){
    const file=add('input','');file.type='file';file.accept='.json';file.hidden=true;
    btn('Import a save into farm '+slot13,()=>file.click());
-   file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>200000)throw Error();restore13(keyName,JSON.parse(await f.text()))}catch{error('Choose a valid Firstlight v20, v21, v22, v23, v24, v25, v26 or v27 save and an empty farm. No save was replaced.')}}
+   file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>200000)throw Error();const data=JSON.parse(await f.text());migrate16(data);if(!valid(data))throw Error();claim60(()=>{try{restore13(keyName,data)}catch{error('Unable to import. Check the empty slot and reload.')}})}catch{error('Choose a valid Firstlight v20, v21, v22, v23, v24, v25, v26 or v27 save and an empty farm. No save was replaced.')}}
   }
   const prior=read(keyName+'.beforeRestart');
-  if(prior&&!blocked)btn('Recover pre-restart farm',()=>confirm13('Recover previous farm?','The current save will become your recovery copy.','Recover',()=>{
+  if(prior&&!blocked)btn('Recover pre-restart farm',()=>confirm13('Recover previous farm?','The current save will become your recovery copy.','Recover',()=>claim60(()=>{
    try{
     migrate16(prior);if(!valid(prior)||localStorage.getItem(keyName)!==lastRaw)throw Error();
     if(loaded)localStorage.setItem(keyName+'.previous',JSON.stringify(loaded));
     localStorage.setItem(keyName,JSON.stringify(prior));location.reload()
    }catch{error('Unable to recover. Check storage and reload.')}
-  }));
+  })));
   add('small','Camera · Hold the right mouse button and drag, or use the left button as before. Home centres the view.');
   btn('Close',()=>box.close())
  }

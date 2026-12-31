@@ -46,7 +46,7 @@ function background(hidden){
  }else sound.ctx?.resume().catch(()=>{})
 }
 document.addEventListener('visibilitychange',()=>background(document.hidden));
-window.addEventListener('pagehide',()=>background(true));
+window.addEventListener('pagehide',()=>{background(true);yieldFarm60()});
 window.addEventListener('pageshow',()=>background(document.hidden));
 window.addEventListener('blur',()=>background(true));
 window.addEventListener('focus',()=>background(document.hidden));

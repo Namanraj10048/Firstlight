@@ -107,7 +107,11 @@ document.addEventListener('click',e=>{
 },true);
 by('prompt').onclick=talk;by('dismiss').onclick=closeTalk;
 by('start').onclick=()=>{
- resetJobs47();sound.init();sound.step(.4);playing=true;load37(loaded?.layout37);if(!loaded){
+ sound.init();
+ claim60(startFarm60)
+};
+function startFarm60(){
+ resetJobs47();sound.step(.4);playing=true;load37(loaded?.layout37);if(!loaded){
   setRoom(false);player.position.set(-.56,0,8.24);player.rotation.y=Math.PI;
   clock.offset16=0;clock.rate16=1;farm=newFarm();visited=0;energy=100;fireBright=true;step=0;
   clock.elapsed=calendarConfig.dayMs*calendarConfig.startHour/24;clock.last=null;refreshDay()
@@ -194,12 +198,12 @@ function tick(){
  tickDust(dt);weatherTick(dt);regional7(dt);squareTick(dt);fallFrame8(dt);drawSlots();if(activityNow83)tick83(clamp(elapsed83,0,.4));else if(fitting81)mirror81();else if(screen==='travel')film7(dt);else if(screen==='petting')petFrame(dt);else if(inCinema())filmCamera(now);else if(screen==='tour')flyover();else if(['raising','supper','homecoming'].includes(screen))eventCamera();else poseCamera(frame);if(!indoors&&!farm.region)trees(false);wayfinding();
  terrain.setVector3('eye',camera.position);terrain.setVector3('hero',player.position);
  if(line36&&(screen!=='play'||indoors||farm.region||!by('bubble').hidden))line36.hidden=true;
- living88(dt);tick9();coastTick10(dt);tick11();draw46();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw57();draw23();draw30();batches39(dt);tick24();draw35();rooms37();draw38();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
+ living88(dt);tick9();coastTick10(dt);tick11();draw46();render87(dt);weatherArt16();air14();life15(dt);tick18();draw19();draw57();draw23();draw59();draw30();batches39(dt);tick24();draw35();rooms37();draw38();engine._drawCalls.fetchNewFrame();scene.render();landmarks83();markers91();
  if(!by('inspect').hidden&&now-lastDisplay>400){
   lastDisplay=now;
   by('inspect').textContent=[rate451+' FPS · '+engine.getRenderWidth()+' × '+engine.getRenderHeight(),
    engine._drawCalls.current+' draws · '+Math.round(scene.getActiveIndices()/3).toLocaleString()+' triangles',
-   'M58 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
+   'M60 · Babylon '+B.Engine.Version+' · WebGL '+measure.webgl,
    (measure.firstView/1000).toFixed(2)+' s to title · '+(blocked||'Browser save')].join('\n')
  }
 }
@@ -250,7 +254,8 @@ function tick(){
 })().catch(niceError)
 
 // One-click restart. Keep the last run separate from the rotating recovery save.
-by('restart').onclick=()=>{
+by('restart').onclick=()=>claim60(restartFarm60);
+function restartFarm60(){
  if(screen!=='welcome'||!loaded||blocked)return;
  try{
   if(localStorage.getItem(keyName)!==lastRaw){
